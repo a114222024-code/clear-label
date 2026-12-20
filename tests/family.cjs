@@ -9,6 +9,13 @@ for(const width of [390,1366]){
  p.on("pageerror",e=>{console.error(e.message);errors.push(e.message)});
  await p.route("**/*",r=>{
    const u=new URL(r.request().url());
+   if(u.pathname.includes("@zxing/library"))return r.fulfill({
+     headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",
+     body:`window.ZXing={BarcodeFormat:{},DecodeHintType:{},BrowserMultiFormatReader:class {
+       reset(){}
+       decodeFromImageUrl(){return new Promise(done=>window.finishPhoto=()=>done({getText:()=>"4710000000017"}))}
+     }}`
+   });
    if(u.host==="world.openfoodfacts.org"){
      assert(u.searchParams.get("fields").includes("last_modified_t"));
      return r.fulfill({json:{status:1,product:{ingredients_text:"花生、砂糖",product_name:"測試",last_modified_t:1704067200}}});
@@ -50,6 +57,37 @@ for(const width of [390,1366]){
  await click('#managePerson');await p.fill('#personName','晴晴');await click('#savePerson');
  await p.reload();assert.equal(await text('#personPick option:checked'),'晴晴');
  await click('#profile [data-go="scan"]');await click('[data-mode="barcode"]');
+ // 人為控制回應順序，避免依賴網路速度。
+ const raced=await p.evaluate(async()=>{
+   const original=window.fetch, pending=[];
+   const input=(id,value)=>{
+     const el=document.getElementById(id);
+     el.value=value; el.dispatchEvent(new Event("input",{bubbles:true}));
+   };
+   const click=id=>document.getElementById(id).click();
+   const tick=()=>new Promise(done=>setTimeout(done,0));
+   const product={product_name:"最新商品",ingredients_text:"水、食鹽"};
+   window.fetch=()=>new Promise(resolve=>pending.push(resolve));
+   try{
+     input("nameInput","舊"); click("nameBtn");
+     input("nameInput","新"); click("nameBtn");
+     pending[1]({ok:true,json:async()=>({products:[product]})}); await tick();
+     pending[0]({ok:false,status:503}); await tick();
+     const latest=document.querySelector("#nameResults [data-pick] b")?.textContent;
+     input("nameInput","其他");
+     const stale=document.querySelectorAll("#nameResults [data-pick]").length;
+     input("barcodeInput","4710000000017"); click("lookupBtn");
+     input("barcodeInput","1234567890128");
+     pending[2]({ok:true,json:async()=>({status:1,product})}); await tick();
+     return [latest,stale,document.body.dataset.step,localStorage.getItem("cl_formula_v1")];
+   }finally{window.fetch=original;}
+ });
+ assert.deepEqual(raced,["最新商品",0,"scan",null],"過期回應不能更動查詢結果或配方");
+ await p.setInputFiles("#barcodePhotoInput",{name:"code.png",mimeType:"image/png",buffer:await p.screenshot()});
+ await p.waitForFunction(()=>typeof window.finishPhoto==="function");
+ await p.fill("#barcodeInput","12345678");
+ await p.evaluate(async()=>{window.finishPhoto();await new Promise(done=>setTimeout(done,0));});
+ assert.equal(await p.inputValue("#barcodeInput"),"12345678","延遲的條碼照片不得覆蓋手動輸入");
  await p.fill("#barcodeInput","1234567890128");await click("#lookupBtn");
  assert.match(await text(".data-origin"),/Open Food Facts.*2024/);
  assert.equal(await text('#plate .stamp'),'沒找到');

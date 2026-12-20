@@ -466,7 +466,7 @@
   let revision = 0;
   function setMode(mode) {
     $(".ocr-choice").hidden = !!mode && mode !== "photo";
-    if (mode !== state.mode) { if (ocrBusy) stopReading(); revision++; }
+    if (mode !== state.mode) { if (state.mode === "barcode") cancelProductRequest(); if (ocrBusy) stopReading(); revision++; }
     $("#filmCheck").hidden=!(state.partial && state.source==="photo" && $("#filmTerms").childElementCount && (mode==="text"||mode==="photo"));
     state.mode = mode; $("#textError").hidden = true;
     document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== mode));
@@ -518,7 +518,7 @@
       p.inert = !on;
       if (on) { const body = p.querySelector(".step-body"); if (body && prev !== name) body.scrollTop = 0; }
     });
-    if (prev === "scan" && name !== "scan") { if(ocrBusy) stopReading(); revision++; stopScanner(); }
+    if (prev === "scan" && name !== "scan") { if(ocrBusy) stopReading(); cancelProductRequest(); revision++; stopScanner(); }
     const title = document.querySelector(`[data-step-panel="${name}"] h2`);
     if (title && prev !== name) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
     setTimeout(() => Stage.measure(), 30); setTimeout(() => Stage.measure(), 900);
@@ -1626,23 +1626,54 @@
   $("#barcodePhotoInput").addEventListener("change", async (e) => {
     const file = e.target.files[0]; e.target.value = "";
     if (!file) return;
+    changeQuery();
+    const request = revision;
+    let bmp;
     try {
       const reader = await getReader();
-      const bmp = await createImageBitmap(file);
+      if (request !== revision) return;
+      bmp = await createImageBitmap(file);
+      if (request !== revision) return;
       const c = document.createElement("canvas"), s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
       c.width = bmp.width * s; c.height = bmp.height * s;
       c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
       const result = await reader.decodeFromImageUrl(c.toDataURL("image/jpeg", 0.92));
-      lookupBarcode(result.getText());
-    } catch (err) { console.warn(err); bStatus(t().noBarcode, "err"); }
+      if (request === revision) lookupBarcode(result.getText());
+    } catch {
+      if (request === revision) bStatus(t().noBarcode, "err");
+    } finally {
+      bmp?.close();
+    }
   });
   $("#lookupBtn").addEventListener("click", () => lookupBarcode($("#barcodeInput").value.trim()));
   $("#barcodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") lookupBarcode(e.target.value.trim()); });
 
+  // 輸入改變就撤銷舊查詢。即使瀏覽器在取消後才回傳，revision 仍會攔下。
+  let productRequest = null;
+  function cancelProductRequest() {
+    productRequest?.abort();
+    productRequest = null;
+  }
+  function changeQuery() {
+    revision++;
+    cancelProductRequest();
+    lastSearch = [];
+    $("#nameResults").replaceChildren();
+    $("#productCard").hidden = $("#barcodeFallback").hidden = true;
+    if (state.pendingBarcode) {
+      state.pendingBarcode = null;
+      state.productName = "";
+    }
+    bStatus("");
+  }
+  $("#barcodeInput").addEventListener("input", changeQuery);
+  $("#nameInput").addEventListener("input", changeQuery);
   async function getJson(url, ms = 9000) {
+    cancelProductRequest();
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+    productRequest = ctl;
     try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
-    finally { clearTimeout(timer); }
+    finally { clearTimeout(timer); if (productRequest === ctl) productRequest = null; }
   }
   function pickIng(p) {
     const order = state.lang === "zh" ? ["zh", "", "en", "ja", "ko"] : ["en", "", "zh", "ja", "ko"];
@@ -1745,8 +1776,8 @@
     if (!q) return;
     const list = $("#nameResults");
     list.innerHTML = `<li class="muted">${esc(t().searching)}</li>`;
+    const request = ++revision;
     try {
-      const request = ++revision;
       const data = await getJson(OFF_SEARCH(q));
       if (request !== revision) return;
       lastSearch = (data.products || []).filter((p) => pickIng(p)).slice(0, 6);
@@ -1755,7 +1786,7 @@
             ${p.image_front_small_url ? `<img src="${esc(p.image_front_small_url)}" alt="">` : "<span class='ph'></span>"}
             <span><b>${esc(pickName(p) || p.code)}</b><small>${esc(p.brands || "")}</small></span></button></li>`).join("")
         : `<li class="muted">${esc(t().noResults)}</li>`;
-    } catch { list.innerHTML = `<li class="muted">${esc(t().lookupFail)}</li>`; }
+    } catch { if (request !== revision) return; list.innerHTML = `<li class="muted">${esc(t().lookupFail)}</li>`; }
   }
   $("#nameBtn").addEventListener("click", searchByName);
   $("#nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") searchByName(); });
