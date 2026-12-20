@@ -39,6 +39,7 @@ jobs:
           node tests/test_allergens.js
           node tests/test_insight.js
           node tests/test_checkup.js
+          node tests/cache.cjs
       - name: 安裝測試瀏覽器
         run: |
           npm install --no-save --no-package-lock playwright@1.62.1

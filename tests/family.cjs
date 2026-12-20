@@ -55,7 +55,10 @@ for(const width of [390,1366]){
  assert.equal(await text('#plate .stamp'),'沒找到');
  await click('[data-person="1"]');assert.equal(await text('#plate .stamp'),'避免');
  await click('[data-person="2"]');assert.equal(await text('#plate .stamp'),'沒找到');
+ const originalBook=await p.evaluate(()=>localStorage.cl_formula_v1);
+ assert.ok(originalBook);
  await click("#fixTextBtn");await p.fill("#ingredientText","成分：砂糖。不含花生。");await click("#checkBtn");
+ assert.equal(await p.evaluate(()=>localStorage.cl_formula_v1),originalBook,"手改文字不應覆寫條碼配方");
  assert.match(await text('[data-person="1"] .negated'),/花生/);
  assert.match(await text('[data-person="1"] .absent'),/芒果/);
  await click("#fixTextBtn");await p.fill("#ingredientText","@@@");await click("#checkBtn");
