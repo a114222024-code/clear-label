@@ -1,0 +1,80 @@
+name: Clear Label
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+concurrency:
+  group: clear-label-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 確認產品文件同步更新
+
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          test -s docs/產品文件.md
+          if [[ "$BASE" =~ ^0+$ ]]; then BASE=$(git hash-object -t tree /dev/null); fi
+          git diff --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
+          if ! grep -zqFx 'docs/產品文件.md' "$RUNNER_TEMP/changed"; then
+            echo "::error::請同步更新 docs/產品文件.md"
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 詞庫、判讀及標示健檢
+        run: |
+          node tests/test_allergens.js
+          node tests/test_insight.js
+          node tests/test_checkup.js
+      - name: 安裝測試瀏覽器
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: 手機與桌機流程
+        env:
+          BROWSER_CHANNEL: chromium
+          APP_URL: http://127.0.0.1:8765/
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused "$APP_URL" -o /dev/null
+          for suite in ui first-use family features p01; do
+            node "tests/$suite.cjs"
+          done
+      - name: 整理網站檔案
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest icons *.css *.js _site/
+          echo "$GITHUB_SHA" > _site/revision.txt
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages

@@ -12,6 +12,18 @@ function make(raw) {
   return { text, tokens, maybeR };
 }
 const lc = (raw) => Checkup.labelCheck(make(raw), CONDITIONS, Lexicon.tokenize, Insight.inRanges);
+// P01 同一列的其他成分仍須比對，保留原文座標。
+const uv="パラジメチルアミノ安息香酸オクチル", salt="安息香酸ナトリウム";
+for(const word of ["麥芽糊精","maltodextrin"]){
+  ok(make(word).tokens.map(t=>t.token).join()==="maltodextrin",word+" 保留原詞，不延伸成大麥");
+  ok(!lc("成分：飲用水、食鹽、"+word).found.has("gluten"),word+" 不誤報麩質");
+  ok(lc("成分：飲用水、食鹽、"+word+"、大麥").found.get("gluten")?.join()==="大麥",word+" 不遮蔽大麥");
+}
+ok(!make(uv).tokens.some(t=>t.token==="x_benzoate"),"防曬成分內嵌字串不算防腐劑");
+for(const text of [uv+"、"+salt,salt+"、"+uv]){
+  const marks=make(text).tokens.filter(t=>t.token==="x_benzoate");
+  ok(marks.length===1 && marks[0].start===text.indexOf(salt) && marks[0].end===text.indexOf(salt)+salt.length,"只標出獨立的安息香酸ナトリウム");
+}
 // F19 標示健檢
 let c = lc("成分：小麥粉、砂糖、奶油、雞蛋。本產品含有小麥、牛奶、蛋。");
 ok(c.applies && !c.missing.length && c.ok.length === 3, "警語完整：小麥、牛奶、蛋都有列");

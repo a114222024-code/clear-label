@@ -367,6 +367,8 @@ const Lexicon = (() => {
   const isLatinStr = (s) => /^[a-z0-9]/i.test(s);
   // 自動延伸：含有過敏原名稱的複合詞也算（「椰子油」含「椰子」），但排除資料庫標註的例外（「葡萄糖」不是葡萄）
   if (typeof ALLERGEN_DB !== "undefined") {
+    // 完整防曬成分優先斷詞，避免從中間切出「安息香酸」。保留相鄰成分與原文座標。
+    for (const phrase of DB_BY_ID.benzoate?.notList || []) add(phrase, null);
     const phrases = [...map.keys()];
     for (const e of ALLERGEN_DB) {
       const tok = DB_TOKEN(e.id);
