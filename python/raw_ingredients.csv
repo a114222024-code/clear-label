@@ -1,0 +1,81 @@
+sample_id,raw_ingredient_text,label
+1,"Sugar, Palm Oil, Wheat Flour, Salt (Sodium Chloride), Soy Lecithin",high_risk
+2,"Water, Green Tea Extract, Ascorbic Acid",safe
+3,"鮮奶、乳清蛋白、蔗糖、香草香料",high_risk
+4,"Enriched Wheat Flour, Partially Hydrogenated Soybean Oil, High Fructose Corn Syrup, MSG",high_risk
+5,"Rolled Oats, Almonds, Honey, Cinnamon",moderate_risk
+6,"Filtered Water, Sparkling CO2, Natural Lemon Flavor",safe
+7,"全脂奶粉、砂糖、可可粉、大豆卵磷脂",high_risk
+8,"Broad Bean Flour, Salt, Chili Pepper",high_risk
+9,"Brown Rice, Sea Salt, Sesame Seeds",moderate_risk
+10,"Distilled Water, Cellulose Gum, Potassium Sorbate",safe
+11,"Whole Milk, Skim Milk Powder, Carrageenan",high_risk
+12,"Chicken Breast, Black Pepper, Rosemary Extract",safe
+13,"Peanut Butter, Roasted Peanuts, Dextrose, Salt",high_risk
+14,"Oat Milk, Sunflower Oil, Tricalcium Phosphate, Sea Salt",moderate_risk
+15,"小麥麵粉、棕櫚油、砂糖、食鹽、碳酸氫鈉",high_risk
+16,"Shrimp Extract, Salt, Yeast Extract, Garlic Powder",high_risk
+17,"Cashews, Walnuts, Maple Syrup, Cinnamon",high_risk
+18,"Purified Water, Chamomile Extract, Citric Acid",safe
+19,"白米、水、海苔、白芝麻、食鹽",moderate_risk
+20,"High Fructose Corn Syrup, Phosphoric Acid, Caffeine, Caramel Color",high_risk
+21,"Egg Yolk, Egg White, Sugar, Vanilla Bean",high_risk
+22,"Coconut Oil, Cocoa Powder, Erythritol, Salt",moderate_risk
+23,"豆腐、醬油、蔥、薑、米酒",high_risk
+24,"Almond Flour, Baking Soda, Salt",high_risk
+25,"Green Tea, Mint Leaf, Peppermint Oil",safe
+26,"Margarine, Wheat Flour, Sugar, Skim Milk",high_risk
+27,"雞蛋、低筋麵粉、細砂糖、無鹽奶油",high_risk
+28,"Fava Bean, Cumin, Coriander, Salt",high_risk
+29,"Quinoa, Water, Sea Salt, Olive Oil",safe
+30,"Glucose Syrup, Gelatin, Citric Acid, Fruit Juice Concentrate",high_risk
+31,"Soybean Oil, Soybean Meal, Tocopherols",high_risk
+32,"Sparkling Water, Cucumber Extract, Lime Juice",safe
+33,"燻製火腿、亞硝酸鈉、食鹽、糖、香辛料",high_risk
+34,"Hazelnut Paste, Cocoa Butter, Cane Sugar, Lecithin",high_risk
+35,"Brown Sugar, Tapioca Starch, Water",moderate_risk
+36,"Crab Meat, Mayo (Soybean Oil, Egg Yolk, Vinegar), Salt",high_risk
+37,"Barley Malt, Water, Hops, Yeast",safe
+38,"Shortening, Sugar, Wheat Starch, Baking Powder",high_risk
+39,"花生、砂糖、食鹽、植物油",high_risk
+40,"蠶豆、辣椒、菜籽油、食鹽",high_risk
+41,"Buckwheat Noodles, Water, Salt",moderate_risk
+42,"Rooibos Tea, Natural Orange Peel",safe
+43,"Condensed Milk, Sugar, Palm Oil",high_risk
+44,"Pistachios, Sea Salt, Pistachio Oil",high_risk
+45,"Fructose, Citric Acid, Sodium Benzoate, Water",high_risk
+46,"Lard, Wheat Flour, Salt, Scallion",high_risk
+47,"Aloe Vera Gel, Water, Xanthan Gum, Citric Acid",safe
+48,"Whey Protein Isolate, Cocoa, Sucralose, Soy Lecithin",high_risk
+49,"Sesame Oil, White Sesame, Roasted Salt",moderate_risk
+50,"Prawn, Garlic, Butter, Parsley, Black Pepper",high_risk
+51,"Hibiscus Flower, Rosehip, Purified Water",safe
+52,"Maltose, Glutinous Rice Flour, Peanut Powder, Sugar",high_risk
+53,"Casein, Milk Fat, Phosphate Buffer",high_risk
+54,"Rye Flour, Water, Yeast, Caraway Seeds, Salt",moderate_risk
+55,"Partially Hydrogenated Palm Kernel Oil, Sugar, Cocoa",high_risk
+56,"蝦仁、辣椒粉、大蒜、食鹽、砂糖",high_risk
+57,"Broad Beans, Olive Oil, Lemon Juice, Garlic",high_risk
+58,"Mineral Water, Magnesium Sulfate, Calcium Chloride",safe
+59,"Honey, Ginger Root, Lemon Juice, Water",moderate_risk
+60,"Bacon, Sodium Nitrite, Dextrose, Smoke Flavor",high_risk
+61,"Walnut Halves, Brown Sugar, Butter, Cinnamon",high_risk
+62,"Soy Milk, Water, Cane Sugar, Calcium Carbonate",high_risk
+63,"Peppermint Tea, Licorice Root, Water",safe
+64,"Corn Syrup, Modified Corn Starch, Salt, Artificial Flavor",high_risk
+65,"Chicken Broth, Water, Carrot, Celery, Onion, Thyme",safe
+66,"Butter, Sugar, Flour, Egg, Baking Powder",high_risk
+67,"杏仁、核桃、蜂蜜、海鹽",high_risk
+68,"Faba Bean Starch, Seasoning Salt, Chili Oil",high_risk
+69,"Sweet Potato Starch, Water, Brown Sugar",moderate_risk
+70,"Jasmine Tea, Water, Vitamin C",safe
+71,"Margarine, High Fructose Corn Syrup, Wheat Flour, Salt",high_risk
+72,"Lobster Tail, Drawn Butter, Lemon, Garlic",high_risk
+73,"Oats, Flaxseed, Chia Seeds, Water",safe
+74,"Cured Pork, Soy Sauce, Sugar, Five Spice Powder",high_risk
+75,"Peanut Oil, Roasted Peanuts, Salt",high_risk
+76,"Dextrin, Maltodextrin, Sweetener, Citric Acid",moderate_risk
+77,"乳清粉、氫化植物油、砂糖、大豆卵磷脂",high_risk
+78,"White Vinegar, Water, Sea Salt",safe
+79,"Coconut Milk, Cane Sugar, Tapioca Pearl",moderate_risk
+80,"Almond Milk, Almond Butter, Sea Salt, Vanilla",high_risk

@@ -1,0 +1,81 @@
+sample_id,cleaned_tokens,label_code,label_name
+1,"sugar palm_oil wheat salt sodium soy_lecithin",2,high_risk
+2,"water green_tea extract ascorbic_acid",0,safe
+3,"milk whey sugar flavor",2,high_risk
+4,"wheat trans_fat sugar msg",2,high_risk
+5,"oat almond honey cinnamon",1,moderate_risk
+6,"water sparkling lemon flavor",0,safe
+7,"milk sugar cocoa soy_lecithin",2,high_risk
+8,"fava_bean salt chili",2,high_risk
+9,"brown_rice salt sesame",1,moderate_risk
+10,"water cellulose_gum potassium_sorbate",0,safe
+11,"milk skim_milk carrageenan",2,high_risk
+12,"chicken black_pepper rosemary extract",0,safe
+13,"peanut dextrose salt",2,high_risk
+14,"oat_milk sunflower_oil tricalcium_phosphate salt",1,moderate_risk
+15,"wheat palm_oil sugar salt baking_soda",2,high_risk
+16,"shrimp extract salt yeast_extract garlic",2,high_risk
+17,"cashew walnut maple_syrup cinnamon",2,high_risk
+18,"water chamomile extract citric_acid",0,safe
+19,"white_rice water seaweed sesame salt",1,moderate_risk
+20,"sugar phosphoric_acid caffeine caramel_color",2,high_risk
+21,"egg sugar vanilla",2,high_risk
+22,"coconut_oil cocoa erythritol salt",1,moderate_risk
+23,"soy soy_sauce scallion ginger rice_wine",2,high_risk
+24,"almond baking_soda salt",2,high_risk
+25,"green_tea mint peppermint_oil",0,safe
+26,"trans_fat wheat sugar milk",2,high_risk
+27,"egg wheat sugar butter",2,high_risk
+28,"fava_bean cumin coriander salt",2,high_risk
+29,"quinoa water salt olive_oil",0,safe
+30,"sugar gelatin citric_acid fruit_juice_concentrate",2,high_risk
+31,"soybean_oil soy tocopherols",2,high_risk
+32,"water cucumber extract lime",0,safe
+33,"cured_ham sodium_nitrite salt sugar spice",2,high_risk
+34,"hazelnut cocoa_butter sugar lecithin",2,high_risk
+35,"sugar tapioca_starch water",1,moderate_risk
+36,"crab egg soybean_oil vinegar salt",2,high_risk
+37,"barley_malt water hops yeast",0,safe
+38,"trans_fat sugar wheat baking_powder",2,high_risk
+39,"peanut sugar salt vegetable_oil",2,high_risk
+40,"fava_bean chili rapeseed_oil salt",2,high_risk
+41,"buckwheat water salt",1,moderate_risk
+42,"rooibos_tea orange_peel",0,safe
+43,"condensed_milk sugar palm_oil",2,high_risk
+44,"pistachio salt pistachio_oil",2,high_risk
+45,"sugar citric_acid sodium_benzoate water",2,high_risk
+46,"lard wheat salt scallion",2,high_risk
+47,"aloe_vera water xanthan_gum citric_acid",0,safe
+48,"whey cocoa sucralose soy_lecithin",2,high_risk
+49,"sesame_oil sesame salt",1,moderate_risk
+50,"shrimp garlic butter parsley black_pepper",2,high_risk
+51,"hibiscus rosehip water",0,safe
+52,"sugar glutinous_rice peanut",2,high_risk
+53,"casein milk_fat phosphate",2,high_risk
+54,"rye water yeast caraway salt",1,moderate_risk
+55,"trans_fat sugar cocoa",2,high_risk
+56,"shrimp chili garlic salt sugar",2,high_risk
+57,"fava_bean olive_oil lemon garlic",2,high_risk
+58,"water magnesium_sulfate calcium_chloride",0,safe
+59,"honey ginger lemon water",1,moderate_risk
+60,"bacon sodium_nitrite dextrose smoke_flavor",2,high_risk
+61,"walnut sugar butter cinnamon",2,high_risk
+62,"soy_milk water sugar calcium_carbonate",2,high_risk
+63,"peppermint_tea licorice water",0,safe
+64,"sugar starch salt flavor",2,high_risk
+65,"chicken_broth water carrot celery onion thyme",0,safe
+66,"butter sugar wheat egg baking_powder",2,high_risk
+67,"almond walnut honey salt",2,high_risk
+68,"fava_bean seasoning_salt chili_oil",2,high_risk
+69,"sweet_potato_starch water sugar",1,moderate_risk
+70,"jasmine_tea water vitamin_c",0,safe
+71,"trans_fat sugar wheat salt",2,high_risk
+72,"lobster butter lemon garlic",2,high_risk
+73,"oat flaxseed chia water",0,safe
+74,"cured_pork soy_sauce sugar five_spice",2,high_risk
+75,"peanut_oil peanut salt",2,high_risk
+76,"dextrin maltodextrin sweetener citric_acid",1,moderate_risk
+77,"whey trans_fat sugar soy_lecithin",2,high_risk
+78,"vinegar water salt",0,safe
+79,"coconut_milk sugar tapioca_pearl",1,moderate_risk
+80,"almond_milk almond salt vanilla",2,high_risk

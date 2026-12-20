@@ -1,0 +1,51 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("path");
+(async()=>{
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||"msedge"});
+try {
+for (const width of [390,1366]) {
+const page=await browser.newPage({viewport:{width,height:width===390?844:768},serviceWorkers:"block",reducedMotion:"reduce"});
+page.setDefaultTimeout(5500);
+const errors=[];
+page.on("pageerror",e=>{console.log(e.message);errors.push(e.message)});
+await page.route("**/*",r=>{
+const u=new URL(r.request().url());
+if(u.pathname.endsWith("tesseract.min.js"))return r.fulfill({headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",body:`window.Tesseract={createWorker:async(l,o,c)=>{
+if(o!==0||!c.legacyCore||!c.legacyLang)throw Error("OEM");
+return {detect:async()=>({data:{script:"Han"}}),setParameters:async()=>{},terminate:()=>{},recognize:async()=>({data:{text:window.label,confidence:window.score}})}
+}}`});
+if(u.host!=="test.local")return r.abort();
+return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});
+});
+await page.goto("http://test.local/");
+const click=s=>page.locator(s).click();
+const layout=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.active .step-body')].every(el=>el.scrollWidth<=el.clientWidth+1)));
+await layout();
+await click('#introActions [data-go="profile"]');
+await click('.tag[data-cond="milk"]');
+await click('.tag[data-cond="peanut"]');
+await layout();
+await click('#profile [data-go="scan"]');
+await layout();
+await click('#trySample');
+await page.waitForSelector('.verdict[data-state="danger"]');
+await layout();
+await click('#againBtn');
+const buffer=await page.screenshot();
+for(const [label,score,expected] of [['可能含有花生\n成分：水、砂糖、食鹽',91,'caution'],['成分：水、砂糖、食鹽',34,'unknown'],['不含乳糖牛奶、砂糖、食鹽',92,'danger']]){
+await page.evaluate(([label,score])=>Object.assign(window,{label,score}),[label,score]);
+await page.setInputFiles("#galleryInput",{name:"test.png",mimeType:"image/png",buffer});
+await page.waitForSelector('#reviewText');
+assert.equal(await page.getAttribute('body','data-step'),'scan');
+assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC'));
+await click('#checkBtn');
+assert.equal(await page.getAttribute('.verdict','data-state'),expected);
+await click('#againBtn');
+}
+assert.deepEqual(errors,[]);
+console.log(width,"首次使用、範例、模擬 OCR 核對通過");
+await page.close();
+}
+}finally{await browser.close()}
+})();
+
+

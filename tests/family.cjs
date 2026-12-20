@@ -1,0 +1,73 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("path");
+(async()=>{
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||"msedge"});
+try{
+for(const width of [390,1366]){
+ const p=await browser.newPage({viewport:{width,height:width===390?844:768},reducedMotion:"reduce",serviceWorkers:"block"});
+ p.setDefaultTimeout(5000);
+ const errors=[];
+ p.on("pageerror",e=>{console.error(e.message);errors.push(e.message)});
+ await p.route("**/*",r=>{
+   const u=new URL(r.request().url());
+   if(u.host==="world.openfoodfacts.org"){
+     assert(u.searchParams.get("fields").includes("last_modified_t"));
+     return r.fulfill({json:{status:1,product:{ingredients_text:"花生、砂糖",product_name:"測試",last_modified_t:1704067200}}});
+   }
+   if(u.protocol==="file:")return r.continue();
+   if(u.host!=="test.local")return r.abort();
+   return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});
+ });
+ const click=s=>p.locator(s).click(),text=s=>p.locator(s).innerText();
+ const layout=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll(".active .step-body")].every(el=>el.scrollWidth<=el.clientWidth+1)));
+ const data=()=>p.evaluate(()=>JSON.parse(localStorage.cl_household_v1));
+ const shot=async name=>{if(process.env.PREVIEW)await p.screenshot({path:path.join(process.env.PREVIEW,name+width+".png")})};
+ await p.addInitScript(()=>{if(!localStorage.cl_household_v1){
+   localStorage.cl_lang=JSON.stringify("zh");
+   localStorage.cl_profile=JSON.stringify({conds:["peanut","mango"],custom:"洋蔥"});
+   localStorage.cl_history=JSON.stringify([{title:"舊紀錄",text:"芒果",ts:1704067200000,src:"text",verdict:"danger"}]);
+ }});
+ await p.goto((process.env.SINGLE?require("url").pathToFileURL(path.resolve(process.env.SINGLE)).href:"http://test.local/")+"#profile");
+ assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"true");
+ await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");
+ assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"false");
+ await click('[data-cond="milk"]');
+ await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");assert(await p.isVisible("#personError"));await click("#cancelPerson");
+ await p.locator("#personPick").scrollIntoViewIfNeeded();await layout();await shot("family");
+ await click('#profile [data-go="scan"]');await click('[data-mode="text"]');
+ await p.fill('#ingredientText','成分：牛奶、洋蔥、砂糖。可能含有花生。');await click("#checkBtn");
+ assert.match(await text('[data-person="1"] .possible'),/花生/);
+ assert.match(await text('[data-person="1"] .direct'),/洋蔥/);
+ assert.match(await text('[data-person="1"] .absent'),/芒果/);
+ assert.match(await text('[data-person="2"] .direct'),/牛奶/);
+ await layout();await shot("compare");
+ await click(".tools summary");await click("#reportIssue");
+ assert.equal((await data()).people[1].reports.length,1);
+ await click('[data-person="1"]');assert.equal(await text('#plate .stamp'),'避免');await click('[data-tab="his"]');
+ assert.match(await text("#historyList"),/舊紀錄/);assert.match(await text("#reports"),/\(0\)/);
+ await click('[data-tab="res"]');await click('[data-person="2"]');await click('[data-tab="his"]');await click('#reports summary');
+ assert.match(await text("#reportList"),/洋蔥/);assert.doesNotMatch(await text("#historyList"),/舊紀錄/);
+ await click('[data-tab="res"]');await click('#result [data-go="profile"]');
+ await click('#managePerson');await p.fill('#personName','晴晴');await click('#savePerson');
+ await p.reload();assert.equal(await text('#personPick option:checked'),'晴晴');
+ await click('#profile [data-go="scan"]');await click('[data-mode="barcode"]');
+ await p.fill("#barcodeInput","1234567890128");await click("#lookupBtn");
+ assert.match(await text(".data-origin"),/Open Food Facts.*2024/);
+ assert.equal(await text('#plate .stamp'),'沒找到');
+ await click('[data-person="1"]');assert.equal(await text('#plate .stamp'),'避免');
+ await click('[data-person="2"]');assert.equal(await text('#plate .stamp'),'沒找到');
+ await click("#fixTextBtn");await p.fill("#ingredientText","成分：砂糖。不含花生。");await click("#checkBtn");
+ assert.match(await text('[data-person="1"] .negated'),/花生/);
+ assert.match(await text('[data-person="1"] .absent'),/芒果/);
+ await click("#fixTextBtn");await p.fill("#ingredientText","@@@");await click("#checkBtn");
+ assert.equal(await p.locator('.member-result .unknown').count(),2);
+ await click("#langBtn");assert.match(await text(".match-list"),/Insufficient data/);await layout();
+ await click('#result [data-go="profile"]');await click('#managePerson');await click('#removePerson');await click('#cancelPerson');
+ assert.equal((await data()).people.length,2);
+ await click('#managePerson');await click('#removePerson');await click('#savePerson');
+ assert.equal((await data()).people.length,1);
+ await p.reload();assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"true");
+ assert.deepEqual(errors,[]);console.log(width,"家庭清單、回報、來源及語言測試通過");
+ await p.close();
+}
+}finally{await browser.close()}
+})();

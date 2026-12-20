@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>安心成分</title>
+  <meta name="description" content="拍下產品標籤，比對你在意的成分。">
+  <meta name="theme-color" content="#faf9f3">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="household.css">
+</head>
+<body data-step="intro" data-mood="idle">
+  <div class="loader" id="loader" aria-hidden="true"><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sealPath2" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+        <circle cx="50" cy="50" r="49" fill="#216965"/><g class="seal-ring"><text font-size="10.5" font-weight="800" fill="#fffdf8" letter-spacing="1.6" font-family="Nunito, sans-serif"><textPath href="#sealPath2">CLEAR LABEL ✦ 安心成分 ✦ CLEAR LABEL ✦</textPath></text></g>
+        <circle cx="50" cy="50" r="26" fill="#fffdf8"/><image href="icons/bunny.svg" x="29" y="27" width="42" height="45"/></svg><b id="loadNum">0%</b><span data-i18n="loading">小查準備中</span></div>
+
+  <div class="app">
+    <header class="top">
+      <button class="brand" type="button" data-go="intro"><svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sealPath" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+        <circle cx="50" cy="50" r="49" fill="#216965"/><g class="seal-ring"><text font-size="10.5" font-weight="800" fill="#fffdf8" letter-spacing="1.6" font-family="Nunito, sans-serif"><textPath href="#sealPath">CLEAR LABEL ✦ 安心成分 ✦ CLEAR LABEL ✦</textPath></text></g>
+        <circle cx="50" cy="50" r="26" fill="#fffdf8"/><image href="icons/bunny.svg" x="29" y="27" width="42" height="45"/></svg>安心成分<span class="mono">CLEAR LABEL</span></button>
+      <nav class="stepnav" id="stepNav" aria-label="步驟">
+        <button type="button" data-go="profile"><span class="mono">01</span><span data-i18n="navProfile">選擇</span></button>
+        <i aria-hidden="true"></i>
+        <button type="button" data-go="scan"><span class="mono">02</span><span data-i18n="navScan">掃描</span></button>
+        <i aria-hidden="true"></i>
+        <button type="button" data-go="result"><span class="mono">03</span><span data-i18n="navResult">結果</span></button>
+      </nav>
+      <button class="lang install" id="installBtn" type="button" hidden data-i18n="install">安裝</button>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+    </header>
+
+    <main class="stage">
+      <!-- 餐盤與嚮導 -->
+      <section class="plate-wrap" id="plateWrap" aria-label="成分比對">
+        <div class="plate" id="plate">
+          <p class="plate-hint" id="plateHint" data-i18n="plateHint">比對結果會顯示在這裡</p>
+          <div class="food" id="food"></div>
+          <svg class="links" id="links" aria-hidden="true"></svg>
+          <div id="rim"></div>
+        </div>
+        <div class="buddy" id="buddy" data-face="idle">
+          <svg class="bun" id="bun" viewBox="0 0 320 340" role="img" aria-label="小查">
+            <g stroke="#344b48" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#fffdf8" d="M90 213Q59 242 68 281Q42 321 107 314L132 309Q157 318 184 310Q253 326 231 293Q245 249 220 218"/>
+              <path fill="#86c4c3" d="M79 219L226 216L235 249Q153 279 74 251Z"/>
+              <g class="b-head">
+                <path fill="#fffdf8" d="M81 123C39 10 93 -22 127 51L145 98Q157 95 176 98C184 -10 253 -12 242 61L226 121C312 175 269 245 153 245S-12 180 81 123Z"/>
+                <path d="M105 95Q81 20 105 65L116 95ZM199 93Q218 21 216 62L210 95Z" stroke="#efcfaf" stroke-width="13" fill="#efcfaf"/>
+                <g stroke="none" fill="#f6c6a1"><ellipse cx="85" cy="193" rx="20" ry="12"/><ellipse cx="216" cy="193" rx="20" ry="12"/></g>
+                <g class="b-eye"><path class="e-open" d="M195 163v9" stroke-width="14"/><path class="e-happy" d="M186 170q9-12 18 0" fill="none" stroke-width="7"/></g>
+                <path class="b-mouth" d="M145 181l5 4 6-4M150 186q-8 16-19 4m19-4q8 16 19 4" fill="none" stroke-width="5"/>
+                <ellipse class="b-o" cx="151" cy="196" rx="9" ry="11" fill="#344b48" stroke="none"/>
+              </g>
+              <g class="b-lens" transform="rotate(-18 80 235)"><path fill="#ffcb60" d="M64 224q15-17 30 0l-3 67q-12 11-24 0Z"/><circle cx="78" cy="167" r="63" fill="#ffd066"/><circle cx="78" cy="167" r="49" fill="#e5f6f4" stroke-width="5"/><g class="b-lenseye"><ellipse class="e-open" cx="83" cy="168" rx="10" ry="14" fill="#344b48" stroke="none"/><circle class="e-open" cx="86" cy="163" r="3.4" stroke="none" fill="white"/><path class="e-happy" d="M66 172q17-22 34 0" fill="none" stroke-width="8"/></g><path d="M42 159q5-21 26-27" stroke="white" stroke-width="9" fill="none"/></g>
+              <path d="M89 235c-35-7-37 47 1 39 29-6 26-34-1-39Z" fill="#fffdf8"/>
+              <path fill="#ffcb60" d="M189 259l60-24-4 51-56-12Z"/><circle cx="189" cy="265" r="14" fill="#ffad68"/>
+              <path d="M221 271c-23 19 19 41 32 14 12-24-15-35-32-14Z" fill="#fffdf8"/>
+            </g>
+            <g class="acc acc-happy" fill="#ffce61"><path d="M262 40q3 22 22 26-19 4-22 25-3-21-22-25 19-4 22-26ZM40 70q2 14 14 17-12 3-14 16-2-13-14-16 12-3 14-17Z"/></g>
+            <g class="acc acc-worry"><path d="M262 120q14 20 0 30q-14-10 0-30z" fill="#8fcbe8"/></g>
+            <g class="acc acc-alarm"><path d="M282 22v44" stroke="#d9474f" stroke-width="14" stroke-linecap="round"/><circle cx="282" cy="92" r="9" fill="#d9474f"/></g>
+            <g class="acc acc-confused"><text x="255" y="80" font-size="76" font-weight="800" fill="#216965" font-family="Nunito, sans-serif">?</text></g>
+            <g class="acc acc-think" fill="#bcd3cd"><circle cx="262" cy="70" r="9"/><circle cx="286" cy="40" r="14"/></g>
+          </svg>
+          <p class="bubble" id="bubble" aria-live="polite"></p>
+        </div>
+
+        <div class="intro" id="intro"><svg class="scene-art" aria-hidden="true" viewBox="0 0 520 445">
+<path d="M53 240C27 128 141 25 256 46S465 82 474 246 322 405 208 389 71 330 53 240" fill="#dcedea"/>
+<ellipse cx="258" cy="384" rx="204" ry="23" fill="#bedfcf"/>
+<g stroke="#344b48" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(68 209) rotate(-11 56 86)">
+<path d="M11 15h100l-6 148H17Z" fill="#f3ce8c"/><path d="M14 35h94M17 142h88" stroke="#d9a553" stroke-width="4"/>
+<rect x="29" y="51" width="63" height="70" rx="11" fill="#fffbf0" stroke="none"/>
+<path d="M43 70h34M43 85h23M43 100h29" stroke-width="4"/></g>
+<g transform="translate(364 167) rotate(9 50 90)">
+<path d="M51 44V13h49v8" fill="none" stroke-width="10"/>
+<rect x="29" y="34" width="45" height="39" rx="8" fill="#82a6c4"/>
+<path fill="#9cbfdb" d="M28 59h46q27 17 27 54v79q0 12-13 12H13Q1 204 1 191v-78q0-35 27-54Z"/>
+<rect x="15" y="103" width="72" height="67" rx="12" fill="#fffdf5" stroke="none"/>
+<path d="M33 124h37M33 139h23M33 154h30" stroke-width="4"/></g>
+<path fill="#ffce61" d="M86 80q3 25 25 29-22 5-25 30-5-25-26-30 21-4 26-29ZM400 47q3 20 20 24-17 4-20 23-4-19-21-23 17-4 21-24Z"/>
+<path d="M319 58l7-23m13 39 22-16" stroke="#e48362" stroke-width="8"/>
+<circle cx="34" cy="190" r="9" fill="#ffe49f"/><circle cx="454" cy="133" r="7" fill="#ffbaa6"/>
+</g>
+<image href="icons/bunny.svg" x="101" y="52" width="325" height="348"/>
+</svg>
+<div class="welcome">
+          <p class="mono kicker" data-i18n="introKicker">小查的成分筆記</p>
+          <h1><span data-i18n="introL1"></span><br><span data-i18n="introL2a"></span><em id="decode"></em><span data-i18n="introEnd"></span></h1>
+          <p class="lead" data-i18n="introLead"></p>
+          <div class="intro-actions" id="introActions">
+            <button class="btn primary" type="button" data-go="profile"><span>開始</span><span aria-hidden="true">→</span></button>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- 面板 -->
+      <aside class="panel" id="panel">
+        <section class="step" id="profile" data-step-panel="profile" aria-labelledby="profileTitle"></section>
+
+        <section class="step" id="input" data-step-panel="scan" aria-labelledby="scanTitle">
+          <header class="step-head">
+            <span class="mono">02 / SCAN</span>
+            <h2 id="scanTitle" data-i18n="scanTitle">掃描成分</h2>
+            <p data-i18n="scanSub">中、英、日、韓文成分表都會自動辨識，不用選語言。</p>
+          </header>
+          <div class="step-body">
+            <div class="scan-profile" id="scanProfile"></div>
+            <label class="ocr-choice"><span data-i18n="labelLang">標籤語言</span><select id="ocrLang">
+                <option value="chi_tra">繁體中文</option><option value="eng">English</option><option value="chi_tra+eng">繁中 + English</option><option value="chi_sim">简体中文</option><option value="jpn">日本語</option><option value="kor">한국어</option><option value="auto" data-i18n="autoLang">自動偵測（較慢）</option>
+              </select></label>
+            <div class="acts">
+              <label class="act primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b data-i18n="actPhoto">拍成分表</b><small data-i18n="actPhotoSub">拍完核對文字</small>
+                <input type="file" accept="image/*" capture="environment" id="cameraInput" class="visually-hidden"></label>
+              <label class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><b data-i18n="actGallery">從相簿</b><small data-i18n="actGallerySub">選一張照片</small>
+                <input type="file" accept="image/*" id="galleryInput" class="visually-hidden"></label>
+              <button class="act" type="button" data-mode="barcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><b data-i18n="actBarcode">掃條碼</b><small data-i18n="actBarcodeSub">查商品資料庫</small></button>
+              <button class="act" type="button" data-mode="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><b data-i18n="actText">打字</b><small data-i18n="actTextSub">貼上或試範例</small></button>
+            </div>
+            <p class="tips" data-i18n="photoTips">拍照小撇步：靠近到成分那段佔滿畫面・對好焦・避開反光</p>
+            <div class="demos"><button type="button" id="trySample" class="btn small" data-i18n="trySample"></button><button class="btn small" id="careSample" data-i18n="careSample" type="button"></button></div>
+            <div class="recent" id="recent" hidden></div>
+
+            <div class="mode-panel" data-panel="photo" hidden>
+              <div class="photo-stage" id="photoStage">
+                <canvas id="photoCanvas"></canvas>
+                <div class="crop-box" id="cropBox" hidden></div>
+                <div class="sweep" id="sweep" hidden></div>
+              </div>
+              <button hidden type="button" id="stopOcr" class="btn small" data-i18n="stopRead">停止辨識</button><ol class="steps" id="ocrSteps"></ol>
+              <div class="progress" id="ocrProgress" hidden><div class="progress-bar"><i></i></div><div class="progress-text" aria-live="polite"></div></div>
+              <p class="status" id="cropHint" data-i18n="cropHint">結果不準？在照片上框出成分那一段，再按「重新辨識」。</p>
+              <div class="row photo-tools">
+                <button class="btn small" type="button" id="ocrBtn" data-i18n="ocrAgain">重新辨識</button>
+                <button class="btn small" type="button" id="rotateBtn" data-i18n="rotate">旋轉</button>
+                <button class="btn ghost small" type="button" id="resetCropBtn" data-i18n="resetCrop">取消框選</button>
+                <label class="toggle"><input type="checkbox" id="enhanceToggle" checked> <span data-i18n="enhance">黑白強化</span></label>
+              </div>
+              <details class="processed"><summary data-i18n="processedSummary">看看影像前處理後的樣子</summary><canvas id="processedCanvas"></canvas></details>
+            </div>
+
+            <div class="mode-panel" data-panel="barcode" hidden>
+              <div class="row">
+                <button class="btn primary" type="button" id="scanBtn"><span data-i18n="scanStart">開啟相機掃描</span></button>
+                <label class="btn"><span data-i18n="barcodePhoto">拍條碼照片</span><input type="file" accept="image/*" capture="environment" id="barcodePhotoInput" class="visually-hidden"></label>
+              </div>
+              <div class="scanner" id="scanner" hidden><video id="scanVideo" playsinline muted></video><div class="aim" aria-hidden="true"></div></div>
+              <div class="field">
+                <label for="barcodeInput" data-i18n="barcodeLabel">條碼數字</label>
+                <div class="row"><input type="text" inputmode="numeric" id="barcodeInput" class="grow" style="width:auto" placeholder="4710088012345" autocomplete="off"><button class="btn" type="button" id="lookupBtn" data-i18n="lookup">查詢</button></div>
+              </div>
+              <div class="field">
+                <label for="nameInput" data-i18n="nameLabel">或用商品名稱搜尋</label>
+                <div class="row"><input type="text" id="nameInput" class="grow" style="width:auto" data-i18n-ph="namePh" placeholder="例如：Pocky、辛拉麵" autocomplete="off"><button class="btn" type="button" id="nameBtn" data-i18n="search">搜尋</button></div>
+              </div>
+              <ul class="name-results" id="nameResults"></ul>
+              <div class="product" id="productCard" hidden></div>
+              <p class="status" id="barcodeStatus" aria-live="polite"></p>
+              <div class="row" id="barcodeFallback" hidden><label class="btn primary small"><span data-i18n="fallbackPhoto">改拍這個商品的成分表</span><input type="file" accept="image/*" capture="environment" id="fallbackInput" class="visually-hidden"></label></div>
+              <p class="note info" data-i18n="barcodeNote">依序查詢：我的商品庫 → Open Food Facts → UPCitemdb → 用商品名稱比對。查不到的商品拍一次成分表，就會存進「我的商品庫」，下次掃條碼直接找到。</p>
+            </div>
+
+            <div class="mode-panel" data-panel="text" hidden>
+              <p class="samples-title" data-i18n="samplesTitle">沒有商品在手邊？試試範例：</p>
+              <div class="samples" id="samples"></div>
+            </div>
+
+            <div class="field textfield">
+              <label for="ingredientText" data-i18n="textLabel">成分文字（可以修改）</label>
+              <p id="reviewText" class="note warn" role="status" hidden></p>
+              <div id="filmCheck" hidden><div id="filmZoom"><canvas id="filmStrip"></canvas></div><div id="filmTerms"></div></div>
+              <textarea aria-describedby="reviewText textError" id="ingredientText" data-i18n-ph="textPh" placeholder="例如：小麥麵粉、砂糖、棕櫚油、全脂奶粉、食鹽"></textarea><small id="textError" role="alert" hidden data-i18n="needText"></small>
+            </div>
+            <div class="check-row">
+              <button class="btn primary" type="button" id="checkBtn"><span data-i18n="checkBtn">檢查成分</span></button>
+              <span class="count mono" id="profileCount"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="result" data-step-panel="result" aria-labelledby="resultTitle">
+          <header class="step-head">
+            <span class="mono">03 / RESULT</span>
+            <h2 id="resultTitle"><span data-i18n="resultTitle">檢查結果</span><span id="historyOwner"></span></h2>
+            <div class="tabs" role="tablist">
+              <button type="button" role="tab" data-tab="res" aria-selected="true" data-i18n="tabResult">結果</button>
+              <button type="button" role="tab" data-tab="his" aria-selected="false" data-i18n="tabHistory">紀錄</button>
+            </div>
+          </header>
+          <div class="step-body">
+            <div data-tabpanel="res" aria-live="polite">
+              <div id="resultBody" aria-live="polite"><div class="result-empty" data-i18n="resultEmpty">還沒有結果。先選你的狀況，再掃描成分。</div></div>
+            </div>
+            <div data-tabpanel="his" hidden>
+              <div id="monthReport"></div>
+              <ul class="history" id="historyList"></ul>
+              <div class="history-head"><span class="mono" data-i18n="historyDesc">只存在這台裝置的瀏覽器裡。</span><button class="btn ghost small" type="button" id="clearHistory" data-i18n="clearAll">全部清除</button></div>
+              <details id="reports"></details>
+            </div>
+            <div class="row result-actions">
+              <button class="btn primary" type="button" id="againBtn" data-i18n="againBtn">再掃一個</button>
+              <button class="btn" type="button" id="fixTextBtn" data-i18n="fixText">修正文字</button>
+              <button class="btn" type="button" data-go="profile" data-i18n="editProfile">修改項目</button>
+            </div>
+            <p class="disclaimer" data-i18n="footer2">請核對完整包裝。</p>
+          </div>
+          <div class="explain" id="explain" role="dialog" aria-live="polite" hidden></div>
+        </section>
+      </aside>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="主選單">
+      <button type="button" data-tabbar="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span data-i18n="tabList">我的清單</span></button>
+      <button type="button" data-tabbar="scan" class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span data-i18n="tabScan">掃描</span></button>
+      <button type="button" data-tabbar="his"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-i18n="tabHis">紀錄</span></button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog class="card-dlg" id="cardDlg" aria-labelledby="cardDlgTitle">
+      <header>
+        <div><span class="mono">TRAVEL CARD</span><h2 id="cardDlgTitle" data-i18n="cardTitle">旅行過敏卡</h2><p data-i18n="cardSub">把手機給店員看。</p></div>
+        <button class="x" type="button" id="cardClose" aria-label="Close">×</button>
+      </header>
+      <div class="tabs card-tabs" id="cardTabs" role="tablist"></div>
+      <div class="card-body" id="cardBody"></div>
+      <footer class="row">
+        <button class="btn small" type="button" id="cardCopy"><span data-i18n="cardCopy">複製文字</span></button>
+        <button class="btn small" type="button" id="cardShare"><span data-i18n="cardShare">分享</span></button>
+        <button class="btn small ghost" type="button" id="cardFull"><span data-i18n="cardFull">全螢幕</span></button>
+      </footer>
+    </dialog>
+
+
+  </div>
+
+  <dialog id="personDialog" class="person-dialog" aria-labelledby="personHeading"></dialog>
+  <script src="model.js"></script>
+  <script src="allergens.js"></script>
+  <script src="lexicon.js"></script>
+  <script src="insight.js"></script>
+  <script src="ml.js"></script>
+  <script src="stage.js"></script>
+  <script src="play.js"></script>
+  <script src="tour.js"></script>
+  <script src="printed.js"></script>
+  <script src="film.js"></script>
+  <script src="household.js"></script>
+  <script src="checkup.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
