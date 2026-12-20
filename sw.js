@@ -2,7 +2,7 @@
  * App 本體先存起來（離線也能開、能用打字檢查）；
  * 辨識程式與字型（cdn.jsdelivr、Google Fonts）用過一次就快取，之後離線也能拍照辨識。
  * 商品資料庫查詢一律走網路，不快取。 */
-const VERSION = "cl-v16";
+const VERSION = "cl-v17";
 const SHELL = ["./", "index.html", "style.css", "household.css", "household.js", "checkup.js", "model.js", "allergens.js", "lexicon.js", "insight.js", "ml.js", "stage.js", "play.js", "tour.js", "printed.js", "film.js", "app.js",
   "icons/bunny.svg", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 const RUNTIME = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|tessdata\.projectnaptha\.com)\//;
@@ -11,18 +11,24 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "cl-runtime").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^cl-v\d+$/.test(k) && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === location.origin) {
+  if (url.origin === self.location.origin) {
+    if (!url.href.startsWith(self.registration.scope)) return;
     // 本體：網路優先（拿到新版就更新快取），離線時用快取
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then((r) => r || caches.match("index.html"))));
+    }).catch(() => caches.open(VERSION).then(async (cache) => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      if (req.mode === "navigate") return cache.match("index.html");
+      return Response.error();
+    })));
     return;
   }
   if (RUNTIME.test(req.url)) {

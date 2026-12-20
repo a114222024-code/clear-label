@@ -39,6 +39,14 @@ assert.equal(await page.getAttribute('body','data-step'),'scan');
 assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC'));
 await click('#checkBtn');
 assert.equal(await page.getAttribute('.verdict','data-state'),expected);
+if(expected==="unknown"){
+  await click('#againBtn');
+  await click('[data-recent="0"]');
+  await page.waitForSelector('.verdict[data-state="unknown"]');
+  await click('#fixTextBtn');
+  await click('#checkBtn');
+  assert.equal(await page.getAttribute('.verdict','data-state'),'unknown','舊照片再次檢查仍應保留低信心警告');
+}
 await click('#againBtn');
 }
 assert.deepEqual(errors,[]);

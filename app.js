@@ -1662,7 +1662,9 @@
     card.innerHTML = `${img ? `<img src="${esc(img)}" alt="">` : ""}<div><b>${esc(name || code)}</b><span>${esc(brand || "")} ${esc(code || "")}</span></div>`;
     card.hidden = false;
   }
-  function useIngredients(text, { name, src, allergens = [], updated }) {
+  function useIngredients(text, { name, src, allergens = [], updated, code = null }) {
+    // 只把已成功查到的條碼綁定到本次成分，名稱搜尋不沿用上一筆。
+    state.lastCode = code;
     state.meta=Household.metadata(src,updated);
     $("#ingredientText").value = text;
     state.source = "barcode"; state.productName = name || ""; state.offAllergens = allergens; state.pendingBarcode = null;
@@ -1674,7 +1676,6 @@
   async function lookupBarcode(raw, opts = {}) {
     const code = (raw || "").replace(/\D/g, "");
     if (code.length < 8 || code.length > 14) { bStatus(t().badCode, "err"); return false; }
-    state.lastCode = code;   // 配方變更提醒用：記住這次查的是哪個條碼
     if (!opts.quiet) { resetProduct(); setMode("barcode"); }
     const request = revision;
     $("#barcodeInput").value = code;
@@ -1686,7 +1687,7 @@
     // 1. 我的商品庫
     for (const v of variants) {
       const hit = state.products[v];
-      if (hit) { showProduct(hit.name, "", v); bStatus(fmt(t().found, { src: t().srcLocal }), "ok"); useIngredients(hit.text, { name: hit.name, src:"srcLocal", updated:hit.ts/1000 }); return true; }
+      if (hit) { showProduct(hit.name, "", v); bStatus(fmt(t().found, { src: t().srcLocal }), "ok"); useIngredients(hit.text, { code, name: hit.name, src:"srcLocal", updated:hit.ts/1000 }); return true; }
     }
     // 2. Open Food Facts（食品）→ Open Beauty Facts（化妝品、藥妝，例如護唇膏、藥膏）
     for (const [api, srcName] of [[OFF_PRODUCT, t().srcOff], [OBF_PRODUCT, t().srcObf]]) {
@@ -1700,7 +1701,7 @@
           name = name || pickName(p); brand = brand || p.brands || ""; img = img || p.image_front_small_url || "";
           allergens = (p.allergens_tags || []).map((tag) => OFF_ALLERGEN_MAP[tag]).filter(Boolean);
           const ing = pickIng(p);
-          if (ing) { showProduct(pickName(p) || name, brand, v, img); bStatus(fmt(t().found, { src: srcName }), "ok"); useIngredients(ing, { name: pickName(p) || name, allergens, src:api===OFF_PRODUCT?"srcOff":"srcObf",updated:p.last_modified_t }); return true; }
+          if (ing) { showProduct(pickName(p) || name, brand, v, img); bStatus(fmt(t().found, { src: srcName }), "ok"); useIngredients(ing, { code, name: pickName(p) || name, allergens, src:api===OFF_PRODUCT?"srcOff":"srcObf",updated:p.last_modified_t }); return true; }
           found = true; break;
         } catch { if (request !== revision) return false; netError++; }
       }
@@ -1715,7 +1716,7 @@
         if (it) {
           name = it.title || ""; brand = it.brand || ""; img = (it.images || [])[0] || "";
           const m = (it.description || "").match(/ingredients?\s*[:：]\s*([^.]+(\.[^.]+)?)/i);
-          if (m) { showProduct(name, brand, code, img); bStatus(fmt(t().found, { src: t().srcUpc }), "ok"); useIngredients(m[1], { name, allergens,src:"srcUpc" }); return true; }
+          if (m) { showProduct(name, brand, code, img); bStatus(fmt(t().found, { src: t().srcUpc }), "ok"); useIngredients(m[1], { code, name, allergens,src:"srcUpc" }); return true; }
         }
       } catch { if (request !== revision) return false; netError++; }
     }
@@ -1791,6 +1792,7 @@
     setBlob(); syncResult(null, false); Stage.setIngredients([]);
   }
   function resetProduct() {
+    state.lastCode = null;
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
     revision++; state.partial=false; photo.src = null; state.weakRead = false;
@@ -1922,7 +1924,7 @@
     for (const c of chars) { if (word.test(c)) words++; else if (!punct.test(c)) junk++; }
     const covered = [...new Map(tokens.map(x => [x.start, x.end - x.start])).values()].reduce((a, b) => a + b, 0);
     const jr = junk / chars.length, cover = covered / Math.max(1, words);
-    const poor = (state.source === "photo" && state.weakRead === true) || !tokens.length || jr > 0.2 || (state.source === "photo" && words > 40 && cover < 0.08);
+    const poor = (state.source === "photo" && (state.weakRead === true || state.partial === true)) || !tokens.length || jr > 0.2 || (state.source === "photo" && words > 40 && cover < 0.08);
     return { poor, junk: jr, cover };
   }
   function nutriValue(row) {
@@ -1943,7 +1945,7 @@
     r.raw=raw; r.meta=state.source==="barcode"?state.meta:null;
     r.checkedAt=opts.silent && state.lastResult ? state.lastResult.checkedAt : Date.now();
     // F16 配方變更：同一個條碼，這次的成分和上次不同
-    const code = state.source === "barcode" ? state.lastCode : state.pendingBarcode;
+    const code = state.source === "barcode" ? (state.meta?.edited ? null : state.lastCode) : state.pendingBarcode;
     if (!opts.silent) {
       state.formula = null;
       // 只有讀得完整時才比對與記錄，免得拍照漏字被誤判成「成分不見了」
@@ -1965,7 +1967,7 @@
       showTab("res"); goScene("result");
     }
   }
-  $("#checkBtn").addEventListener("click", () => { if (state.source === "photo" && !photo.src) state.source = "text"; runCheck(); });
+  $("#checkBtn").addEventListener("click", () => { runCheck(); });
 
   /* ---------------- 結果畫面 ---------------- */
   function highlight(r) {
@@ -2340,11 +2342,23 @@
     box.hidden = !items.length;
     box.innerHTML = items.length ? `<span class="mono">${esc(T.recent)}</span>` + items.map((h, i) => `<button type="button" class="chip recent-chip" data-recent="${i}"><i class="dot ${h.verdict}"></i>${esc(h.title)}</button>`).join("") : "";
   }
+  function recheckHistory(h) {
+    if (!h) return;
+    // 紀錄只有當時的文字，不能冒用目前的照片、條碼或重寫配方基準。
+    resetProduct();
+    $("#ingredientText").value = h.text;
+    state.source = h.src;
+    state.meta = h.meta || null;
+    state.partial = !!h.partial;
+    state.weakRead = !!h.weakRead;
+    state.productName = h.title;
+    state.offAllergens = h.allergens || [];
+    runCheck();
+  }
   $("#recent").addEventListener("click", (e) => {
     const b = e.target.closest("[data-recent]"); if (!b) return;
     const h = state.history[+b.dataset.recent];
-    $("#ingredientText").value = h.text; state.source = h.src; state.meta=h.meta||null; state.partial=!!h.partial; $("#filmTerms").replaceChildren();$("#filmCheck").hidden=true; state.weakRead = !!h.weakRead; state.productName = h.title; state.offAllergens = h.allergens || []; state.pendingBarcode = null;
-    runCheck();
+    recheckHistory(h);
   });
   /* F18：每次檢查記一筆精簡紀錄（每位家人各自），給每月報告與安心圖鑑用 */
   function logCheck(r) {
@@ -2401,8 +2415,7 @@
     const a = e.target.closest("[data-again]"), d = e.target.closest("[data-remove]");
     if (a) {
       const h = state.history[+a.dataset.again];
-      $("#ingredientText").value = h.text; state.source = h.src; state.meta=h.meta||null; state.partial=!!h.partial; $("#filmTerms").replaceChildren();$("#filmCheck").hidden=true; state.weakRead = !!h.weakRead; state.productName = h.title; state.offAllergens = h.allergens || []; state.pendingBarcode = null;
-      runCheck();
+      recheckHistory(h);
     } else if (d) {
       state.history.splice(+d.dataset.remove, 1); persistFamily(); renderHistory();
     }
