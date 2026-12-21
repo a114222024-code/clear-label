@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"), path=require("node:path");
 (async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||"msedge"});
  try {
- const p=await browser.newPage({reducedMotion:"reduce",serviceWorkers:"block"});
+ const p=await browser.newPage({locale:"zh-TW",reducedMotion:"reduce",serviceWorkers:"block"});
  p.setDefaultTimeout(5000);
  await p.route("**/*",r=>new URL(r.request().url()).protocol==="file:"?r.continue():r.abort());
  await p.addInitScript(()=>{
