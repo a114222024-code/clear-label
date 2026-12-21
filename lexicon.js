@@ -286,7 +286,7 @@ const CONDITIONS = {
   hyperlipidemia: {
     group: "health",
     danger: ["trans_fat", "lard"],
-    caution: ["palm_oil", "butter", "cream", "cheese", "coconut_oil", "coconut_milk", "cocoa_butter", "milk_fat",
+    caution: ["shortening_zero", "palm_oil", "butter", "cream", "cheese", "coconut_oil", "coconut_milk", "cocoa_butter", "milk_fat",
       "condensed_milk", "bacon", "cured_pork"],
   },
   g6pd: {
@@ -416,6 +416,8 @@ const Lexicon = (() => {
     // 營養標示表格的「糖 20公克」「鈉 120毫克」是數值，不是成分：保留顯示，但不比對
     const blocked = new Uint8Array(low.length);
     for (const m of text.matchAll(NUTRITION_ROW)) blocked.fill(1, m.index, m.index + m[0].length);
+    // 反式脂肪的「克」簡寫同樣是營養數值，不能當作另一筆油脂成分。
+    for (const m of text.matchAll(/(?:反式脂肪酸?|trans fat)\s*:?\s*\d+(?:\.\d+)?\s*克/gi)) blocked.fill(1, m.index, m.index + m[0].length);
     const out = [];
     let i = 0;
     while (i < low.length) {

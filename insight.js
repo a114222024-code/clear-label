@@ -65,6 +65,22 @@ const Insight = (() => {
     if (key === "energy") return v;
     return unit === "mg" || unit === "毫克" ? v / 1000 : v;                                         // 其他換成 g
   }
+  // 營養表可能同時有每份、每百公克或重複列。不能只採用第一個數字。
+  function zeroTransFat(raw) {
+    const text = raw.normalize("NFKC");
+    const labels = NUTRIENTS.find(n => n.key === "trans").re;
+    let seen = false;
+    for (const m of text.matchAll(labels)) {
+      const rest = text.slice(m.index + m[0].length);
+      const row = rest.match(/^\s*:?\s*0+(?:\.0+)?\s*(?:公克|克|g)(?![a-z])/i);
+      if (!row) return false;
+      const tail = rest.slice(row[0].length);
+      const second = tail.match(/^\s*[/|]?\s*(\d+(?:\.\d+)?)\s*(公克|克|g)(?![a-z])/i);
+      if (second ? Number(second[1]) !== 0 : /^\s*[/|]?\s*[<>≤≥+\d.-]/.test(tail)) return false;
+      seen = true;
+    }
+    return seen;
+  }
   function parseNutrition(raw) {
     const text = (raw || "").normalize("NFKC");
     const has100 = /(每\s*100\s*(公克|克|毫升|g|ml)|per\s*100\s*(g|ml)|100\s*(g|ml)\s*(当たり|あたり|당))/i.test(text);
@@ -254,5 +270,5 @@ const Insight = (() => {
     return { title: CARD_TEXT.title[li], lead: CARD_TEXT.lead[li], items, also: CARD_TEXT.also[li], reqs, thanks: CARD_TEXT.thanks[li] };
   }
 
-  return { maybeRanges, negRanges, inRanges, parseNutrition, NUTRI_FOR, info, card, LANGS };
+  return { maybeRanges, negRanges, inRanges, parseNutrition, zeroTransFat, NUTRI_FOR, info, card, LANGS };
 })();
