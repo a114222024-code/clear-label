@@ -35,6 +35,24 @@ for(const width of [390,1366]){
  }});
  await p.goto((process.env.SINGLE?require("url").pathToFileURL(path.resolve(process.env.SINGLE)).href:"http://test.local/")+"#profile");
  assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"true");
+ // 選中與懸停均保持原尺寸，按住才放大。
+ const activeIcon=p.locator('.avatar[aria-pressed="true"] i');
+ const scale=el=>el.evaluate(node=>new DOMMatrix(getComputedStyle(node).transform).a);
+ assert.equal(await scale(activeIcon),1);
+ await p.emulateMedia({reducedMotion:"no-preference"});
+ for(const target of [activeIcon,p.locator("#addPerson i"),p.locator('[data-cond="peanut"]')]){
+   await target.hover();
+   await p.waitForTimeout(220);
+   assert.equal(await scale(target),1);
+   await p.mouse.down();
+   await p.waitForTimeout(120);
+   assert.ok(await scale(target)>1);
+   await p.mouse.move(1,1);
+   await p.mouse.up();
+   await p.waitForTimeout(220);
+   assert.equal(await scale(target),1);
+ }
+ await p.emulateMedia({reducedMotion:"reduce"});
  await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");
  assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"false");
  await click('[data-cond="milk"]');
