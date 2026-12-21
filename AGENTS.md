@@ -127,3 +127,8 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 
 ## v14.6 試用功能
 補拍與問店員在 assist.js，入口與 OCR 在 app.js。未核准雙商品比較。請參考 docs/產品文件.md 的待複核事項，維持手動套用、低信心保護與出示畫面隱私。
+
+## v14.7 分享清單（Claude）與給 Codex 的提案 A、C
+- share.js：`ShareList.encode/decode/link/qr`；app.js 的 `openShare()`、`openImport()`、`takeShare()`。開頁時若網址是 `#share=…` 會先移除再顯示確認框；decode 只接受 CONDITIONS 裡的項目。
+- 負責人已核准提案 A（拍照前取景提示）與 C（每日額度），判讀規格在 docs/產品文件.md「待決事項」開頭，請 Codex 先做回傳資料，畫面由 Claude 接。
+- Claude 對 v14.6 的複核結果也在產品文件，修正方案等負責人決定。

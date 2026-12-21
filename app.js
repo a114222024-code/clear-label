@@ -289,6 +289,27 @@
       skip: "Skip", next: "Next", done: "Let's go", again: "Take the 30-second tour" },
   });
   Object.assign(I18N.zh.buddy, { formula: "這個商品的配方和上次不一樣！像是「{what}」，先看一下再吃。" });
+  // D 分享避開清單（Claude）
+  Object.assign(I18N.zh, {
+    shareList: "分享", shareTitle: "分享「{name}」的避開清單", shareEmpty: "清單還是空的，先選要避開的項目再分享。",
+    shareNote: "對方打開連結或掃 QR code，就能套用同一份清單。內容只放在連結裡，不會上傳。",
+    shareWithName: "連結附上名字「{name}」", shareQrOff: "現在無法產生 QR code，請改用複製連結。", shareQr: "分享用 QR code",
+    shareCopy: "複製連結", shareNative: "傳給…", shareCopied: "已複製連結", shareCopyFail: "無法自動複製，請長按下方連結複製。", shareClose: "完成",
+    shareText: "這是我在「安心成分」的避開清單，打開就能套用：",
+    importTitle: "收到一份避開清單", importFrom: "這是「{name}」分享的清單。確認內容後再套用。", importNote: "這份清單來自分享連結。確認內容後再套用。",
+    importAs: "新增為家人，名稱", importAdd: "新增為家人", importReplace: "改成取代「{name}」目前的清單", imported: "已加入「{name}」的清單",
+    replaced: "已更新「{name}」的清單", importBad: "這個分享連結無法讀取，可能不完整。",
+  });
+  Object.assign(I18N.en, {
+    shareList: "Share", shareTitle: "Share {name}'s avoid list", shareEmpty: "The list is empty. Pick what to avoid first.",
+    shareNote: "Whoever opens the link or scans the QR code can use the same list. The list lives only in the link and is never uploaded.",
+    shareWithName: "Include the name “{name}”", shareQrOff: "Can't make a QR code right now. Copy the link instead.", shareQr: "QR code for sharing",
+    shareCopy: "Copy link", shareNative: "Send…", shareCopied: "Link copied", shareCopyFail: "Couldn't copy. Long-press the link below to copy it.", shareClose: "Done",
+    shareText: "My avoid list on Clear Label. Open it to use the same list:",
+    importTitle: "You received an avoid list", importFrom: "{name} shared this list. Check it before using it.", importNote: "This list came from a share link. Check it before using it.",
+    importAs: "Add as a person named", importAdd: "Add person", importReplace: "Replace {name}'s current list instead", imported: "Added {name}'s list",
+    replaced: "Updated {name}'s list", importBad: "This share link can't be read. It may be incomplete.",
+  });
   Object.assign(I18N.en.buddy, { formula: "This product's recipe changed since last time, e.g. “{what}”. Take a look first." });
   Object.assign(I18N.zh, {
     formula: { title: "配方變更提醒", desc: "和你 {date} 掃這個條碼時比，成分有變化。", added: "新增", removed: "不見了", note: "廠商改配方很常見，吃了很久的東西也要再確認。", scope: "只比對新的條碼掃描；從紀錄重看或搜尋商品名稱，不會比對、也不會更新比對基準。" },
@@ -619,7 +640,7 @@
         <button type="button" id="addPerson" class="avatar add"><i aria-hidden="true">＋</i><span>${esc(T.newPerson)}</span></button>
       </div>
       <div class="person-tools sr-select"><select id="personPick" aria-label="${esc(T.people)}">${family.people.map(p=>`<option value="${p.id}" ${p===active?"selected":""}>${esc(memberName(p))}</option>`).join("")}</select></div>
-      <p class="people-note">${esc(T.familyHelp)} <button type="button" id="managePerson" class="link">${esc(T.managePerson)}</button></p></div>`;
+      <p class="people-note">${esc(T.familyHelp)} <button type="button" id="sharePerson" class="link">${esc(T.shareList)}</button> <button type="button" id="managePerson" class="link">${esc(T.managePerson)}</button></p></div>`;
   }
   function activate(p) {
     if (!p) return;
@@ -686,7 +707,74 @@
     if(av){const p=family.people.find(x=>x.id===Number(av.dataset.avatar)); if(p&&p!==active){activate(p); Stage.say(fmt(t().switchedTo,{name:memberName(p)}),true);} return;}
     if(e.target.closest("#addPerson")) editPerson("new");
     if(e.target.closest("#managePerson")) editPerson("edit");
+    if(e.target.closest("#sharePerson")) openShare();
   });
+  /* ---- D 分享避開清單 ---- */
+  const KNOWN = () => [...new Set([...ALLERGENS, ...HEALTH, ...Object.keys(CONDITIONS)])];
+  const listItems = (p) => [...p.conds.map((k) => (t().cond[k] ? t().cond[k][0] : k)), ...String(p.custom || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean)];
+  function openShare() {
+    const T = t(), p = state.profile, name = memberName(active);
+    if (!p.conds.length && !String(p.custom || "").trim()) { toast(T.shareEmpty); return; }
+    personDlg.innerHTML = `<form id="shareForm" class="share-form">
+      <h3 id="personHeading">${esc(fmt(T.shareTitle, { name }))}</h3>
+      <ul class="share-items">${listItems(p).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="share-note">${esc(T.shareNote)}</p>
+      ${active.name ? `<label class="share-name"><input type="checkbox" id="shareWithName"> ${esc(fmt(T.shareWithName, { name }))}</label>` : ""}
+      <div class="share-qr" id="shareQr" role="img" aria-label="${esc(T.shareQr)}"></div>
+      <input id="shareLink" class="share-link" readonly hidden aria-label="${esc(T.shareCopy)}">
+      <div class="row">${navigator.share ? `<button class="btn" type="button" id="shareNative">${esc(T.shareNative)}</button>` : ""}
+        <button class="btn primary" type="button" id="shareCopy">${esc(T.shareCopy)}</button></div>
+      <button class="btn link" type="button" id="shareDone">${esc(T.shareClose)}</button>
+    </form>`;
+    if (!personDlg.open) personDlg.showModal();
+    const url = () => ShareList.link(location.href, ShareList.encode(p, $("#shareWithName")?.checked ? active.name : ""));
+    const draw = () => ShareList.qr().then((q) => { const c = q(0, "M"); c.addData(url()); c.make(); $("#shareQr").innerHTML = c.createSvgTag(4, 8); })
+      .catch(() => { $("#shareQr").innerHTML = `<span>${esc(T.shareQrOff)}</span>`; });
+    draw();
+    $("#shareWithName")?.addEventListener("change", draw);
+    $("#shareDone").onclick = () => personDlg.close();
+    $("#shareCopy").onclick = () => {
+      const u = url(), box = $("#shareLink");
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(T.shareCopied))
+        .catch(() => { box.value = u; box.hidden = false; box.select(); toast(T.shareCopyFail); });
+    };
+    if ($("#shareNative")) $("#shareNative").onclick = () => navigator.share({ title: "安心成分 Clear Label", text: T.shareText, url: url() }).catch(() => {});
+  }
+  function openImport(sh) {
+    const T = t();
+    personDlg.innerHTML = `<form id="importForm" class="share-form">
+      <h3 id="personHeading">${esc(T.importTitle)}</h3>
+      <p class="share-note">${esc(sh.name ? fmt(T.importFrom, { name: sh.name }) : T.importNote)}</p>
+      <ul class="share-items">${listItems(sh).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <label for="personName">${esc(T.importAs)}</label>
+      <input id="personName" required maxlength="24" autocomplete="off" value="${esc(sh.name)}">
+      <p id="personError" role="alert"></p>
+      <div class="row"><button class="btn" type="button" id="cancelPerson">${esc(T.leavePerson)}</button>
+        <button class="btn primary" type="submit" id="importAdd">${esc(T.importAdd)}</button></div>
+      <button class="btn link" type="button" id="importReplace">${esc(fmt(T.importReplace, { name: memberName(active) }))}</button>
+    </form>`;
+    if (!personDlg.open) personDlg.showModal();
+    const profile = () => ({ conds: [...sh.conds], custom: sh.custom });
+    $("#cancelPerson").onclick = () => personDlg.close();
+    $("#importReplace").onclick = () => { active.profile = profile(); personDlg.close(); activate(active); goScene("profile"); toast(fmt(T.replaced, { name: memberName(active) })); };
+    $("#importForm").onsubmit = (e) => {
+      e.preventDefault();
+      const name = $("#personName").value.trim(), norm = (v) => v.normalize("NFKC").toLowerCase();
+      if (!name || family.people.some((p) => norm(memberName(p)) === norm(name)) || ["我", "me"].includes(norm(name))) {
+        $("#personError").textContent = T.invalidPerson; $("#personName").focus(); return;
+      }
+      const next = Household.member(Math.max(...family.people.map((p) => p.id)) + 1, name, profile());
+      family.people.push(next);
+      personDlg.close(); activate(next); goScene("profile"); toast(fmt(T.imported, { name }));
+    };
+  }
+  function takeShare(hash) {
+    if (!/^#?share=/.test(hash || "")) return false;
+    const sh = ShareList.decode(hash, KNOWN());
+    history.replaceState({ s: scene }, "", "#" + scene);   // 清單不要留在網址列與瀏覽紀錄
+    if (sh) openImport(sh); else toast(t().importBad);
+    return true;
+  }
 
   function statusRows(r,profile) {
     const T=t();
@@ -2562,12 +2650,15 @@
   setMode(null);
   applyLang();
   const start = (location.hash || "").slice(1);
+  const sharedHash = location.hash;
   goScene(STEPS.includes(start) ? start : "intro", { replace: true });
   history.replaceState({ s: scene }, "", "#" + scene);
+  takeShare(sharedHash);
   addEventListener("popstate", (e) => {
     if(personDlg.open)personDlg.close();
     const dlg = $("#cardDlg");
     if (dlg.open) dlg.close();
+    if (takeShare(location.hash)) return;
     const s2 = (e.state && e.state.s) || (location.hash || "").slice(1) || "intro";
     goScene(STEPS.includes(s2) ? s2 : "intro", { fromHistory: true });
   });
