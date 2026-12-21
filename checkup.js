@@ -81,7 +81,11 @@ const Checkup = (() => {
   // 以「確定加入的成分」比較（可能含有、不含的句子另外算），忽略順序與標點
   function fingerprint(r) {
     const map = {};
-    for (const tk of r.tokens) if (tk.ctx !== "neg" && !(tk.token in map)) map[tk.token] = tk.text;
+    for (const tk of r.tokens) {
+      // 營養數值改變判讀等級時，原料本身並沒有換配方。
+      const key = tk.originalToken || tk.token;
+      if (tk.ctx !== "neg" && !(key in map)) map[key] = tk.text;
+    }
     return map;
   }
   function diff(prev, cur) {

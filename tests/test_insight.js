@@ -52,5 +52,10 @@ const lip = Lexicon.tokenize("有効成分 ℓ-メントール、dℓ-カンフ�
 ok(lip.includes("menthol") && lip.includes("camphor"), "日文：ℓ-メントール、dℓ-カンフル → 薄荷腦、樟腦（蠶豆症）");
 ok(Lexicon.fuzzyFind("有効成分 ℓ-メントール", ["milk"], []).length === 0, "「有効成分」不會被模糊比對成「乳成分」");
 ok(Lexicon.tokenize("サリチル酸メチル、ハッカ油").tokens.map((x) => x.token).join() === "methyl_salicylate,peppermint_oil", "日文：サリチル酸メチル、ハッカ油");
+// 反式脂肪的每一個明示數值都必須是零，缺單位或互相矛盾則不降級。
+for(const row of ["反式脂肪：0 g","反式脂肪 ０．０公克","反式脂肪 0克 0公克","Trans fat: 0 g","反式脂肪 0公克 / 0.0g"])
+  ok(Insight.zeroTransFat(row),row);
+for(const row of ["脂肪 0 g","反式脂肪 0","反式脂肪 0.1g","反式脂肪 0 g 0.2g","反式脂肪 0公克\n反式脂肪 1 g","反式脂肪 <0.5g","反式脂肪 0 mg","反式脂肪 0 g / 1g"])
+  ok(!Insight.zeroTransFat(row),"維持原判讀 "+row);
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);

@@ -206,6 +206,8 @@
   I18N.zh.verdict.unknown = ["資訊不足，無法判斷", "辨識內容不足，可能有遺漏。請核對包裝上的成分和警語。"];
   I18N.en.verdict.unknown = ["Can't read the ingredients", "The text is incomplete. Check the full label and warnings."];
   I18N.zh.hudVerdict.unknown = "未知"; I18N.en.hudVerdict.unknown = "UNKNOWN";
+  I18N.zh.shorteningZero = "營養標示寫 0 g，但烤酥油仍可能含少量反式脂肪。";
+  I18N.en.shorteningZero = "The label lists 0 g of trans fat, but shortening may still contain a small amount.";
   Object.assign(I18N.zh, {
     introKicker: "小查的成分筆記", introL1: "你在意的成分，", introL2a: "一起", decodeWord: "查一查", introEnd: "。", introLead: "拍下食品、保養品或日用品的標籤，對照你想避開的成分。", introCta: "選擇要避開的項目", introNote: "照片只在這台裝置上辨識", careSample: "試用乳液範例", careTitle: "範例・乳液", careText: "成分：水、甘油、乙醇、香精、苯甲酸鈉。",
     plateHint: "成分比對",
@@ -1859,6 +1861,16 @@
     // 句子層級的判讀：「不含…」排除、「可能含有／同一生產線…」降級為可能含有
     const negR = Insight.negRanges(text), maybeR = Insight.maybeRanges(text);
     for (const tk of tokens) tk.ctx = Insight.inRanges(tk.start, negR) ? "neg" : Insight.inRanges(tk.start, maybeR) ? "maybe" : "";
+    // 僅把直接列出的烤酥油分開判讀，其他氫化油仍使用原規則。
+    const zeroShortening = tokens.some(tk => !tk.ctx && tk.token === "trans_fat" && tk.text === "烤酥油")
+      && Insight.zeroTransFat(rawText);
+    if (zeroShortening) {
+      for (const tk of tokens) {
+        if (tk.ctx || tk.token !== "trans_fat" || tk.text !== "烤酥油") continue;
+        tk.originalToken = tk.token;
+        tk.token = "shortening_zero";
+      }
+    }
     const present = new Map(), maybe = new Map(), negated = new Map();
     for (const tk of tokens) {
       const m = tk.ctx === "neg" ? negated : tk.ctx === "maybe" ? maybe : present;
@@ -1881,7 +1893,7 @@
       if (rule.group !== "health") {
         for (const tok of [...rule.danger, ...rule.caution]) if (maybe.has(tok)) items.push({ tok, text: maybe.get(tok), sev: "caution", maybe: true });
       }
-      for (const g of Lexicon.fuzzyFind(rawText, [...rule.danger, ...rule.caution], [...present.keys(), ...maybe.keys(), ...negated.keys()])) {
+      for (const g of Lexicon.fuzzyFind(rawText, [...rule.danger, ...rule.caution], [...present.keys(), ...maybe.keys(), ...negated.keys(), ...(zeroShortening ? ['trans_fat'] : [])])) {
         items.push({ tok: g.token, text: g.text, guess: g.guess, sev: rule.danger.includes(g.token) ? "danger" : "caution" });
       }
       if (state.offAllergens.includes(key) && !items.some((i) => i.sev === "danger")) items.push({ tok: null, text: T.fromDb, sev: "danger", db: true });
@@ -1900,7 +1912,11 @@
       items.sort((a, b) => (a.maybe === b.maybe ? 0 : a.maybe ? 1 : -1) || (a.sev === b.sev ? 0 : a.sev === "danger" ? -1 : 1));
       const sev = items.some((i) => i.sev === "danger") ? "danger" : "caution";
       const onlyMaybe = items.every((i) => i.maybe);
-      hits.push({ key, name: T.cond[key][0], reason: onlyMaybe ? T.maybeReason : T.cond[key][2], sev, items, onlyMaybe });
+      let reason = onlyMaybe ? T.maybeReason : T.cond[key][2];
+      if (key === "hyperlipidemia" && zeroShortening) {
+        reason = T.shorteningZero + (items.length > 1 ? " " + reason : "");
+      }
+      hits.push({ key, name: T.cond[key][0], reason, sev, items, onlyMaybe });
       for (const it of items) {
         if (!it.tok || it.guess) continue;
         const cls = it.maybe ? "maybe" : it.sev;
@@ -1932,7 +1948,9 @@
         }
         if (direct || possible) items.push({ text: term, sev: direct ? "danger" : "caution", maybe: !direct });
       } else {
-        const toks = Lexicon.tokenize(term).tokens.map((x) => x.token).filter((tk) => present.has(tk));
+        const toks = Lexicon.tokenize(term).tokens.map(({token}) =>
+          token === "trans_fat" && zeroShortening && !present.has(token) ? "shortening_zero" : token
+        ).filter(tk => present.has(tk));
         toks.forEach((tk) => { items.push({ text: present.get(tk), sev: "danger" }); tokenSev.set(tk, "danger"); });
         if (!toks.length && tl.length >= 3) {
           for (let s = 0; s + tl.length <= low.length; s++) {
@@ -1950,7 +1968,7 @@
     // 認不出成分時絕對不能說「安全」：沒有命中又品質差，就是「無法判斷」
     const verdict = !nSel ? "none" : hits.some((h) => h.sev === "danger") ? "danger" : hits.length ? "caution" : quality.poor ? "unknown" : "safe";
     hits.sort((a, b) => (a.sev === b.sev ? (a.onlyMaybe === b.onlyMaybe ? 0 : a.onlyMaybe ? 1 : -1) : a.sev === "danger" ? -1 : 1));
-    const ml = profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.token).join(" ")) : null;
+    const ml = profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token).join(" ")) : null;
     const maybeTexts = [...maybe.values()], negTexts = [...negated.values()];
     return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, maybeR, quality };
   }
@@ -2231,7 +2249,7 @@
     const T = t(), r = state.lastResult;
     if (!tok) return;
     const text = label || r?.present.get(tok) || r?.maybe.get(tok) || r?.negated.get(tok) || tok.replace(/^x_/, "").replace(/_/g, " ");
-    const info = Insight.info(tok, state.lang);
+    const info = tok === "shortening_zero" ? T.shorteningZero : Insight.info(tok, state.lang);
     // 這個成分會影響哪些狀況（只列出使用者選的；沒選的另外提示）
     const mine = [], other = [];
     for (const [key, rule] of Object.entries(CONDITIONS)) {
