@@ -289,13 +289,13 @@
   Object.assign(I18N.zh.buddy, { formula: "這個商品的配方和上次不一樣！像是「{what}」，先看一下再吃。" });
   Object.assign(I18N.en.buddy, { formula: "This product's recipe changed since last time, e.g. “{what}”. Take a look first." });
   Object.assign(I18N.zh, {
-    formula: { title: "配方變更提醒", desc: "同一個條碼的成分，和你 {date} 查的時候不一樣。", added: "新增", removed: "不見了", note: "廠商改配方很常見，吃了很久的東西也要再確認。" },
+    formula: { title: "配方變更提醒", desc: "和你 {date} 掃這個條碼時比，成分有變化。", added: "新增", removed: "不見了", note: "廠商改配方很常見，吃了很久的東西也要再確認。", scope: "只比對新的條碼掃描；從紀錄重看或搜尋商品名稱，不會比對、也不會更新比對基準。" },
     ev: { title: "證據", rule: "原文「{what}」在詞庫屬於「{who}」→ 你的設定：{sev}", ruleMaybe: "原文「{what}」出現在「可能含有／同一生產線」的句子 → {who}：{sev}", fuzzy: "模糊比對：原文「{a}」和「{b}」只差一個字，請對照包裝確認", db: "條碼資料庫的過敏原欄位標示含有這一項", nutri: "營養標示「{what}」超過紅綠燈的偏高門檻", custom: "你自己加的詞「{what}」，在原文中直接找到" },
     label: { title: "標示健檢", badgeOk: "沒發現問題", badgeWarn: "可能漏標", quote: "找到的警語：", noneFound: "成分裡沒有 11 類強制標示的過敏原。", noStatement: "成分有「{list}」，但沒找到「本產品含有…」這類過敏原警語。也可能寫在品名或包裝的其他面，請對照實品。", missing: "成分有「{words}」（{cat}），但警語沒有提到{cat}。", ok: "警語有列出：{list}。", byName: "品名已標出：{list}（規定也接受在品名標示）。", sulfite: "亞硫酸鹽要在成品殘留 10 mg/kg 以上才須標示，無法從文字判斷。", partial: "辨識只對到部分文字，健檢結果可能不完整。", basis: "依衛福部「食品過敏原標示規定」（109 年 7 月 1 日起施行，11 類）檢查中文標示，只供參考，不是法律判定。" },
     month: { title: "{m} 月小查報告", checks: "檢查", blocked: "擋下", warned: "提醒", clear: "沒找到", saved: "這個月小查幫你擋下 {n} 次！", calm: "這個月還沒遇到要避開的成分，繼續保持～", none: "這個月還沒有檢查紀錄，去掃一個吧！", top: "最常遇到：", vsLast: "上個月共檢查 {n} 次", dex: "安心圖鑑", dexN: "{n} 件", dexEmpty: "檢查結果是「沒找到」的商品會收進這裡，下次採買直接翻。" },
   });
   Object.assign(I18N.en, {
-    formula: { title: "Recipe changed", desc: "This barcode's ingredients differ from when you checked it on {date}.", added: "Added", removed: "Gone", note: "Manufacturers change recipes. Re-check even foods you've eaten for years." },
+    formula: { title: "Recipe changed", desc: "The ingredients changed since you scanned this barcode on {date}.", added: "Added", removed: "Gone", note: "Manufacturers change recipes. Re-check even foods you've eaten for years.", scope: "Only new barcode scans are compared. Re-checks from history and product-name searches don't compare or update the baseline." },
     ev: { title: "Evidence", rule: "“{what}” in the label belongs to “{who}” → your setting: {sev}", ruleMaybe: "“{what}” appears in a may-contain sentence → {who}: {sev}", fuzzy: "Fuzzy match: “{a}” differs from “{b}” by one character. Check the package.", db: "The barcode database lists this allergen", nutri: "Nutrition value “{what}” is above the traffic-light high threshold", custom: "Your own term “{what}” was found in the text" },
     label: { title: "Label check", badgeOk: "No issues", badgeWarn: "May be missing", quote: "Statements found: ", noneFound: "None of Taiwan's 11 mandatory allergen groups are in the ingredients.", noStatement: "Contains {list}, but no allergen statement such as “本產品含有…” was found. It may be on another side of the pack.", missing: "Ingredients include “{words}” ({cat}), but the statement doesn't mention {cat}.", ok: "The statement lists: {list}.", byName: "The product name already shows: {list} (allowed by the rules).", sulfite: "Sulfites need labelling only above 10 mg/kg residue, which text can't show.", partial: "Only part of the text was read; this check may be incomplete.", basis: "Checks Chinese labels against Taiwan's Food Allergen Labeling Regulations (11 groups, effective 2020-07-01). For reference only, not a legal ruling." },
     month: { title: "Month {m} report", checks: "Checks", blocked: "Blocked", warned: "Warned", clear: "No match", saved: "Pip blocked {n} this month!", calm: "Nothing to avoid this month. Keep it up!", none: "No checks this month yet. Go scan something!", top: "Most common: ", vsLast: "{n} checks last month", dex: "Safe shelf", dexN: "{n} items", dexEmpty: "Products with a “no match” result are kept here for your next shopping trip." },
@@ -318,7 +318,11 @@
     unknownHow: "這樣通常就認得出來：",
     tinyText: "字太小，容易漏字。請用原圖，或靠近成分表重拍。",
     unknownTips: ["在照片上只框「成分／原材料／有効成分」那幾行，再按重新辨識", "拍近一點、讓字佔滿畫面，避開反光", "包裝上有條碼的話，改用掃條碼", "或直接把成分打進文字框"],
-    fixCrop: "回去框選成分", fixType: "改用打字", fixBarcode: "改掃條碼",
+    fixCrop: "回去框選成分", fixType: "改用打字", fixBarcode: "改掃條碼", fixPhoto: "重新拍照",
+    recheckFrom: "重看 {when} 的紀錄", noPhoto: "原照片沒有保存",
+    noPhotoTips: ["重拍一張：靠近成分表、讓字佔滿畫面、避開反光", "包裝上有條碼的話，改掃條碼", "或直接把成分打進文字框"],
+    noPhotoNext: ["文字沒讀清楚，這次的結果不能當作安全。", "原照片沒有保存，請重拍或直接輸入文字。"],
+    buddyPartial: "拍近一點、只框成分那幾行，我再看一次！", buddyRecheck: "這是舊紀錄，照片沒存下來。重拍一張或改打字，我再幫你看！",
     cropGuide: "用手指在照片上拖出一個框，框住成分那幾行，再按「重新辨識」。",
     incomplete: "辨識品質不好，可能還有沒認出的成分。建議框選成分那一段重新辨識再確認一次。",
     ocrRetry: "認出的成分太少，換一種影像處理方式再試…",
@@ -330,6 +334,10 @@
     tinyText: "Small print may be missed. Use the original photo or move closer.",
     unknownTips: ["Drag a box around just the ingredient lines, then tap Recognize again", "Move closer so the text fills the frame, avoid glare", "If there's a barcode, scan it instead", "Or type the ingredients in"],
     fixCrop: "Crop the ingredients", fixType: "Type instead", fixBarcode: "Scan barcode",
+    fixPhoto: "Take a new photo", recheckFrom: "Re-check of your {when} record", noPhoto: "original photo not saved",
+    noPhotoTips: ["Take a new photo: move closer so the text fills the frame, avoid glare", "If there's a barcode, scan it instead", "Or type the ingredients in"],
+    noPhotoNext: ["The text wasn't readable, so this is not a safe result.", "The original photo wasn't saved. Take a new one or type the ingredients."],
+    buddyPartial: "Move closer and box just the ingredient lines. I'll look again!", buddyRecheck: "This is an old record and the photo wasn't saved. Take a new one or type it in!",
     cropGuide: "Drag a box over the ingredient lines on the photo, then tap Recognize again.",
     incomplete: "Low recognition quality; some ingredients may be missing. Crop the ingredient lines and try again to be sure.",
     ocrRetry: "Too few ingredients found; retrying with another image method…",
@@ -576,7 +584,8 @@
       const h = r.hits[0];
       msg = fmt(h.onlyMaybe ? B.maybe : B.caution, { what: h.items[0].text, who: h.name });
     } else msg = B[r.verdict] || B.empty;
-    if(scene==="result" && r?.quality.partial) msg=T.filmNote;
+    if(scene==="result" && r && (r.quality.partial || r.verdict==="unknown") && noPhotoNow() && state.recheck) msg=T.buddyRecheck;
+    else if(scene==="result" && r?.quality.partial) msg=T.buddyPartial;
     if(scene==="result" && r?.formula) msg=fmt(B.formula,{what:(r.formula.added[0]||r.formula.removed[0]).text});
     if(scene==="result" && r && family.people.length>1) msg=memberName(active)+" · "+msg;
     Stage.say(msg);
@@ -1826,7 +1835,7 @@
     state.lastCode = null;
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
-    revision++; state.partial=false; photo.src = null; state.weakRead = false;
+    revision++; state.partial=false; photo.src = null; state.weakRead = false; state.recheck = null;
     $("#ingredientText").value = "";
     state.productName = ""; state.pendingBarcode = null; state.offAllergens = []; state.source = "text";
     $("#productCard").hidden = $("#barcodeFallback").hidden = true;
@@ -2051,9 +2060,16 @@
     const time = new Date(r.checkedAt).toLocaleTimeString(state.lang === "zh" ? "zh-TW" : "en", { hour: "2-digit", minute: "2-digit" });
     return `<p class="src-line"><span class="src-dot ${key}"></span>${esc(S[key])}<span class="src-time">${esc(time)}</span></p>${r.meta?`<p class="data-origin">${esc(originText(r.meta))}</p>`:""}`;
   }
+  /* 從紀錄重看：說清楚是哪一次的紀錄、照片有沒有保存 */
+  function noPhotoNow() { return state.source === "photo" && !photo.src; }
+  function recheckLine() {
+    if (!state.recheck) return "";
+    const T = t(), when = new Intl.DateTimeFormat(state.lang === "zh" ? "zh-TW" : "en", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(state.recheck.ts);
+    return `<p class="recheck-line"><span aria-hidden="true">↻</span> ${esc(fmt(T.recheckFrom, { when }))}${noPhotoNow() ? `<span class="rl-sep">・</span>${esc(T.noPhoto)}` : ""}</p>`;
+  }
   /* 接下來怎麼做：依結果給 2–3 個具體動作 */
   function nextSteps(r) {
-    const list = t().next[r.verdict];
+    const list = r.verdict === "unknown" && noPhotoNow() ? t().noPhotoNext : t().next[r.verdict];
     if (!list || !list.length) return "";
     return `<details class="next"><summary>${esc(t().nextTitle)}</summary><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
   }
@@ -2106,6 +2122,7 @@
     const st = r.verdict === "none" ? "idle" : r.verdict;
     let html = `
       ${family.people.length>1?"<strong>"+esc(memberName(active))+"</strong>":""}
+      ${recheckLine()}
       <div class="verdict${animate && !reduceMotion ? " pop" : ""}" data-state="${st}">
         <div class="mini"><span class="blob-shape"></span><span class="icon">${ICON[r.verdict]}</span></div>
         <div><h3>${esc(title)}</h3><p>${esc(verdictLine(r, sub, n))}${state.productName ? `<br><span class="pname">${esc(state.productName)}</span>` : ""}</p></div>
@@ -2122,8 +2139,8 @@
       html += `<div class="unknown-help">
         ${state.source === "photo" && state.charPx && state.charPx < TINY_PX ? `<p class="tiny">${esc(T.tinyText)}</p>` : ""}
         <b>${esc(T.unknownHow)}</b>
-        <ol>${T.unknownTips.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-        <div class="row">${canCrop ? `<button class="btn primary small" type="button" data-fix="crop">${esc(T.fixCrop)}</button>` : ""}
+        <ol>${(noPhotoNow() ? T.noPhotoTips : T.unknownTips).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+        <div class="row">${noPhotoNow() ? `<button class="btn primary small" type="button" data-fix="photo">${esc(T.fixPhoto)}</button>` : ""}${canCrop ? `<button class="btn primary small" type="button" data-fix="crop">${esc(T.fixCrop)}</button>` : ""}
           <button class="btn small" type="button" data-fix="type">${esc(T.fixType)}</button>
           <button class="btn small" type="button" data-fix="barcode">${esc(T.fixBarcode)}</button></div>
       </div>`;
@@ -2143,7 +2160,7 @@
       html += `<div class="formula" role="alert"><b>${esc(F.title)}</b><p>${esc(fmt(F.desc, { date: df.format(r.formula.since) }))}</p>
         ${r.formula.added.length ? `<div class="f-row"><span>${esc(F.added)}</span>${r.formula.added.map((x) => chip(x, "f-add")).join("")}</div>` : ""}
         ${r.formula.removed.length ? `<div class="f-row"><span>${esc(F.removed)}</span>${r.formula.removed.map((x) => `<span class="kw f-del">${esc(x.text)}</span>`).join("")}</div>` : ""}
-        <p class="f-note">${esc(F.note)}</p></div>`;
+        <p class="f-note">${esc(F.note)}</p><p class="f-scope">${esc(F.scope)}</p></div>`;
     }
 
     if (r.hits.length) {
@@ -2300,6 +2317,8 @@
         $("#photoStage").scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
       } else if (f.dataset.fix === "type") {
         setMode("text"); setTimeout(() => { const ta = $("#ingredientText"); ta.focus(); ta.select(); }, 350);
+      } else if (f.dataset.fix === "photo") {
+        setMode("photo"); $("#cameraInput").click();
       } else setMode("barcode");
       return;
     }
@@ -2377,6 +2396,7 @@
     if (!h) return;
     // 紀錄只有當時的文字，不能冒用目前的照片、條碼或重寫配方基準。
     resetProduct();
+    state.recheck = { ts: h.ts };
     $("#ingredientText").value = h.text;
     state.source = h.src;
     state.meta = h.meta || null;

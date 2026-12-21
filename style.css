@@ -936,3 +936,8 @@ body.file-over::after { content: attr(data-drop); position: fixed; inset: 14px; 
 .label-check summary::after { content: "+"; margin-left: auto; font-weight: 800; color: var(--accent); }
 .label-check[open] summary::after { content: "−"; }
 @media (prefers-reduced-motion: reduce) { .dex button:hover { transform: none; } }
+
+/* v14.3 從紀錄重看：結果卡頂端說明是哪一次的紀錄（Claude） */
+.recheck-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 10px; padding: 6px 12px; border-radius: 999px; background: var(--panel-2); color: var(--soft); font-size: 13px; line-height: 1.5; width: fit-content; max-width: 100%; }
+.recheck-line .rl-sep { color: var(--faint); }
+.formula .f-scope { margin: 4px 0 0; font-size: 12px; color: var(--faint); }
