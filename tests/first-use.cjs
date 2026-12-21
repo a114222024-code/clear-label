@@ -40,9 +40,17 @@ assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC'));
 await click('#checkBtn');
 assert.equal(await page.getAttribute('.verdict','data-state'),expected);
 if(expected==="unknown"){
+  assert.equal(await page.locator('.recheck-line').count(),0,'剛拍的照片不應顯示紀錄重看');
+  assert.equal(await page.locator('[data-fix="crop"]').count(),1,'剛拍的照片可回去框選');
   await click('#againBtn');
   await click('[data-recent="0"]');
   await page.waitForSelector('.verdict[data-state="unknown"]');
+  // v14.3：紀錄重看要說明是哪一次、照片沒有保存，建議改成做得到的動作
+  assert.match(await page.textContent('.recheck-line'),/(重看 .+ 的紀錄|Re-check of your .+ record)・(原照片沒有保存|original photo not saved)/);
+  assert.equal(await page.locator('[data-fix="crop"]').count(),0,'沒有照片時不應建議框選');
+  assert.equal(await page.locator('[data-fix="photo"]').count(),1,'沒有照片時提供重新拍照');
+  assert.ok(!/再按重新辨識|Recognize again/.test(await page.textContent('#resultBody')),'沒有照片時不應叫人重新辨識');
+  assert.match(await page.textContent('#resBubble'),/舊紀錄，照片沒存下來|old record and the photo wasn't saved/);
   await click('#fixTextBtn');
   await click('#checkBtn');
   assert.equal(await page.getAttribute('.verdict','data-state'),'unknown','舊照片再次檢查仍應保留低信心警告');
