@@ -133,6 +133,7 @@ await page.fill("#lineNew","香料、牛奶");
 await click("#applyLine");
 await page.setInputFiles("#galleryInput",{name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
 await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("JPG"));
+assert.equal(await page.locator("#toast span").evaluate(el=>getComputedStyle(el).pointerEvents),"none","提示文字不可攔截檢查按鈕");
 assert.match(await page.inputValue("#ingredientText"),/香料、牛奶/,"讀檔失敗保留原稿並提示");
 await page.fill("#ingredientText","");
 await page.fill("#ingredientText","成分：水、食鹽、砂糖");
