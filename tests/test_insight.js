@@ -84,5 +84,26 @@ ok(flipped.per100===1200 && flipped.serving===100,"舊營養卡依欄序及千�
 ok(Insight.parseNutrition("每份 每100公克 鈉 620毫克")===null,"舊營養卡不猜缺欄");
 ok(g(en,"sugar").pct===null && g(zh,"trans").pct===null,"不顯示未訂定的每日百分比");
 ok(daily("每份 每100公克 鈉 300毫克\n1,200毫克")[0]?.amount===300,"雙欄被換行分隔");
+// 公開包裝樣本的最小重現文字，保留原始換行位置。
+for(const [input,id] of [["COCOA\nBUTTER","cocoa_butter"],["PEANUT \n BUTTER","peanut"],["SOY\nMILK","soy_milk"],["MILKFAT","milk_fat"],["奶類","milk"]]){
+  const t=Lexicon.tokenize(input).tokens;
+  ok(t.some(x=>x.token===id && x.start===0 && x.end===input.length) && !t.some(x=>x.token==="butter"),"複合原料 "+id);
+}
+ok(ctxOf("May contain:\nPEANUT BUTTER, milk","milk")==="maybe","警語標題後換行");
+ok(ctxOf("可能含有牛奶、\n花生。","花生")==="maybe","列舉後換行");
+ok(ctxOf("可能含有牛奶、\n成分：花生","花生")==="","新成分欄結束警語");
+ok(ctxOf("不含牛奶 含花生","花生")==="","不含之後的新含有宣告");
+ok(ctxOf("Baked in a peanut free facility.","peanut")==="neg","英文無花生廠房");
+const missing="Nutrition Facts\nSaturated Fat 59\nTotal Sugars 149\nSodium 100mg 4%";
+ok(Insight.parseNutrition(missing).rows.length===1 && !Lexicon.tokenize(missing).tokens.length,"數值缺少單位不能參與營養評分或食材比對");
+ok(g(Insight.parseNutrition("每100公克 鈉 180mg 9%"),"sodium").per100===180,"百分比不是第二筆重量");
+ok(Insight.parseNutrition("每份 鈉 20 kcal")===null,"單位不相容");
+ok(daily("Per 2 cookies (29 g)\nSodium 85 mg 4 %")[0]?.basis==="serving","英文每份餅乾標示");
+ok(daily("Serving size 10g\nTotal Sugars 7g\nIncludes 5g Added Sugars")[0]?.amount===7,"添加糖不是另一列總糖");
+ok(daily("每份 糖 4‧5公克")[0]?.amount===4.5,"數字內的 OCR 小數點");
+ok(ctxOf("本產品含有蛋，但生產製程其設備有處理花生、芝麻、牛\n奶、大豆。","大豆")==="maybe","跨行生產警語仍是可能含有");
+ok(ctxOf("The production plant also handles\npeanuts, sesame, milk.","peanuts")==="maybe","英文廠房警語續行");
+ok(ctxOf("管線有處埋花生、芝麻、大豆","大豆")==="maybe","產線處理的 OCR 誤字保留交叉接觸語意");
+ok(!Lexicon.fuzzyFind("含麩質及其製品、豆製品",["milk"],[]).length,"其製品、豆製品不推測為奶製品");
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);

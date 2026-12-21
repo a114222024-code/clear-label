@@ -57,7 +57,7 @@ const ALIASES = {
   coconut_oil: ["椰子油", "coconut oil"],
   coconut_milk: ["椰奶", "椰漿", "coconut milk"],
   cocoa_butter: ["可可脂", "cocoa butter"],
-  milk_fat: ["乳脂", "乳脂肪", "milk fat"],
+  milk_fat: ["乳脂", "乳脂肪", "milk fat", "milkfat"],
   vegetable_oil: ["植物油", "沙拉油", "vegetable oil"],
   soybean_oil: ["大豆油", "黃豆油", "soybean oil"],
   rapeseed_oil: ["菜籽油", "芥花油", "芥花籽油", "rapeseed oil", "canola oil"],
@@ -65,7 +65,7 @@ const ALIASES = {
   olive_oil: ["橄欖油", "olive oil"],
 
   // ---------- 乳製品 ----------
-  milk: ["牛奶", "鮮奶", "鮮乳", "牛乳", "全脂奶粉", "奶粉", "乳粉", "全脂乳粉", "乳成分", "奶精", "milk", "whole milk",
+  milk: ["牛奶", "鮮奶", "鮮乳", "牛乳", "全脂奶粉", "奶粉", "乳粉", "全脂乳粉", "乳成分", "奶精", "奶類", "乳類", "奶製品", "milk", "whole milk",
     "milk powder", "whole milk powder"],
   skim_milk: ["脫脂奶粉", "脫脂乳粉", "脫脂牛奶", "skim milk", "skim milk powder"],
   whey: ["乳清", "乳清粉", "乳清蛋白", "whey", "whey protein", "whey protein isolate"],
@@ -155,6 +155,7 @@ const ALIASES = {
   gelatin: ["明膠", "吉利丁", "gelatin"],
   caramel_color: ["焦糖色素", "焦糖色", "caramel color"],
   caffeine: ["咖啡因", "caffeine"],
+  fragrance: ["香精", "香氛", "fragrance", "parfum"],
   flavor: ["香料", "香精", "天然香料", "調味劑", "flavor", "flavour", "natural flavor", "artificial flavor"],
   smoke_flavor: ["煙燻液", "smoke flavor"],
   baking_powder: ["泡打粉", "發粉", "baking powder"],
@@ -400,7 +401,7 @@ const Lexicon = (() => {
   const isLatin = (ch) => !!ch && /[a-z0-9]/i.test(ch);
 
   /* 把全形字、OCR 常見雜訊、中文字之間的空白整理乾淨 */
-  const NUTRITION_ROW = /(熱量|蛋白質|脂肪|飽和脂肪|反式脂肪|碳水化合物|糖|鈉|膳食纖維|エネルギー|たんぱく質|脂質|炭水化物|食塩相当量|糖質|열량|나트륨|탄수화물|당류|지방|트랜스지방|포화지방|단백질|sodium|sugars?|trans fat|protein|total fat|saturated fat)\s*[:：]?\s*\d+(\.\d+)?\s*(公克|毫克|大卡|千卡|g|mg|kcal)/gi;
+  const NUTRITION_ROW = /(熱量|蛋白質|脂肪|飽和脂肪|反式脂肪|碳水化合物|糖|鈉|膳食纖維|エネルギー|たんぱく質|脂質|炭水化物|食塩相当量|糖質|열량|나트륨|탄수화물|당류|지방|트랜스지방|포화지방|단백질|sodium|sugars?|trans fat|protein|total fat|saturated fat)\s*[:：]?\s*\d+(?:,\d{3})?(?:[.‧·]\d+)?\s*(公克|克|毫克|大卡|千卡|g|mg|kcal)/gi;
 
   function normalize(text) {
     return (text || "")
@@ -416,6 +417,12 @@ const Lexicon = (() => {
     // 營養標示表格的「糖 20公克」「鈉 120毫克」是數值，不是成分：保留顯示，但不比對
     const blocked = new Uint8Array(low.length);
     for (const m of text.matchAll(NUTRITION_ROW)) blocked.fill(1, m.index, m.index + m[0].length);
+    // OCR 可能把 g 讀成 9。表格中的殘缺數字不能再當作「添加了糖／鈉」。
+    if (/營養標示|nutrition facts/i.test(text)) {
+      for (const m of text.matchAll(/^[ \t]*(?:total |added )?(?:sugars?|sodium|trans fat|反式脂肪|糖|鈉)[ \t]*:?[ \t]*[\d,.]+(?=[ \t%]|$)/gim)) {
+        blocked.fill(1,m.index,m.index+m[0].length);
+      }
+    }
     // 反式脂肪的「克」簡寫同樣是營養數值，不能當作另一筆油脂成分。
     for (const m of text.matchAll(/(?:反式脂肪酸?|trans fat)\s*:?\s*\d+(?:\.\d+)?\s*克/gi)) blocked.fill(1, m.index, m.index + m[0].length);
     const out = [];
@@ -424,33 +431,32 @@ const Lexicon = (() => {
       if (blocked[i]) { i++; continue; }
       const cands = byFirst.get(low[i]);
       let hit = null, consumed = 0;
+      // 英文多字詞可跨一個排版換行。實際消耗長度仍以原文為準。
+      const latinWrap = cands && isLatin(low[i]) && low.slice(i,i+64).match(/^([a-z0-9-]+(?: [a-z0-9-]+)*)[ \t]*\r?\n[ \t]*(?=[a-z])/);
       const wrapped = cands && low.slice(i,i+20).includes("\n") ? low.slice(i,i+20).match(/^([一-鿿]+)[ \t]*\r?\n[ \t]*(?=[一-鿿])/) : null;
       if (cands) {
         for (const e of cands) {
-          // 中文標籤有時把一個詞折成兩行。只允許完整詞庫詞跨一次換行，
-          // 不能直接刪除換行，否則上一行的「不含」會錯套到下一行。
+          let length = e.phrase.length;
           if (!low.startsWith(e.phrase, i)) {
-            if(!wrapped || !e.tokens.length || e.phrase.length<2 || !/^[一-鿿]+$/.test(e.phrase))continue;
-            const prefix=wrapped[1];
-            if(prefix.length>=e.phrase.length || !e.phrase.startsWith(prefix))continue;
-            const tail=e.phrase.slice(prefix.length);
-            if(!low.startsWith(tail,i+wrapped[0].length))continue;
-            const length=wrapped[0].length+tail.length;
-            if(blocked.subarray(i,i+length).some(Boolean))continue;
-            consumed=length;
+            // 只合併能還原為完整詞條的換行，避免「不含」影響下一行。
+            const wrap = latinWrap || wrapped;
+            if (!wrap || !e.tokens.length) continue;
+            const prefix = wrap[1] + (latinWrap ? " " : "");
+            if (prefix.length >= length || !e.phrase.startsWith(prefix)) continue;
+            const tail = e.phrase.slice(prefix.length);
+            if (!low.startsWith(tail, i + wrap[0].length)) continue;
+            length = wrap[0].length + tail.length;
+            if (blocked.subarray(i, i + length).some(Boolean)) continue;
           }
-          if (isLatin(e.phrase[0])) {
-            const before = low[i - 1];
-            const after = low[i + e.phrase.length];
-            if (isLatin(before) || isLatin(after)) continue;
-          }
+          if (isLatin(e.phrase[0]) && (isLatin(low[i-1]) || isLatin(low[i+length]))) continue;
+          consumed = length;
           hit = e;
           break;
         }
       }
       if (hit) {
-        const length=consumed || hit.phrase.length;
-        for (const tk of hit.tokens) out.push({ token: tk, start: i, end: i+length, text: consumed ? hit.phrase : text.slice(i,i+length) });
+        const length=consumed;
+        for (const tk of hit.tokens) out.push({ token: tk, start: i, end: i+length, text: text.slice(i,i+length).replace(/[ \t]*\r?\n[ \t]*/g, latinWrap ? " " : "") });
         i+=length;
       } else {
         i += 1;
@@ -498,6 +504,8 @@ const Lexicon = (() => {
       if (!tok) continue;
       const p = e.phrase;
       const latin = isLatin(p[0]);
+      // 「其製品」「豆製品」和「奶製品」只差一字，類別名稱只接受精確比對。
+      if (p.endsWith("製品")) continue;
       if ((latin && p.length < 5) || (!latin && p.length < 3)) continue; // 太短的詞模糊比對容易誤判
       for (const piece of pieces) {
         const words = latin ? piece.split(/\s+/) : [piece];
@@ -510,6 +518,7 @@ const Lexicon = (() => {
         }
         for (const sp of spans) {
           if (sp === p || FUZZY_STOP.has(sp) || /\d/.test(sp)) continue;
+          if (Math.abs(sp.length-p.length) > (p.length >= 8 ? 2 : 1)) continue;
           const d = levenshtein(sp, p);
           if (d === 1 || (p.length >= 8 && d === 2)) {
             found.push({ token: tok, text: sp, guess: p });

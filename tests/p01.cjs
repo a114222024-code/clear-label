@@ -63,6 +63,32 @@ const assert=require("node:assert/strict"), path=require("node:path");
    }
    await p.click("#fixTextBtn");
  }
- console.log("烤酥油、其他油脂、證據及燕麥回歸通過");
+ const product=await browser.newPage({locale:"zh-TW",serviceWorkers:"block",reducedMotion:"reduce"});
+ product.setDefaultTimeout(5000);
+ await product.route("**/*",r=>new URL(r.request().url()).protocol==="file:"?r.continue():r.abort());
+ await product.addInitScript(()=>{
+   localStorage.cl_tour_done="1";
+   localStorage.cl_profile=JSON.stringify({conds:["milk","hypertension"],custom:"香精"});
+ });
+ await product.goto(require("url").pathToFileURL(path.resolve(__dirname,"../index.html")).href+"#scan");
+ await product.click('[data-mode="text"]');
+ for(const [input,state,keys] of [
+   ["Ingredients: Cocoa\nButter, Peanut\nButter, sugar.","safe",[]],
+   ["Ingredients: sugar, milkfat.","danger",["milk"]],
+   ["Ingredients: Water. May contain parfum.","caution",["custom"]],
+   ["Fragrance-free. Water, sugar.","safe",[]],
+   ["不含香精。成分：水、Parfum","danger",["custom"]],
+   ["SHAMPOO: Sodium\nLaureth Sulfate, Fragrance, Sodium Benzoate","danger",["custom"]],
+   ["洗髮精 成分：水、Dimethicone、Sodium Chloride","unknown",[]],
+   ["成分：水、食鹽","danger",["hypertension"]]
+ ]){
+   await product.fill("#ingredientText",input);
+   await product.click("#checkBtn");
+   assert.equal(await product.getAttribute(".verdict","data-state"),state,input);
+   assert.deepEqual(await product.locator("#resultBody .hit[data-key]").evaluateAll(rows=>rows.map(x=>x.dataset.key).sort()),keys,input);
+   await product.click("#fixTextBtn");
+ }
+ await product.close();
+ console.log("烤酥油、其他油脂、證據、燕麥與公開標示回歸通過");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

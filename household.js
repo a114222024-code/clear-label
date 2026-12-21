@@ -32,7 +32,7 @@ const Household = (() => {
     }
     for (const choice of selected) {
       if (!r.hits.some(h => h.key === choice.key && (h.key !== "custom" || h.name === choice.name))) {
-        groups[r.quality.poor ? "unknown" : choice.excluded ? "negated" : "absent"].push(choice.name);
+        groups[r.quality.poor || choice.skipped ? "unknown" : choice.excluded ? "negated" : "absent"].push(choice.name);
       }
     }
     return groups;
