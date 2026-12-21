@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 global.window = global;
-eval(["allergens.js", "lexicon.js", "insight.js", "checkup.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + ";global.Lexicon=Lexicon;global.Insight=Insight;global.Checkup=Checkup;global.CONDITIONS=CONDITIONS;");
+eval(["allergens.js", "lexicon.js", "insight.js", "checkup.js", "share.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + ";global.ShareList=ShareList;global.Lexicon=Lexicon;global.Insight=Insight;global.Checkup=Checkup;global.CONDITIONS=CONDITIONS;");
 let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log("✗", m); } else console.log("✓", m); };
 function make(raw) {
@@ -76,5 +76,19 @@ ok(c.found.size === 0, "椰奶、乳化劑不算奶類");
 c = lc("原料：麵粉(小麥、小麥蛋白)、花生醬(花生、食用烤酥油、棕櫚油、蔗糖、脂肪酸甘油酯、大豆卵磷脂、食鹽)、水、食用烤酥油、蔗糖、乳粉、食鹽、酵母、乳酸硬脂酸鈉、小麥蛋白、脂肪酸甘油酯。過敏原資訊：本產品含有含麩質之穀物、花生製品、牛奶製品");
 ok(c.missing.map((m) => m.key).join() === "soy" && c.ok.length === 3, "實拍麵包：警語有麩質、花生、牛奶，提醒大豆卵磷脂");
 ok(Checkup.catName("milk", "zh") === "牛奶或羊奶", "類別名稱不會讓人以為警語寫了羊奶");
+// v14.7 分享避開清單
+{
+  const known = Object.keys(CONDITIONS);
+  const code = ShareList.encode({ conds: ["peanut", "g6pd", "peanut"], custom: "洋蔥、酒精" }, "");
+  let d = ShareList.decode("#share=" + code, known);
+  ok(d && d.conds.join() === "peanut,g6pd" && d.custom === "洋蔥、酒精" && d.name === "", "分享清單：來回轉換一致、去重、預設不帶名字");
+  d = ShareList.decode("#share=" + ShareList.encode({ conds: ["milk"], custom: "" }, "小明"), known);
+  ok(d && d.name === "小明", "勾選後才帶名字");
+  d = ShareList.decode("#share=" + Buffer.from(JSON.stringify({ v: 1, c: ["milk", "rm -rf", 5], x: "<img src=x onerror=alert(1)>", n: "a\u0000b" })).toString("base64url"), known);
+  ok(d && d.conds.join() === "milk" && !/[<>]/.test(d.custom) && d.name === "ab", "未知項目丟掉、去掉 < > 與控制字元");
+  ok(ShareList.decode("#share=!!!", known) === null && ShareList.decode("#share=" + Buffer.from("{bad").toString("base64url"), known) === null, "壞掉的連結不套用");
+  ok(ShareList.decode("#share=" + Buffer.from(JSON.stringify({ v: 1, c: ["zzz"] })).toString("base64url"), known) === null, "沒有有效內容不套用");
+  ok(ShareList.link("https://x.io/app/#profile", "abc") === "https://x.io/app/#share=abc", "連結換掉原本的 #");
+}
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);
