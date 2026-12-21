@@ -752,7 +752,7 @@
       <header class="step-head"><span class="mono">01 / SELECT</span><h2 id="profileTitle">${esc(T.profileTitle)}</h2><p>${esc(T.profileSub)}</p></header>
       <div class="step-body">
         ${peopleControls()}
-        <h3 class="group-t"><span>${esc(T.extraTitle)}</span></h3>
+        <h3 class="group-t g-extra"><span>${esc(T.extraTitle)}</span></h3>
         <div class="extra">
           <div class="extra-search">
             <input type="text" id="extraInput" autocomplete="off" placeholder="${esc(T.extraPh)}" role="combobox" aria-expanded="false" aria-controls="extraList" aria-label="${esc(T.extraTitle)}">
@@ -762,8 +762,8 @@
           <div class="extra-quick" id="extraQuick"></div>
           <p class="extra-note">${esc(fmt(T.extraNote, { n: ALLERGEN_DB.length }))}</p>
         </div>
-        <h3 class="group-t"><span>${esc(T.groupAllergen)}</span></h3><div class="tags">${ALLERGENS.map(tag).join("")}</div>
-        <h3 class="group-t"><span>${esc(T.groupHealth)}</span></h3><div class="tags">${HEALTH.map(tag).join("")}</div>
+        <h3 class="group-t g-allergen"><span>${esc(T.groupAllergen)}</span></h3><div class="tags t-allergen">${ALLERGENS.map(tag).join("")}</div>
+        <h3 class="group-t g-health"><span>${esc(T.groupHealth)}</span></h3><div class="tags t-health">${HEALTH.map(tag).join("")}</div>
         <div class="note warn" id="g6pdNote" hidden>${esc(T.g6pdNote)}</div>
         <button class="card-cta" type="button" data-card>
           ${SVG.card}<span><b>${esc(T.cardCtaTitle)}</b><small>${esc(T.cardCtaSub)}</small></span>
@@ -895,7 +895,8 @@
     const n = names.length;
     $("#profileCount").textContent = n ? fmt(T.profileCount, { n }) : T.profileNone;
     const pt = $("#pickedText");
-    if (pt) pt.innerHTML = n ? `${esc(fmt(T.pickedN, { n }))}<b>${esc(names.slice(0, 3).join("、"))}${n > 3 ? "…" : ""}</b>` : esc(T.pickedNone);
+    if (pt) { const head = fmt(T.pickedN, { n }), sep = (head.match(/[:：]\s*$/) || [""])[0];
+      pt.innerHTML = n ? `<span class="pk-n">${esc(head.slice(0, head.length - sep.length))}</span><span class="pk-names">${esc(sep)}<b>${esc(names.slice(0, 3).join("、"))}${n > 3 ? "…" : ""}</b></span>` : esc(T.pickedNone); }
     if (pt && family.people.length>1) pt.prepend(memberName(active)+" · ");
     const cp = $("#clearProfile"); if (cp) cp.hidden = !n;
     renderScanProfile(); renderIntroActions();

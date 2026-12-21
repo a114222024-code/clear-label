@@ -48,6 +48,43 @@ assert.equal(await page.inputValue("#ingredientText"),"");
 assert.deepEqual(errors,[]);
 await page.close();
 }
+// v14.4 手機版面（U1）：小手機也要一進來就看得到常用過敏原、掃描按鈕
+for(const [width,height] of [[375,667],[360,780]]){
+const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:"reduce",serviceWorkers:"block"});
+page.setDefaultTimeout(3500);
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+await page.route("**/*",r=>{const u=new URL(r.request().url());if(u.host!=="test.local")return r.abort();return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});});
+await page.addInitScript(()=>{localStorage.setItem("cl_lang",'"zh"');localStorage.setItem("cl_tour_done","1");localStorage.setItem("cl_profile",JSON.stringify({conds:["peanut","milk","g6pd","hypertension"],custom:""}));});
+await page.goto("http://test.local/#profile");
+await page.waitForSelector("#profile.active .t-allergen .tag");
+await page.waitForTimeout(400);
+const m=await page.evaluate(()=>{
+  const foot=document.querySelector("#profile .step-foot").getBoundingClientRect(),panel=document.querySelector("#profile").getBoundingClientRect();
+  const tags=[...document.querySelectorAll("#profile .t-allergen .tag")].map(e=>e.getBoundingClientRect());
+  const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden"&&parseFloat(getComputedStyle(e).fontSize)>0};
+  const texts=[...document.querySelectorAll("#profile *,.tabbar *,.buddy .bubble")].filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
+  const ctrls=[...document.querySelectorAll("#profile button,#profile summary,.tabbar button")].filter(vis);
+  return {area:(foot.top-panel.top)/innerHeight,title:document.querySelector("#profile .g-allergen").getBoundingClientRect().bottom<=foot.top,
+    rows:new Set(tags.filter(t=>t.bottom<=foot.top).map(t=>Math.round(t.top))).size,
+    small:texts.filter(e=>parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.textContent.trim().slice(0,8)),
+    tiny:ctrls.filter(e=>e.getBoundingClientRect().height<44&&!e.closest(".plate")).map(e=>(e.innerText||e.getAttribute("aria-label")||"").trim().slice(0,8)),
+    inner:getComputedStyle(document.querySelector("#profile .step-body")).overflowY,hscroll:document.documentElement.scrollWidth>innerWidth};
+});
+assert.ok(m.title&&m.rows>=2,`${width}x${height} 不捲動就要看到常見過敏原標題與至少 2 排（實際 ${m.rows} 排）`);
+assert.ok(m.area>=0.55,`${width}x${height} 選單區至少佔螢幕 55%（實際 ${Math.round(m.area*100)}%）`);
+assert.notEqual(m.inner,"auto","不應再有夾在中間的小捲動框");
+assert.deepEqual(m.small,[],"可見文字至少 12px");
+assert.deepEqual(m.tiny,[],"按鈕至少 44px 高");
+assert.ok(!m.hscroll,"不能有橫向捲動");
+await page.goto("http://test.local/#scan");
+await page.waitForTimeout(500);
+const act=await page.evaluate(()=>{const tab=document.querySelector(".tabbar").getBoundingClientRect();return [...document.querySelectorAll("#input .acts .act")].slice(0,2).every(e=>e.getBoundingClientRect().bottom<=tab.top)});
+assert.ok(act,`${width}x${height} 掃描頁不捲動就要看到「拍成分表」與「從相簿」`);
+assert.deepEqual(errors,[]);
+console.log(width,"手機版面驗收通過");
+await page.close();
+}
 }finally{await browser.close()}
 })();
 

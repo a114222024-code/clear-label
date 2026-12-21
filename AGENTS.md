@@ -118,3 +118,9 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 - 已刪除 ambient.js、opening.js（沒有頁面載入）。
 - 負責人 2026-12-21 決定：燕麥維持「留意」；**營養標示反式脂肪 0 g 時，食用烤酥油降為「留意」，請 Codex 實作**。
 - 產品文件以 repo 內 `docs/產品文件.md` 為唯一來源。
+
+## v14.4 手機版面（Claude）
+- style.css 最後的「v14.4 手機版面」區塊，只在 ≤480px 生效：設定／掃描頁轉盤縮小、整個 `.step` 捲動（`.step-body` 不再 overflow:auto）、`.step-foot` sticky。
+- app.js renderProfile 的區塊加了 class（`g-extra`、`g-allergen`、`t-allergen`、`g-health`、`t-health`），手機用 CSS order 排序；請保留。
+- 底部 `#pickedText` 拆成 `.pk-n`（數量）與 `.pk-names`（名稱），手機只顯示數量。
+- tests/ui.cjs 有 375×667、360×780 的版面驗收；改版面時請一起確認。
