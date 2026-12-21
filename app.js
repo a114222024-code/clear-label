@@ -39,7 +39,7 @@
       hintTouch: "試試看：上下滑動或雙指縮放來調焦，也可以轉右側的對焦輪", hintMouse: "試試看：滾輪調焦，或拖曳右側的對焦輪",
       markIntro: "開場", dialCap: "FOCUS",
       pickedN: "已選 {n} 項：", pickedNone: "還沒選擇，點標籤或星球上的標記", clear: "清除", toScan: "下一步：掃描成分 →",
-      scanTitle: "掃描成分", scanSub: "選一種方式。拍照後請先核對文字，再按「檢查成分」。", trySample: "試用餅乾範例", sampleName: "範例・奶油餅乾", demoText: "成分：小麥麵粉、砂糖、奶油、全脂奶粉、雞蛋、食鹽。可能含有花生。", review: "請對照包裝，補上漏字並確認過敏警語，再按「檢查成分」。", weakRead: "部分文字可能有誤。請靠近重拍，或對照包裝修正下方文字。",
+      scanTitle: "掃描成分", scanSub: "選一種方式。拍照後請先核對文字，再按「檢查成分」。", trySample: "試用餅乾範例", sampleName: "範例・奶油餅乾", demoText: "成分：小麥麵粉、砂糖、奶油、全脂奶粉、雞蛋、食鹽。可能含有花生。", review: "請對照包裝，補上漏字並確認過敏警語，再按「檢查成分」。", weakRead: "有幾處可能沒讀清楚。按「補拍一行」重拍那一行，或對照包裝直接修改下方文字。",
       actPhoto: "拍成分表", actPhotoSub: "拍完核對文字", actGallery: "從相簿", actGallerySub: "選一張照片",
       actBarcode: "掃條碼", actBarcodeSub: "查商品資料庫", actText: "貼上文字", actTextSub: "貼上或試範例",
       langChanged:"語言已更改，按「重新辨識」套用。", filmHit:"候選成分與設定相符",filmNote:"只比對到部分文字，可能漏掉成分或警語。請核對包裝後再判斷。",filmWait:"尋找包裝上的白字…",filmReview:"只讀到部分候選詞。點詞看原圖，核對「不含」和「可能含有」，再刪改或補上漏字。",filmDone:"找到部分文字，請核對原圖",labelLang:"標籤語言", autoLang:"自動偵測（較慢）", readTimeout:"等待過久，已停止。請檢查連線，或框選成分表後重試。", stopRead:"停止辨識", stopped:"已停止。可框選文字後重試，或直接輸入成分。", steps: ["處理照片", "載入語言", "辨識文字", "核對文字"],
@@ -130,7 +130,7 @@
       hintTouch: "Tip: swipe up/down or pinch to focus, or turn the dial on the right", hintMouse: "Tip: scroll to focus, or drag the dial on the right",
       markIntro: "Intro", dialCap: "FOCUS",
       pickedN: "{n} selected: ", pickedNone: "Nothing selected. Tap a tag or a point on the globe.", clear: "Clear", toScan: "Next: scan →",
-      scanTitle: "Scan ingredients", scanSub: "Choose a method. After a photo, review the text and select Check ingredients.", trySample: "Try cookies", sampleName: "Example · Butter cookies", demoText: "Ingredients: wheat flour, sugar, butter, whole milk, egg, salt. May contain peanuts.", review: "Check the text and allergen warnings against the package before continuing.", weakRead: "Some text may be wrong. Retake a closer photo or correct the text below.",
+      scanTitle: "Scan ingredients", scanSub: "Choose a method. After a photo, review the text and select Check ingredients.", trySample: "Try cookies", sampleName: "Example · Butter cookies", demoText: "Ingredients: wheat flour, sugar, butter, whole milk, egg, salt. May contain peanuts.", review: "Check the text and allergen warnings against the package before continuing.", weakRead: "Some parts may be misread. Use Retake a line for that line, or fix the text below against the label.",
       actPhoto: "Snap label", actPhotoSub: "Review the text", actGallery: "Gallery", actGallerySub: "Pick a photo",
       actBarcode: "Barcode", actBarcodeSub: "Look up a product", actText: "Paste text", actTextSub: "Paste or try a sample",
       langChanged:"Select Read again to use this language.", filmHit:"Possible matches",filmNote:"Only part of the label was read. Check all ingredients and warnings on the package.",filmWait:"Locating light text…",filmReview:"Partial suggestions only. Tap to locate each term. Check exclusions and may-contain warnings, then edit the text below.",filmDone:"Partial reading. Check the photo.",labelLang:"Label language", autoLang:"Auto (slower)", readTimeout:"Timed out. Check the connection or crop the label and retry.", stopRead:"Stop reading", stopped:"Stopped. Crop and retry or enter the text.", steps: ["Prepare", "Load language", "Read text", "Review text"],
@@ -1660,7 +1660,7 @@
         state.weakRead = tiny || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
         if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
         if (state.weakRead) assist.offer(best);
-        if (state.weakRead) setProgress(1,tiny?t().tinyText:t().weakRead,true);
+        if (state.weakRead && tiny) setProgress(1,t().tinyText,true);
         const review = $("#reviewText");
         review.hidden = false;
         review.textContent = state.weakRead ? t().weakRead : t().review;
