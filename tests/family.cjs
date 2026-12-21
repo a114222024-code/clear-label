@@ -35,18 +35,22 @@ for(const width of [390,1366]){
  }});
  await p.goto((process.env.SINGLE?require("url").pathToFileURL(path.resolve(process.env.SINGLE)).href:"http://test.local/")+"#profile");
  assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"true");
- // 選中與懸停均保持原尺寸，按住才放大。
+ // 只有家人頭像在滑鼠移入時放大。按下時不縮小。
  const activeIcon=p.locator('.avatar[aria-pressed="true"] i');
  const scale=el=>el.evaluate(node=>new DOMMatrix(getComputedStyle(node).transform).a);
+ await activeIcon.hover();
+ await p.waitForTimeout(200);
  assert.equal(await scale(activeIcon),1);
  await p.emulateMedia({reducedMotion:"no-preference"});
  for(const target of [activeIcon,p.locator("#addPerson i"),p.locator('[data-cond="peanut"]')]){
    await target.hover();
    await p.waitForTimeout(220);
-   assert.equal(await scale(target),1);
+   const hovered=await scale(target);
+   const avatar=await target.evaluate(node=>!!node.closest(".avatar"));
+   assert.equal(hovered,avatar?1.05:1);
    await p.mouse.down();
    await p.waitForTimeout(120);
-   assert.ok(await scale(target)>1);
+   assert.ok(await scale(target)>hovered);
    await p.mouse.move(1,1);
    await p.mouse.up();
    await p.waitForTimeout(220);
