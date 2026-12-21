@@ -6,6 +6,7 @@ const LabelAssist = (() => {
       one:"請只保留要套用的一行。", retake:"補拍一行", pick:"要核對哪一行？", hint:"橘框是可能沒讀清楚的位置。請對照包裝選行。", manual:"無法精準定位，請對照包裝選行。", selected:"橘框是你選的這一行，請核對包裝。",
       before:"插在這行前面", after:"插在這行後面", replace:"取代這一行", action:"放在哪裡", camera:"拍這一行", gallery:"選近照", old:"原本讀到", fresh:"補拍文字（可修改）",
       help:"靠近拍清楚一行，保留「不含」或「可能含有」等警語。", busy:"正在讀取近照…", fail:"這行沒讀清楚，請重拍或直接打字。", check:"請對照原文，確認沒有漏字或重複。", use:"套用這一行", undo:"復原補拍", close:"關閉",
+      s1:"① 選要核對的一行", s2:"② 靠近拍清楚這一行", s3:"③ 核對後套用", type:"沒辦法拍？直接打字", hello:"您好，", thanks:"謝謝！",
       ask:"一句話問店員", quote:"標示用詞", focus:"想確認什麼？", general:"完整成分", show:"給店員看", copy:"複製問句", copied:"已複製", fallback:"請長按問句複製", privacy:"只顯示問句，不帶姓名或疾病。請先核對標示。", back:"返回",
       question:(word,item)=>item?"請問能幫我確認標示中的「"+word+"」是否含有"+item+"或其衍生成分嗎？":"請問能幫我查一下標示中的「"+word+"」包含哪些成分嗎？"
     },
@@ -13,6 +14,7 @@ const LabelAssist = (() => {
       one:"Keep just one line to apply.", retake:"Retake a line", pick:"Which line needs checking?", hint:"The orange box marks a possible misread. Check it against the label.", manual:"No exact location available. Choose a line using the package.", selected:"The orange box shows your selected line. Check it against the package.",
       before:"Insert before", after:"Insert after", replace:"Replace this line", action:"Placement", camera:"Take a close-up", gallery:"Choose photo", old:"Original reading", fresh:"New text (editable)",
       help:"Frame one line, including warnings such as “may contain” or “free from”.", busy:"Reading close-up…", fail:"Could not read this line. Try again or type it.", check:"Check the original for missing or repeated words.", use:"Apply line", undo:"Undo retake", close:"Close",
+      s1:"1. Pick the line to check", s2:"2. Take a close-up of that line", s3:"3. Check and apply", type:"Can't take a photo? Type it", hello:"Hello,", thanks:"Thank you!",
       ask:"Ask staff", quote:"Label term", focus:"What to check", general:"Full ingredients", show:"Show staff", copy:"Copy question", copied:"Copied", fallback:"Press and hold the question to copy", privacy:"Only the question is shown, without names or conditions. Verify the label first.", back:"Back",
       question:(word,item)=>item?"Could you check whether “"+word+"” on the label contains "+item+" or any of its derivatives?":"Could you check which ingredients are included in “"+word+"” on the label?"
     }
@@ -39,9 +41,21 @@ const LabelAssist = (() => {
       reading=false;
     }
     function close(){
-      stop(); box.classList.remove("show-staff"); box.close(); box.replaceChildren();
+      stop(); box.classList.remove("show-staff"); box.close(); box.replaceChildren(); box.style.maxHeight=box.style.marginTop="";
     }
     box.oncancel=e=>{e.preventDefault(); close();};
+    const vv=window.visualViewport;
+    function fit(){
+      const kb=!!vv && box.open && innerHeight-vv.height>120;
+      box.style.maxHeight=kb?Math.round(vv.height-12)+"px":"";
+      box.style.marginTop=kb?Math.round(vv.offsetTop+6)+"px":"";
+      const a=document.activeElement;
+      if(box.open && a && box.contains(a) && /TEXTAREA|INPUT|SELECT/.test(a.tagName))a.scrollIntoView({block:"center"});
+    }
+    // iPhone 鍵盤只縮小可視區域；Android 會縮小整個視窗，兩種都要處理
+    vv?.addEventListener("resize",fit);
+    addEventListener("resize",fit);
+    box.addEventListener("focusin",()=>setTimeout(fit,300));
     function open(title){
       box.innerHTML='<div class="assist-head"><h2 id="assistTitle"></h2><button type="button" class="btn small" id="assistClose"></button></div><div id="assistBody"></div>';
       $("assistTitle").textContent=title;
@@ -73,7 +87,9 @@ const LabelAssist = (() => {
       if(!field.value.trim())return;
       const original=field.value, lines=original.split("\n"), T=t();
       const body=open(T.retake);
-      body.innerHTML='<p id="lineHint"></p><canvas id="lineMap" hidden></canvas><label><span>'+T.pick+'</span><select id="linePick"></select></label><div class="assist-pair"><div><small>'+T.old+'</small><p id="lineOld"></p></div><label>'+T.fresh+'<textarea id="lineNew" rows="3"></textarea></label></div><label>'+T.action+'<select id="lineMode"><option value="replace">'+T.replace+'</option><option value="before">'+T.before+'</option><option value="after">'+T.after+'</option></select></label><p>'+T.help+'</p><div class="assist-buttons"><button type="button" class="btn" id="takeLine">'+T.camera+'</button><button type="button" class="btn" id="chooseLine">'+T.gallery+'</button></div><input hidden type="file" accept="image/*" capture="environment" id="lineCam"><input hidden type="file" accept="image/*" id="lineFile"><canvas id="linePhoto" hidden></canvas><p role="status" id="lineStatus"></p><button class="btn primary" id="applyLine" disabled>'+T.use+'</button>';
+      body.innerHTML='<section class="assist-step"><h3>'+T.s1+'</h3><p id="lineHint"></p><canvas id="lineMap" hidden></canvas><select id="linePick" aria-label="'+T.pick+'"></select><p class="line-old"><small>'+T.old+'</small><span id="lineOld"></span></p></section>'
+        +'<section class="assist-step"><h3>'+T.s2+'</h3><p>'+T.help+'</p><div class="assist-buttons"><button type="button" class="btn primary" id="takeLine">'+T.camera+'</button><button type="button" class="btn" id="chooseLine">'+T.gallery+'</button></div><input hidden type="file" accept="image/*" capture="environment" id="lineCam"><input hidden type="file" accept="image/*" id="lineFile"><canvas id="linePhoto" hidden></canvas><p role="status" id="lineStatus"></p><button type="button" class="btn link" id="typeLine">'+T.type+'</button></section>'
+        +'<section class="assist-step" id="lineStep3" hidden><h3>'+T.s3+'</h3><label>'+T.fresh+'<textarea id="lineNew" rows="2"></textarea></label><label>'+T.action+'<select id="lineMode"><option value="replace">'+T.replace+'</option><option value="before">'+T.before+'</option><option value="after">'+T.after+'</option></select></label><button class="btn primary" id="applyLine" disabled>'+T.use+'</button></section>';
       const pick=$("linePick"),area=$("lineNew"),apply=$("applyLine"),status=$("lineStatus");
       lines.forEach((s,i)=>pick.add(new Option((i+1)+" · "+s.slice(0,55),i)));
       const mapped=original===snapshot && regions.length===lines.length && regions.every((r,i)=>r.text===lines[i]);
@@ -107,6 +123,10 @@ const LabelAssist = (() => {
         else if(status.textContent===T.one)status.textContent=T.check;
       };
       area.oninput=validate;
+      // 第三步：拍完或選擇直接打字才出現，第一屏只留「選行」與「拍這一行」
+      const step3=$("lineStep3");
+      const reveal=focus=>{step3.hidden=false;$("typeLine").hidden=true;if(focus)area.focus();step3.scrollIntoView({block:"nearest"});};
+      $("typeLine").onclick=()=>reveal(true);
       $("takeLine").onclick=()=>$("lineCam").click();
       $("chooseLine").onclick=()=>$("lineFile").click();
       async function read(e){
@@ -129,7 +149,7 @@ const LabelAssist = (() => {
           if(id!==job)return;
           area.value=result.text.trim();
           finish(area.value?T.check:T.fail);
-          area.scrollIntoView({block:"center"});
+          reveal(false);
         }catch{if(id===job)finish(T.fail);}
         finally{bmp?.close();}
       }
@@ -152,7 +172,7 @@ const LabelAssist = (() => {
       if(!button.isConnected)$("resultBody").append(button);
       button.onclick=()=>{
         const T=t(), body=open(T.ask);
-        body.innerHTML='<div id="askOptions"><label>'+T.quote+'<select id="askWord"></select></label><label>'+T.focus+'<select id="askItem"></select></label><p>'+T.privacy+'</p></div><blockquote id="staffText"></blockquote><div class="assist-buttons"><button id="staffShow" class="btn primary">'+T.show+'</button><button class="btn" id="staffCopy">'+T.copy+'</button></div><p role="status" id="staffStatus"></p>';
+        body.innerHTML='<div id="askOptions"><label>'+T.quote+'<select id="askWord"></select></label><label>'+T.focus+'<select id="askItem"></select></label><p>'+T.privacy+'</p></div><p class="staff-hello" aria-hidden="true">'+T.hello+'</p><blockquote id="staffText"></blockquote><p class="staff-hello" aria-hidden="true">'+T.thanks+'</p><div class="assist-buttons"><button id="staffShow" class="btn primary">'+T.show+'</button><button class="btn" id="staffCopy">'+T.copy+'</button></div><p role="status" id="staffStatus"></p>';
         const word=$("askWord"), item=$("askItem"), quote=$("staffText"), note=$("staffStatus");
         terms.forEach(v=>word.add(new Option(v,v)));
         item.add(new Option(T.general,""));
@@ -161,7 +181,7 @@ const LabelAssist = (() => {
         word.onchange=item.onchange=update;update();
         $("staffShow").onclick=e=>{
           const showing=box.classList.toggle("show-staff");
-          $("askOptions").hidden=showing;
+          $("askOptions").hidden=showing; $("staffCopy").hidden=showing;
           e.currentTarget.textContent=showing?T.back:T.show;
           note.textContent="";
         };
