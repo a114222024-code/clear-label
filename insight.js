@@ -45,7 +45,7 @@ const Insight = (() => {
   const inRanges = (pos, ranges) => ranges.some(([s, e]) => pos >= s && pos < e);
 
   /* ---------- 3. 營養標示 ---------- */
-  const NUM = String.raw`(\d+(?:\.\d+)?)\s*(公克|克|毫克|大卡|千卡|kcal|mg|g)?`;
+  const NUM = String.raw`(\d+(?:,\d{3})?(?:\.\d+)?)\s*(公克|克|毫克|大卡|千卡|kcal|mg|g)?`;
   const NUTRIENTS = [
     { key: "energy", re: /(熱量|エネルギー|열량|energy|calories)/gi },
     { key: "fat", re: /(脂肪|脂質|지방|total fat)/gi, not: /(飽和|反式|트랜스|포화|トランス)$/ },
@@ -55,7 +55,7 @@ const Insight = (() => {
     { key: "sodium", re: /(鈉|ナトリウム|나트륨|sodium)/gi, not: /(氯化|麩胺酸|苯甲酸|亞硝酸|碳酸氫|亞硫酸|焦亞硫酸)$/ },
     { key: "salt", re: /(食塩相当量)/gi },
   ];
-  const DV = { energy: 2000, fat: 60, sat: 18, sugar: 50, sodium: 2000, trans: 2 };       // 台灣每日參考值（糖採 WHO 建議）
+  const DV = { energy: 2000, fat: 60, sat: 18, sugar: 50, sodium: 2000, trans: 2 };       // 糖與反式脂肪僅沿用舊版分級基準，不顯示每日百分比
   const P100 = {                                                                           // 英國 FSA 紅綠燈（每 100 g）
     fat: [3, 17.5], sat: [1.5, 5], sugar: [5, 22.5], sodium: [120, 600], trans: [0, 0.3],
   };
@@ -82,8 +82,10 @@ const Insight = (() => {
     return seen;
   }
   function parseNutrition(raw) {
-    const text = (raw || "").normalize("NFKC");
-    const has100 = /(每\s*100\s*(公克|克|毫升|g|ml)|per\s*100\s*(g|ml)|100\s*(g|ml)\s*(当たり|あたり|당))/i.test(text);
+    const text = (raw || "").normalize("NFKC").split(/每日參考值\s*:/)[0];
+    const column100 = /(每\s*100\s*(公克|克|毫升|g|ml)|per\s*100\s*(g|ml)|100\s*(g|ml)\s*(当たり|あたり|당))/i.exec(text);
+    const has100 = !!column100;
+    const columnServing = /每(?:一|1)?\s*份(?!量)|per serving/i.exec(text);
     const hasServ = /(每份|每一份|每\s*1\s*份|per serving|1食|1袋|1個|1本|1회|1 ?serving)/i.test(text);
     const found = {};
     for (const n of NUTRIENTS) {
@@ -94,11 +96,18 @@ const Insight = (() => {
         if (!mm) continue;
         const key = n.key === "salt" ? "sodium" : n.key;
         if (found[key]) continue;
-        const conv = (v, u) => (n.key === "salt" ? parseFloat(v) * 393 : toUnit(key, parseFloat(v), u));
+        const conv = (v, u) => {
+          const amount = Number(v.replace(",", ""));
+          return n.key === "salt" ? amount * 393 : toUnit(key, amount, u);
+        };
         const v1 = conv(mm[1], mm[2]), v2 = mm[3] != null ? conv(mm[3], mm[4]) : null;
         let per100 = null, serving = null;
-        if (v2 != null && has100) { serving = v1; per100 = v2; }
-        else if (has100 && !hasServ) per100 = v1;
+        if (v2 != null && has100) {
+          const reverse = columnServing && column100.index < columnServing.index;
+          serving = reverse ? v2 : v1;
+          per100 = reverse ? v1 : v2;
+        } else if (has100 && columnServing) continue;
+        else if (has100) per100 = v1;
         else serving = v1;
         found[key] = { per100, serving };
         break;
@@ -119,7 +128,7 @@ const Insight = (() => {
         level = key === "trans" ? (f.serving > 0 ? "high" : "low") : pct >= 25 ? "high" : pct >= 10 ? "mid" : "low";
         basis = "serving";
       }
-      const pct = f.serving != null && DV[key] ? Math.round((f.serving / DV[key]) * 100) : null;
+      const pct = key !== "sugar" && key !== "trans" && f.serving != null && DV[key] ? Math.round((f.serving / DV[key]) * 100) : null;
       return { key, per100: f.per100, serving: f.serving, level, basis, pct };
     });
     const order = ["energy", "fat", "sat", "trans", "sugar", "sodium"];

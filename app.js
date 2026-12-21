@@ -50,6 +50,7 @@
       ocrLoadingLib: "載入辨識程式…", ocrLoadingLang: "下載{lang}辨識資料 {p}%（只有第一次）", ocrInit: "準備辨識引擎…",
       ocrRunning: "辨識文字中 {p}%", ocrDone: "辨識完成，請核對下方文字。",
       ocrEmpty: "沒有辨識出文字。試著框小一點、拍清楚一點，或關掉「黑白強化」再試。",
+      badImage: "無法開啟照片，畫面仍保留原內容。請換一張 JPG 或 PNG。",
       ocrFail: "辨識失敗：{msg}。請確認網路連線（第一次需要下載辨識資料）。",
       scanStart: "開啟相機掃描", scanStop: "停止掃描", barcodePhoto: "拍條碼照片", barcodeLabel: "條碼數字", lookup: "查詢",
       nameLabel: "或用商品名稱搜尋", namePh: "例如：Pocky、辛拉麵、Oreo", search: "搜尋",
@@ -141,6 +142,7 @@
       ocrLoadingLib: "Loading reader…", ocrLoadingLang: "Downloading {lang} data {p}% (first time only)", ocrInit: "Starting engine…",
       ocrRunning: "Reading text {p}%", ocrDone: "Review the recognized text below.",
       ocrEmpty: "No text found. Select a smaller area, retake the photo, or turn off the boost.",
+      badImage: "Cannot open photo. Your previous input is unchanged. Try a JPG or PNG.",
       ocrFail: "Reading failed: {msg}. Check your connection (language data downloads the first time).",
       scanStart: "Open camera scanner", scanStop: "Stop scanning", barcodePhoto: "Photo of barcode", barcodeLabel: "Barcode number", lookup: "Look up",
       nameLabel: "Or search by product name", namePh: "e.g. Pocky, Shin Ramyun, Oreo", search: "Search",
@@ -291,7 +293,7 @@
   Object.assign(I18N.zh.buddy, { formula: "這個商品的配方和上次不一樣！像是「{what}」，先看一下再吃。" });
   // D 分享避開清單（Claude）
   Object.assign(I18N.zh, {
-    shareList: "分享", shareTitle: "分享「{name}」的避開清單", shareEmpty: "清單還是空的，先選要避開的項目再分享。",
+    shareLimit:"清單太長，無法完整分享。請縮短自訂文字或減少項目後再試。", shareList: "分享", shareTitle: "分享「{name}」的避開清單", shareEmpty: "清單還是空的，先選要避開的項目再分享。",
     shareNote: "對方打開連結或掃 QR code，就能套用同一份清單。內容只放在連結裡，不會上傳。",
     shareWithName: "連結附上名字「{name}」", shareQrOff: "現在無法產生 QR code，請改用複製連結。", shareQr: "分享用 QR code",
     shareCopy: "複製連結", shareNative: "傳給…", shareCopied: "已複製連結", shareCopyFail: "無法自動複製，請長按下方連結複製。", shareClose: "完成",
@@ -301,7 +303,7 @@
     replaced: "已更新「{name}」的清單", importBad: "這個分享連結無法讀取，可能不完整。",
   });
   Object.assign(I18N.en, {
-    shareList: "Share", shareTitle: "Share {name}'s avoid list", shareEmpty: "The list is empty. Pick what to avoid first.",
+    shareLimit:"List too long to share in full. Shorten custom text or select fewer items.", shareList: "Share", shareTitle: "Share {name}'s avoid list", shareEmpty: "The list is empty. Pick what to avoid first.",
     shareNote: "Whoever opens the link or scans the QR code can use the same list. The list lives only in the link and is never uploaded.",
     shareWithName: "Include the name “{name}”", shareQrOff: "Can't make a QR code right now. Copy the link instead.", shareQr: "QR code for sharing",
     shareCopy: "Copy link", shareNative: "Send…", shareCopied: "Link copied", shareCopyFail: "Couldn't copy. Long-press the link below to copy it.", shareClose: "Done",
@@ -727,18 +729,31 @@
       <button class="btn link" type="button" id="shareDone">${esc(T.shareClose)}</button>
     </form>`;
     if (!personDlg.open) personDlg.showModal();
-    const url = () => ShareList.link(location.href, ShareList.encode(p, $("#shareWithName")?.checked ? active.name : ""));
-    const draw = () => ShareList.qr().then((q) => { const c = q(0, "M"); c.addData(url()); c.make(); $("#shareQr").innerHTML = c.createSvgTag(4, 8); })
-      .catch(() => { $("#shareQr").innerHTML = `<span>${esc(T.shareQrOff)}</span>`; });
+    const qrBox=$("#shareQr"),linkBox=$("#shareLink"),withName=$("#shareWithName");
+    let current="";
+    const draw = () => {
+      const code=ShareList.encode(p,withName?.checked ? active.name : "");
+      current=code ? ShareList.link(location.href,code) : "";
+      const u=current;
+      linkBox.hidden=true; linkBox.value="";
+      $("#shareCopy").disabled=!u;
+      if($("#shareNative"))$("#shareNative").disabled=!u;
+      qrBox.textContent=u?"":T.shareLimit;
+      if(!u)return;
+      ShareList.qr().then(q=>{
+        if(current!==u || !qrBox.isConnected || !personDlg.open)return;
+        const c=q(0,"M");c.addData(u);c.make();qrBox.innerHTML=c.createSvgTag(4,8);
+      }).catch(()=>{if(current===u)qrBox.textContent=T.shareQrOff;});
+    };
     draw();
-    $("#shareWithName")?.addEventListener("change", draw);
+    withName?.addEventListener("change",draw);
     $("#shareDone").onclick = () => personDlg.close();
     $("#shareCopy").onclick = () => {
-      const u = url(), box = $("#shareLink");
+      const u = current, box = linkBox;
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(T.shareCopied))
-        .catch(() => { box.value = u; box.hidden = false; box.select(); toast(T.shareCopyFail); });
+        .catch(() => { if(u!==current || !box.isConnected)return; box.value = u; box.hidden = false; box.select(); toast(T.shareCopyFail); });
     };
-    if ($("#shareNative")) $("#shareNative").onclick = () => navigator.share({ title: "安心成分 Clear Label", text: T.shareText, url: url() }).catch(() => {});
+    if ($("#shareNative")) $("#shareNative").onclick = () => navigator.share({ title: "安心成分 Clear Label", text: T.shareText, url: current }).catch(() => {});
   }
   function openImport(sh) {
     const T = t();
@@ -1173,7 +1188,13 @@
     const request = ++revision;
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
-    catch { bmp = await createImageBitmap(file); }
+    catch {
+      try { bmp = await createImageBitmap(file); }
+      catch {
+        if(request===revision) toast(t().badImage);
+        return;
+      }
+    }
     if (request !== revision) { bmp.close(); return; }
     const pending = state.pendingBarcode, name = state.productName;
     resetProduct();
@@ -1184,6 +1205,8 @@
     setMode("photo");
     if (scene !== "scan") goScene("scan");
     drawPhoto();
+    // Claude 可在此讀取取景提示，決定是否先讓使用者重拍。
+    try { photo.quality = LabelData.inspect(bmp); } catch { photo.quality = null; }
     $("#cropHint").textContent = t().cropHint;
     runOcr();
   }
@@ -1952,7 +1975,7 @@
     state.lastCode = null;
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
-    revision++; state.partial=false; photo.src = null; state.weakRead = false; state.recheck = null;
+    revision++; state.partial=false; photo.quality=null; photo.src = null; state.weakRead = false; state.recheck = null;
     $("#ingredientText").value = "";
     state.productName = ""; state.pendingBarcode = null; state.offAllergens = []; state.source = "text";
     $("#productCard").hidden = $("#barcodeFallback").hidden = true;
@@ -1962,7 +1985,7 @@
   $("#ingredientText").addEventListener("input", () => {
     if(state.source==="barcode" && state.meta)state.meta={...state.meta,edited:true};
     revision++;
-    $("#textError").hidden = true; if (!$("#ingredientText").value.trim() && !state.pendingBarcode) {
+    $("#textError").hidden = true; if (!$("#ingredientText").value.trim() && !state.pendingBarcode && state.source !== "photo") {
       state.productName = ""; state.offAllergens = []; state.source = "text";
     }
     if (state.lastResult) invalidateResult();
@@ -2084,7 +2107,7 @@
     hits.sort((a, b) => (a.sev === b.sev ? (a.onlyMaybe === b.onlyMaybe ? 0 : a.onlyMaybe ? 1 : -1) : a.sev === "danger" ? -1 : 1));
     const ml = profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token).join(" ")) : null;
     const maybeTexts = [...maybe.values()], negTexts = [...negated.values()];
-    return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, maybeR, quality };
+    return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, daily: state.source === 'photo' && quality.poor ? [] : LabelData.daily(rawText), maybeR, quality };
   }
   /* 文字品質：辨識出來的是不是亂碼？
    *   junk  = 不是文字也不是常見標點的字元比例（亂碼通常有大量 ` ~ [ ゛ 之類）
@@ -2654,10 +2677,13 @@
   goScene(STEPS.includes(start) ? start : "intro", { replace: true });
   history.replaceState({ s: scene }, "", "#" + scene);
   takeShare(sharedHash);
+  // 部分瀏覽器同頁只送 hashchange。takeShare 會先移除片段，避免重複處理。
+  addEventListener("hashchange",()=>{if(location.hash.startsWith("#share="))takeShare(location.hash);});
   addEventListener("popstate", (e) => {
     if(personDlg.open)personDlg.close();
     const dlg = $("#cardDlg");
     if (dlg.open) dlg.close();
+    if ($("#assistDialog").open) assist.close();
     if (takeShare(location.hash)) return;
     const s2 = (e.state && e.state.s) || (location.hash || "").slice(1) || "intro";
     goScene(STEPS.includes(s2) ? s2 : "intro", { fromHistory: true });

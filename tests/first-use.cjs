@@ -30,6 +30,16 @@ await click('#trySample');
 await page.waitForSelector('.verdict[data-state="danger"]');
 await layout();
 await click('#againBtn');
+const flags=await page.evaluate(()=>{
+ const c=document.createElement("canvas");c.width=480;c.height=360;
+ const ctx=c.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,480,360);
+ const paper=LabelData.inspect(c);
+ ctx.fillStyle="#523821";ctx.fillRect(0,0,480,360);
+ ctx.fillStyle="white";ctx.fillRect(180,144,36,24);
+ return [paper,LabelData.inspect(c)];
+});
+assert.equal(flags[0].glare,false);assert.equal(flags[1].glare,true);
+assert.ok(flags[1].glareBox.x>0.3 && flags[1].glareBox.x<0.5);
 const buffer=await page.screenshot();
 for(const [label,score,expected] of [['可能含有花生\n成分：水、砂糖、食鹽',91,'caution'],['成分：水、砂糖、食鹽',34,'unknown'],['不含乳糖牛奶、砂糖、食鹽',92,'danger']]){
 await page.evaluate(([label,score])=>Object.assign(window,{label,score}),[label,score]);
@@ -87,6 +97,24 @@ await click("#retake");
 assert.equal(await page.isVisible("#lineNew"),false,"第一屏不顯示套用欄位");
 assert.ok(await page.isVisible("#takeLine"),"第一屏看得到拍這一行");
 await click("#typeLine");
+if(width===390){
+  await page.setViewportSize({width,height:330});
+  await page.waitForTimeout(350);
+  const both=()=>page.evaluate(()=>["lineNew","applyLine"].every(id=>{
+    const r=document.getElementById(id).getBoundingClientRect(),v=visualViewport;
+    return r.top>=v.offsetTop && r.bottom<=v.offsetTop+v.height;
+  }));
+  assert.ok(await both(),"縮小視窗後文字框與套用按鈕應可見");
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>{
+    const vv=visualViewport;
+    Object.defineProperties(vv,{height:{value:310,configurable:true},offsetTop:{value:65,configurable:true}});
+    vv.dispatchEvent(new Event("resize"));vv.dispatchEvent(new Event("scroll"));
+  });
+  await page.waitForTimeout(200);
+  assert.ok(await both(),"可視區域上移後文字框與套用按鈕應可見");
+  await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event("resize"));});
+}
 await page.selectOption("#lineMode","after");
 await page.fill("#lineNew","乳粉");
 await click("#applyLine");
@@ -99,6 +127,19 @@ assert.ok(await page.isDisabled("#applyLine"));
 await page.fill("#lineNew","測試取消");
 await click("#assistClose");
 assert.equal(await page.inputValue("#ingredientText"),original);
+await click("#retake");
+await click("#typeLine");
+await page.fill("#lineNew","香料、牛奶");
+await click("#applyLine");
+await page.setInputFiles("#galleryInput",{name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
+await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("JPG"));
+assert.match(await page.inputValue("#ingredientText"),/香料、牛奶/,"讀檔失敗保留原稿並提示");
+await page.fill("#ingredientText","");
+await page.fill("#ingredientText","成分：水、食鹽、砂糖");
+await click("#checkBtn");
+assert.equal(await page.getAttribute(".verdict","data-state"),"unknown","低信心照片補拍後改字仍須核對");
+await click("#fixTextBtn");
+await page.fill("#ingredientText",original);
 await click("#checkBtn");
 await click("#askStaff");
 assert.equal(await page.inputValue("#askWord"),"香料");
@@ -130,5 +171,3 @@ await page.close();
 }
 }finally{await browser.close()}
 })();
-
-

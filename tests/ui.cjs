@@ -20,7 +20,7 @@ await layout();
 await click('[data-mode="text"]');
 await click('#checkBtn');
 assert.equal(await page.getAttribute("body","data-step"),"scan");
-for(const [input,expected] of [["不含牛奶但含花生","danger"],["不含牛奶\n花生","danger"],["不含牛奶 可能含有花生","caution"],["可能含有洋蔥","caution"],["不含洋蔥、砂糖","safe"],["@@@","unknown"]]){
+for(const [input,expected] of [["成分:食鹽、花\n生醬","danger"],["不含牛奶\n花\n生","danger"],["可能含有花\n生","caution"],["不含牛奶但含花生","danger"],["不含牛奶\n花生","danger"],["不含牛奶 可能含有花生","caution"],["可能含有洋蔥","caution"],["不含洋蔥、砂糖","safe"],["@@@","unknown"]]){
 await page.fill("#ingredientText",input);
 assert.equal(await page.locator(".verdict").count(),0);
 await click("#checkBtn");
@@ -87,4 +87,3 @@ await page.close();
 }
 }finally{await browser.close()}
 })();
-

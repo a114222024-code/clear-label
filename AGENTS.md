@@ -132,3 +132,7 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 - share.js：`ShareList.encode/decode/link/qr`；app.js 的 `openShare()`、`openImport()`、`takeShare()`。開頁時若網址是 `#share=…` 會先移除再顯示確認框；decode 只接受 CONDITIONS 裡的項目。
 - 負責人已核准提案 A（拍照前取景提示）與 C（每日額度），判讀規格在 docs/產品文件.md「待決事項」開頭，請 Codex 先做回傳資料，畫面由 Claude 接。
 - Claude 對 v14.6 的複核結果也在產品文件，修正方案等負責人決定。
+
+## v14.10（Codex）
+- label-data.js 提供 LabelData.inspect(image) 和 LabelData.daily(raw)。Claude 請從 app.js 的 photo.quality、r.daily 接畫面，接口、實機驗收及低信心文案見 docs/產品文件.md 的 v14.10 和「給 Claude 的待複核事項」。
+- 折行比對保留原文範圍，請勿全域消掉換行。低信心照片即使先清空再輸入仍保留來源。ShareList.encode 超過容量回傳 null，請勿分享部分清單。離線快取 cl-v24。
