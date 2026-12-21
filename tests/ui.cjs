@@ -20,7 +20,7 @@ await layout();
 await click('[data-mode="text"]');
 await click('#checkBtn');
 assert.equal(await page.getAttribute("body","data-step"),"scan");
-for(const [input,expected] of [["不含牛奶但含花生","danger"],["不含牛奶\n花生","danger"],["不含牛奶 可能含有花生","caution"],["可能含有洋蔥","caution"],["不含洋蔥、砂糖","safe"],["@@@","unknown"]]){
+for(const [input,expected] of [["成分:食鹽、花\n生醬","danger"],["不含牛奶\n花\n生","danger"],["可能含有花\n生","caution"],["不含牛奶但含花生","danger"],["不含牛奶\n花生","danger"],["不含牛奶 可能含有花生","caution"],["可能含有洋蔥","caution"],["不含洋蔥、砂糖","safe"],["@@@","unknown"]]){
 await page.fill("#ingredientText",input);
 assert.equal(await page.locator(".verdict").count(),0);
 await click("#checkBtn");
@@ -77,6 +77,10 @@ assert.notEqual(m.inner,"auto","不應再有夾在中間的小捲動框");
 assert.deepEqual(m.small,[],"可見文字至少 12px");
 assert.deepEqual(m.tiny,[],"按鈕至少 44px 高");
 assert.ok(!m.hscroll,"不能有橫向捲動");
+await page.tap("#clearProfile");
+await page.tap("#toast button");
+await page.waitForSelector("#clearProfile");
+assert.equal(await page.locator("#profile .tag[aria-pressed=true]").count(),4,"復原可點擊並恢復四項設定");
 await page.goto("http://test.local/#scan");
 await page.waitForTimeout(500);
 const act=await page.evaluate(()=>{const tab=document.querySelector(".tabbar").getBoundingClientRect();return [...document.querySelectorAll("#input .acts .act")].slice(0,2).every(e=>e.getBoundingClientRect().bottom<=tab.top)});
@@ -87,4 +91,3 @@ await page.close();
 }
 }finally{await browser.close()}
 })();
-

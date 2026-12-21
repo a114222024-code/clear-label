@@ -423,10 +423,22 @@ const Lexicon = (() => {
     while (i < low.length) {
       if (blocked[i]) { i++; continue; }
       const cands = byFirst.get(low[i]);
-      let hit = null;
+      let hit = null, consumed = 0;
+      const wrapped = cands && low.slice(i,i+20).includes("\n") ? low.slice(i,i+20).match(/^([一-鿿]+)[ \t]*\r?\n[ \t]*(?=[一-鿿])/) : null;
       if (cands) {
         for (const e of cands) {
-          if (!low.startsWith(e.phrase, i)) continue;
+          // 中文標籤有時把一個詞折成兩行。只允許完整詞庫詞跨一次換行，
+          // 不能直接刪除換行，否則上一行的「不含」會錯套到下一行。
+          if (!low.startsWith(e.phrase, i)) {
+            if(!wrapped || !e.tokens.length || e.phrase.length<2 || !/^[一-鿿]+$/.test(e.phrase))continue;
+            const prefix=wrapped[1];
+            if(prefix.length>=e.phrase.length || !e.phrase.startsWith(prefix))continue;
+            const tail=e.phrase.slice(prefix.length);
+            if(!low.startsWith(tail,i+wrapped[0].length))continue;
+            const length=wrapped[0].length+tail.length;
+            if(blocked.subarray(i,i+length).some(Boolean))continue;
+            consumed=length;
+          }
           if (isLatin(e.phrase[0])) {
             const before = low[i - 1];
             const after = low[i + e.phrase.length];
@@ -437,8 +449,9 @@ const Lexicon = (() => {
         }
       }
       if (hit) {
-        for (const tk of hit.tokens) out.push({ token: tk, start: i, end: i + hit.phrase.length, text: text.slice(i, i + hit.phrase.length) });
-        i += hit.phrase.length;
+        const length=consumed || hit.phrase.length;
+        for (const tk of hit.tokens) out.push({ token: tk, start: i, end: i+length, text: consumed ? hit.phrase : text.slice(i,i+length) });
+        i+=length;
       } else {
         i += 1;
       }

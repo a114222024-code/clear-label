@@ -57,5 +57,32 @@ for(const row of ["反式脂肪：0 g","反式脂肪 ０．０公克","反式脂
   ok(Insight.zeroTransFat(row),row);
 for(const row of ["脂肪 0 g","反式脂肪 0","反式脂肪 0.1g","反式脂肪 0 g 0.2g","反式脂肪 0公克\n反式脂肪 1 g","反式脂肪 <0.5g","反式脂肪 0 mg","反式脂肪 0 g / 1g"])
   ok(!Insight.zeroTransFat(row),"維持原判讀 "+row);
+// 折行不應改變警語範圍。原文位置仍包含換行。
+const wrapped=Lexicon.tokenize("水、花\n生醬、小\n麥、牛\n奶");
+for(const label of ["花生醬","小麥","牛奶"]){
+  ok(wrapped.tokens.some(t=>t.text===label && wrapped.text.slice(t.start,t.end).replace("\n","")===label),"折行成分 "+label);
+}
+const daily=eval(fs.readFileSync(path.join(root,"label-data.js"),"utf8")+";LabelData.daily");
+const meal=daily("營養標示 每一份量30公克 本包裝含4份\n每份 每100公克\n飽和脂肪 4.8公克 16公克\n糖 0.6公克 2公克\n鈉 186毫克 620毫克");
+const row=k=>meal.find(r=>r.key===k);
+ok(row("sodium")?.amount===744 && row("sodium").pct===37.2 && row("sodium").basis==="package","整包鈉以每份乘份數");
+ok(row("sat")?.ref===18 && row("sat").pct===106.7,"飽和脂肪百分比不封頂");
+ok(row("sugar")?.amount===2.4 && row("sugar").pct===null && row("sugar").ref===null,"糖未訂定參考值");
+ok(daily("每份 鈉 0.4 g")[0]?.amount===400,"鈉公克轉毫克");
+ok(daily("淨重 50 g 每100公克 鈉 620 mg")[0]?.amount===310,"淨重換算每百克");
+ok(daily("淨重 50 g 每100毫升 鈉 620 mg")[0]?.basis==="per100ml","重量不可直接換體積");
+ok(daily("每份 每100公克 鈉 200 mg").length===0,"缺欄不推估");
+ok(daily("每份 鈉 200").length===0 && daily("鈉 200 mg").length===0,"缺單位或基準不換算");
+ok(daily("每份 鈉 0 mg")[0]?.pct===0,"明確為零不當作缺值");
+ok(daily("3 servings per container Serving size 30 g Sodium 220 mg")[0]?.amount===660,"英文份數");
+ok(daily("每份 鈉 180 mg 鈉 30 mg").length===0,"多筆不明鈉值不換算");
+ok(daily("每100公克 每份 鈉 800mg 100mg")[0]?.amount===100,"倒序雙欄");
+ok(daily("成分：水、糖、鹽。營養標示 每份 糖 8 g")[0]?.amount===8,"略過成分表同名的糖");
+ok(daily("每100公克 鈉 10mg 120mg").length===0,"不推測無標題第二欄");
+const flipped=g(Insight.parseNutrition("每100公克 每份 鈉 1,200mg 100mg"),"sodium");
+ok(flipped.per100===1200 && flipped.serving===100,"舊營養卡依欄序及千分位解析");
+ok(Insight.parseNutrition("每份 每100公克 鈉 620毫克")===null,"舊營養卡不猜缺欄");
+ok(g(en,"sugar").pct===null && g(zh,"trans").pct===null,"不顯示未訂定的每日百分比");
+ok(daily("每份 每100公克 鈉 300毫克\n1,200毫克")[0]?.amount===300,"雙欄被換行分隔");
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);

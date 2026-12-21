@@ -110,3 +110,12 @@ body[data-step="result"] main.stage {padding:0}
 #assistDialog.show-staff #staffText {font-size:28px;line-height:1.6;font-weight:700;margin:0;max-width:22em}
 #assistDialog.show-staff .assist-buttons {position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom))}
 
+
+/* 短可視區域留給第三步，保留原有按鈕及標籤。 */
+#assistDialog.compact-line:not(.show-staff) {padding:10px;scroll-behavior:auto}
+#assistDialog.compact-line .assist-head {position:static;padding:0}
+#assistDialog.compact-line #lineStep3 {gap:6px;padding:8px}
+#assistDialog.compact-line #lineStep3 label {gap:2px}
+#assistDialog.compact-line #lineNew {height:54px;min-height:44px;padding:4px 8px}
+#assistDialog.compact-line #lineMode {padding:4px 8px}
+#personDialog .share-items li {overflow-wrap:anywhere}

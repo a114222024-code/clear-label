@@ -41,21 +41,33 @@ const LabelAssist = (() => {
       reading=false;
     }
     function close(){
-      stop(); box.classList.remove("show-staff"); box.close(); box.replaceChildren(); box.style.maxHeight=box.style.marginTop="";
+      stop(); box.classList.remove("show-staff","compact-line"); box.close(); box.replaceChildren(); box.style.maxHeight=box.style.marginTop="";
     }
     box.oncancel=e=>{e.preventDefault(); close();};
     const vv=window.visualViewport;
     function fit(){
-      const kb=!!vv && box.open && innerHeight-vv.height>120;
-      box.style.maxHeight=kb?Math.round(vv.height-12)+"px":"";
-      box.style.marginTop=kb?Math.round(vv.offsetTop+6)+"px":"";
+      if(!box.open)return;
+      const visible=vv?.height||innerHeight, top=vv?.offsetTop||0;
+      const kb=!!vv && innerHeight-visible>80;
+      box.style.maxHeight=kb?Math.max(1,Math.floor(visible-12))+"px":"";
+      box.style.marginTop=kb?Math.round(top+6)+"px":"";
+      box.classList.toggle("compact-line",visible<480);
       const a=document.activeElement;
-      if(box.open && a && box.contains(a) && /TEXTAREA|INPUT|SELECT/.test(a.tagName))a.scrollIntoView({block:"center"});
+      if(!a || !box.contains(a))return;
+      if(a.id==="lineNew" || a.id==="lineMode"){
+        // 以整個編輯區為準，避免只置中文字框、把套用按鈕推到鍵盤下方。
+        const bottom=Math.min(box.getBoundingClientRect().bottom,top+visible)-8;
+        const end=$("applyLine").getBoundingClientRect().bottom;
+        if(end>bottom)box.scrollTop+=end-bottom;
+        const start=$("lineNew").getBoundingClientRect().top;
+        const edge=Math.max(top,box.getBoundingClientRect().top)+6;
+        if(start<edge)box.scrollTop-=edge-start;
+      }else if(/TEXTAREA|INPUT|SELECT/.test(a.tagName))a.scrollIntoView({block:"center"});
     }
-    // iPhone 鍵盤只縮小可視區域；Android 會縮小整個視窗，兩種都要處理
     vv?.addEventListener("resize",fit);
+    vv?.addEventListener("scroll",fit);
     addEventListener("resize",fit);
-    box.addEventListener("focusin",()=>setTimeout(fit,300));
+    box.addEventListener("focusin",()=>requestAnimationFrame(fit));
     function open(title){
       box.innerHTML='<div class="assist-head"><h2 id="assistTitle"></h2><button type="button" class="btn small" id="assistClose"></button></div><div id="assistBody"></div>';
       $("assistTitle").textContent=title;
@@ -125,15 +137,15 @@ const LabelAssist = (() => {
       area.oninput=validate;
       // 第三步：拍完或選擇直接打字才出現，第一屏只留「選行」與「拍這一行」
       const step3=$("lineStep3");
-      const reveal=focus=>{step3.hidden=false;$("typeLine").hidden=true;if(focus)area.focus();step3.scrollIntoView({block:"nearest"});};
-      $("typeLine").onclick=()=>reveal(true);
+      const reveal=focus=>{step3.hidden=false;$("typeLine").hidden=true;if(focus)area.focus();step3.scrollIntoView({block:"nearest"});requestAnimationFrame(fit);};
+      $("typeLine").onclick=()=>{stop();area.disabled=false;status.textContent="";validate();reveal(true);};
       $("takeLine").onclick=()=>$("lineCam").click();
       $("chooseLine").onclick=()=>$("lineFile").click();
       async function read(e){
         const file=e.target.files[0];e.target.value="";
-        if(!file)return;
+        if(!file || !box.open)return;
         stop();const id=job;
-        area.value="";area.disabled=true;reading=true;validate();status.textContent=T.busy;
+        area.disabled=true;reading=true;validate();status.textContent=T.busy;
         const canvas=$("linePhoto");canvas.hidden=true;
         const finish=msg=>{reading=false;clearTimeout(timer);status.textContent=msg;area.disabled=false;validate();};
         timer=setTimeout(()=>{if(id===job){stop();finish(T.fail);}},30000);
@@ -147,6 +159,7 @@ const LabelAssist = (() => {
           canvas.hidden=false;
           const result=await recognize(canvas,ocrLang,true);
           if(id!==job)return;
+          if(!result.text.trim()){finish(T.fail);return;}
           area.value=result.text.trim();
           finish(area.value?T.check:T.fail);
           reveal(false);
