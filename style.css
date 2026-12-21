@@ -941,3 +941,57 @@ body.file-over::after { content: attr(data-drop); position: fixed; inset: 14px; 
 .recheck-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 10px; padding: 6px 12px; border-radius: 999px; background: var(--panel-2); color: var(--soft); font-size: 13px; line-height: 1.5; width: fit-content; max-width: 100%; }
 .recheck-line .rl-sep { color: var(--faint); }
 .formula .f-scope { margin: 4px 0 0; font-size: 12px; color: var(--faint); }
+
+/* =========================================================================
+ * v14.4 手機版面（U1，Claude）：設定與掃描頁把空間還給選單
+ *   轉盤縮成右上角小圓、小查改成一行；整個面板一起捲動；常用過敏原排第一
+ *   只影響寬 ≤ 480px，桌機不變
+ * ========================================================================= */
+@media (max-width: 480px) {
+  body:is([data-step="profile"],[data-step="scan"]):not([data-step="intro"]) .stage { grid-template-rows: 104px minmax(0, 1fr); }
+  #input .scan-profile { flex-wrap: nowrap; padding: 4px 6px 4px 14px; }
+  #input .scan-profile .link { flex: none; }
+  body:is([data-step="profile"],[data-step="scan"]) .plate { left: auto; right: 16px; top: 50%; width: 200px; margin-top: -100px; transform: scale(.42); transform-origin: right center; }
+  body:is([data-step="profile"],[data-step="scan"]) .plate .nm,
+  body:is([data-step="profile"],[data-step="scan"]) .plate-hint { display: none; }
+  body:is([data-step="profile"],[data-step="scan"]) .buddy { left: 12px; top: 8px; bottom: 8px; right: 108px; width: auto; flex-direction: row; align-items: center; gap: 8px; }
+  body:is([data-step="profile"],[data-step="scan"]) .bun { width: 46px !important; }
+  body:is([data-step="profile"],[data-step="scan"]) .buddy .bubble { width: auto; flex: 1; max-height: 88px; overflow-y: auto; font-size: 13px; padding: 7px 10px; }
+
+  /* 整個面板一起捲動，不再是夾在中間的小捲動框；底部列固定在下方 */
+  :is(#profile, #input).step { overflow-y: auto; overscroll-behavior: contain; }
+  :is(#profile, #input) .step-body { flex: none; overflow: visible; }
+  :is(#profile, #input) .step-foot { position: sticky; bottom: 0; z-index: 3; margin-top: auto; background: var(--panel); }
+  :is(#profile, #input) .step-head { padding: 14px 16px 10px; }
+  #profile .step-head p { display: none; }
+
+  /* 順序：家人 → 常見過敏原 → 飲食與體質 → 搜尋或自訂 */
+  #profile .step-body { display: flex; flex-direction: column; }
+  #profile .people-bar { order: 0; } #profile .g-allergen { order: 1; } #profile .t-allergen { order: 2; }
+  #profile .g-health { order: 3; } #profile .t-health { order: 4; } #g6pdNote { order: 5; }
+  #profile .g-extra { order: 6; } #profile .extra { order: 7; } #profile .card-cta { order: 8; }
+  /* 家人：一行頭像，「管理」放右邊；說明文字收進管理對話框（標題留給螢幕閱讀器） */
+  #profile .people-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 14px; }
+  #profile .person-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #profile .avatars { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 7px 7px 2px; scrollbar-width: none; }
+  #profile .g-allergen { margin-top: 0; }
+  #profile .avatar { width: 56px; flex: none; }
+  #profile .avatar i { width: 40px; height: 40px; font-size: 16px; }
+  #profile .people-note { margin: 0; font-size: 0; flex: none; }
+  #profile .people-note .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-size: 14px; }
+
+  /* 選項排整齊；副標放第二行，字級至少 12px */
+  #profile .tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px 6px; }
+  #profile .tag { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 6px; padding: 6px 9px; border-radius: 16px !important; text-align: left; font-size: 14px; line-height: 1.3; }
+  #profile .tag i { flex: none; }
+  #profile .tag span { min-width: 0; }
+  #profile .tag small { flex-basis: 100%; padding-left: 14px; font-size: 12px; }
+  :is(#profile, #input) .step-foot .btn { min-height: 44px; }
+  .extra-quick .mono { font-size: 12px; }
+  .qchip { min-height: 44px; }
+  .tabbar button { font-size: 13px; }
+
+  /* 底部列只放數量與按鈕，名稱上面的選項已看得到 */
+  .step-foot .pk-names { display: none; }
+  .step-foot #pickedText { white-space: nowrap; -webkit-line-clamp: unset; display: block; }
+}
