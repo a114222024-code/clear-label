@@ -828,7 +828,10 @@ body.file-over::after { content: attr(data-drop); position: fixed; inset: 14px; 
 .avatar span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar[aria-pressed="true"] { color: var(--text); }
 .avatar[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--av, var(--accent)); }
-/* 選中由外圈與顏色表示，放大只跟隨按壓，快速點擊也看得到。 */
+/* 家人頭像在滑鼠移入時預覽，按下再放大。觸控不保留懸停效果。 */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #profile .avatar:hover i { transform: scale(1.05); }
+}
 @media (prefers-reduced-motion: no-preference) {
   #profile .avatar:active i { transform: scale(1.08); transition-duration: 0s; }
   #profile :is(.tag, .extra-quick button) { transition: transform .14s ease-out, background-color .14s, border-color .14s; }
