@@ -179,6 +179,7 @@
             <div class="field textfield">
               <label for="ingredientText" data-i18n="textLabel">成分文字（可以修改）</label>
               <p id="reviewText" class="note warn" role="status" hidden></p>
+              <div id="lineTools" hidden><button type="button" id="retake" class="btn small" data-i18n="retake">補拍一行</button><button type="button" id="undoLine" class="btn small" hidden data-i18n="undoLine">復原補拍</button></div>
               <div id="filmCheck" hidden><div id="filmZoom"><canvas id="filmStrip"></canvas></div><div id="filmTerms"></div></div>
               <textarea aria-describedby="reviewText textError" id="ingredientText" data-i18n-ph="textPh" placeholder="例如：小麥麵粉、砂糖、棕櫚油、全脂奶粉、食鹽"></textarea><small id="textError" role="alert" hidden data-i18n="needText"></small>
             </div>
@@ -258,6 +259,8 @@
   <script src="film.js"></script>
   <script src="household.js"></script>
   <script src="checkup.js"></script>
+  <dialog id="assistDialog" aria-labelledby="assistTitle"></dialog>
+  <script src="assist.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
