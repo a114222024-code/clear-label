@@ -11,7 +11,7 @@ await page.route("**/*",r=>{
 const u=new URL(r.request().url());
 if(u.pathname.endsWith("tesseract.min.js"))return r.fulfill({headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",body:`window.Tesseract={createWorker:async(l,o,c)=>{
 if(o!==0||!c.legacyCore||!c.legacyLang)throw Error("OEM");
-return {detect:async()=>({data:{script:"Han"}}),setParameters:async()=>{},terminate:()=>{},recognize:async()=>({data:{text:window.label,confidence:window.score}})}
+return {detect:async()=>({data:{script:"Han"}}),setParameters:async()=>{},terminate:()=>{},recognize:async()=>({data:{text:window.label,confidence:window.score,blocks:window.testBlocks}})}
 }}`});
 if(u.host!=="test.local")return r.abort();
 return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});
@@ -37,6 +37,11 @@ await page.setInputFiles("#galleryInput",{name:"test.png",mimeType:"image/png",b
 await page.waitForSelector('#reviewText');
 assert.equal(await page.getAttribute('body','data-step'),'scan');
 assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC'));
+if(score===34){
+  await click("#retake");
+  assert.equal(await page.isVisible("#lineMap"),false);
+  await click("#assistClose");
+}
 await click('#checkBtn');
 assert.equal(await page.getAttribute('.verdict','data-state'),expected);
 if(expected==="unknown"){
@@ -57,6 +62,61 @@ if(expected==="unknown"){
 }
 await click('#againBtn');
 }
+// 補拍稿先核對，不能自動覆蓋原文或消除低信心。
+const original="成分:水、食鹽\n香料、??\n可能含有花生";
+await page.evaluate(label=>{
+ window.label=label;window.score=85;
+ window.testBlocks=[{paragraphs:[{lines:label.split("\n").map((text,i)=>({text,confidence:i===1?25:96,bbox:{x0:20,x1:210,y0:30+i*50,y1:70+i*50}}))}]}];
+},original);
+const file={name:"label.png",mimeType:"image/png",buffer};
+await page.setInputFiles("#galleryInput",file);
+await click("#retake");
+assert.equal(await page.inputValue("#linePick"),"1");
+assert.ok(await page.isVisible("#lineMap"));
+await page.evaluate(()=>window.label="香料、砂糖");
+await page.setInputFiles("#lineFile",file);
+await page.waitForFunction(()=>document.querySelector("#lineNew").value==="香料、砂糖");
+assert.equal(await page.inputValue("#ingredientText"),original);
+assert.ok(await page.evaluate(()=>document.querySelector("#assistDialog").scrollWidth<=document.querySelector("#assistDialog").clientWidth));
+if(process.env.PREVIEW)await page.screenshot({path:"../line"+width+".png"});
+await click("#applyLine");
+assert.equal(await page.inputValue("#ingredientText"),original.replace("??","砂糖"));
+await click("#undoLine");
+assert.equal(await page.inputValue("#ingredientText"),original);
+await click("#retake");
+await page.selectOption("#lineMode","after");
+await page.fill("#lineNew","乳粉");
+await click("#applyLine");
+assert.equal(await page.inputValue("#ingredientText"),original.replace("??","??\n乳粉"));
+await click("#undoLine");
+await click("#retake");
+await page.fill("#lineNew","第一行\n第二行");
+assert.ok(await page.isDisabled("#applyLine"));
+await page.fill("#lineNew","測試取消");
+await click("#assistClose");
+assert.equal(await page.inputValue("#ingredientText"),original);
+await click("#checkBtn");
+await click("#askStaff");
+assert.equal(await page.inputValue("#askWord"),"香料");
+assert.doesNotMatch(await page.innerText("#staffText"),/花生|牛奶|peanut|milk/i);
+await page.selectOption("#askItem",{index:1});
+await click("#staffShow");
+assert.equal(await page.isVisible("#askOptions"),false);
+assert.match(await page.innerText("#staffText"),/花生|牛奶|peanut|milk/i);
+if(process.env.PREVIEW)await page.screenshot({path:"../staff"+width+".png"});
+await click("#assistClose");
+await click("#langBtn");
+await click("#askStaff");
+assert.equal(await page.isVisible("#askOptions"),true);
+assert.match(await page.innerText("#staffText"),/which ingredients|包含哪些成分/);
+await click("#assistClose");
+await click("#langBtn");
+await click("#againBtn");
+await click('[data-mode="text"]');
+await page.fill("#ingredientText","無添加香料、食鹽、水");
+await click("#checkBtn");
+assert.equal(await page.locator("#askStaff").count(),0);
+await click("#againBtn");
 assert.deepEqual(errors,[]);
 console.log(width,"首次使用、範例、模擬 OCR 核對通過");
 await page.close();

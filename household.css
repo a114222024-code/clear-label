@@ -64,3 +64,34 @@ body[data-step="result"] main.stage {padding:0}
 #result .result-actions .btn:not(.primary) {min-height:44px}
 #result .result-block:has(.hits)>h4 {display:none}
 #result .result-block:has(.hits) {margin:14px 0}
+
+/* 補拍與店員問句，只在對應情境出現 */
+#lineTools:not([hidden]),.assist-buttons,.assist-head {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.assist-head {justify-content:space-between}
+#assistDialog {width:min(94vw,520px);max-height:90dvh;margin:auto;border:0;border-radius:24px;background:var(--panel);color:var(--text);padding:20px;overflow:auto;overscroll-behavior:contain}
+#assistDialog::backdrop {background:rgb(15 37 36 / .65)}
+#assistDialog.show-staff::backdrop {background:#143433}
+#assistDialog h2 {font-size:20px;margin:0}
+#assistBody {display:grid;gap:14px;margin-top:14px}
+#assistBody>* ,#assistBody label,.assist-pair>* {min-width:0}
+#assistBody label {display:grid;gap:5px;font-size:14px;font-weight:700}
+#assistBody :is(select,textarea) {box-sizing:border-box;background:#fff;border:1px solid var(--line-2);color:inherit;border-radius:12px;padding:10px;font-size:16px;width:100%;min-width:0;min-height:44px}
+#assistBody p {font-size:14px;line-height:1.55;margin:0;color:var(--soft);overflow-wrap:anywhere}
+#assistBody p:empty {display:none}
+#assistBody canvas {max-width:100%;max-height:160px;margin:auto;border-radius:8px}
+.assist-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.assist-pair>div {background:#f3f7f5;padding:10px;border-radius:12px;max-height:145px;overflow:auto}
+.assist-buttons .btn {flex:1;white-space:normal;padding:10px}
+#assistDialog .btn,#lineTools .btn,#askStaff {min-height:44px}
+#askOptions:not([hidden]) {display:grid;gap:12px}
+#staffText {font-weight:700;font-size:20px;line-height:1.6;overflow-wrap:anywhere;background:#eef7f1;padding:18px;border-radius:16px;margin:0;user-select:text}
+.show-staff #staffText {font-size:clamp(22px,6vw,32px)}
+#askStaff {margin:6px 0 12px}
+
+
+#assistDialog .assist-head {position:sticky;top:-20px;background:var(--panel);padding:10px 0;z-index:1}
+#assistDialog #applyLine {position:sticky;bottom:-8px;box-shadow:0 0 0 10px var(--panel)}
+#assistDialog #applyLine:disabled {opacity:1;background:#e3eae7;color:#536461}
+#assistBody #lineMap {width:100%;height:auto;object-fit:contain;max-height:110px}
+#assistDialog .assist-buttons .btn {padding-inline:6px;min-width:0}
+#assistDialog textarea {resize:vertical}

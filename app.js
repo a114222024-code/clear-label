@@ -528,6 +528,7 @@
       p.inert = !on;
       if (on) { const body = p.querySelector(".step-body"); if (body && prev !== name) body.scrollTop = 0; }
     });
+    if (prev !== name && $("#assistDialog").open) assist.close();
     if (prev === "scan" && name !== "scan") { if(ocrBusy) stopReading(); cancelProductRequest(); revision++; stopScanner(); }
     const title = document.querySelector(`[data-step-panel="${name}"] h2`);
     if (title && prev !== name) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
@@ -1437,23 +1438,41 @@
   }
   const SCRIPT_LANG = (script) => (/hangul/i.test(script) ? "kor" : /japanese|katakana|hiragana/i.test(script) ? "jpn" : /han/i.test(script) ? "chi_tra" : /latin/i.test(script) ? "eng" : null);
 
-  async function recognize(canvas, lang) {
+  const assist = LabelAssist.init({
+    i18n:I18N,lang:()=>state.lang,recognize,
+    commit(){
+      revision++;
+      state.weakRead=true;
+      if(state.lastResult) invalidateResult();
+      $("#reviewText").hidden=false;
+      $("#reviewText").textContent=state.partial?t().filmReview:t().weakRead;
+    },
+    cancelRead(lang){
+      const worker=workers.get(lang);
+      if(worker){workers.delete(lang);worker.then(w=>w.terminate()).catch(()=>{});}
+    }
+  });
+
+  async function recognize(canvas, lang, singleLine=false) {
     const w = await getWorker(lang);
     const chinese=lang.startsWith("chi_");
     const { data } = await w.recognize(canvas, {
-      tessedit_pageseg_mode: "6",
+      tessedit_pageseg_mode: singleLine?"7":"6",
       textord_use_cjk_fp_model: chinese?"1":"0",
       chop_enable:chinese?"0":"1", enable_assoc:chinese?"0":"1"
-    }, { text: true, blocks: false, hocr: false, tsv: false });
+    }, { text: true, blocks: !singleLine, hocr: false, tsv: false });
     const text = cleanOcr(data.text || "");
     const confidence = Number.isFinite(data.confidence) ? data.confidence : null;
-    return { text, lang, confidence };
+    const lines=(data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[])
+      .map(l=>({text:cleanOcr(l.text||""),confidence:l.confidence,bbox:l.bbox})).filter(l=>l.text);
+    return { text, lang, confidence, lines };
   }
 
   function showFilm(result){
     if(result.vertical){photo.rotation=270;photo.autoTurn=true;drawPhoto();}
     state.source="photo";state.partial=true;state.weakRead=true;state.charPx=null;
     $("#ingredientText").value=result.unique.join("、");
+    assist.offer();
     $("#filmCheck").hidden=false;
     const review=$("#reviewText");
     review.textContent=t().filmReview;review.hidden=false;
@@ -1485,6 +1504,7 @@
   async function runOcr() {
     if (!photo.src) return;
     if (ocrBusy) { queuedPhoto = photo.src; return; }
+    assist.reset();
     ocrBusy = true; language.disabled=true;
     $(".check-row").hidden = $(".textfield").hidden = true;
     $("#ingredientText").value = "";
@@ -1535,7 +1555,7 @@
       renderSteps(2, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
 
       // 單次讀取，避免只因成分數少就改用其他語言或自動查條碼。
-      const best = state.printed ? {text:cleanOcr(state.printed),confidence:null} : await waitFor(recognize(canvas, primary));
+      const best = state.printed ? {text:cleanOcr(state.printed),confidence:null,lang:primary} : await waitFor(recognize(canvas, primary));
       if (job !== revision) return;
       if (!best.text) { setProgress(1, state.charPx && state.charPx < TINY_PX ? t().tinyText : t().ocrEmpty, true); renderSteps(2); return; }
 
@@ -1550,6 +1570,8 @@
         const parts=best.text.split(/[、,，;；。:\n]/).map(v=>v.trim()).filter(v=>/[一-鿿]/.test(v));
         const incomplete=parts.length>=3 && parts.some(v=>! /^(成分|原料|過敏原|配料|內容物)$/.test(v) && !Lexicon.tokenize(v).tokens.length);
         state.weakRead = tiny || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
+        if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
+        if (state.weakRead) assist.offer(best);
         if (state.weakRead) setProgress(1,tiny?t().tinyText:t().weakRead,true);
         const review = $("#reviewText");
         review.hidden = false;
@@ -1707,6 +1729,7 @@
   }
   function useIngredients(text, { name, src, allergens = [], updated, code = null }) {
     // 只把已成功查到的條碼綁定到本次成分，名稱搜尋不沿用上一筆。
+    assist.reset();
     state.lastCode = code;
     state.meta=Household.metadata(src,updated);
     $("#ingredientText").value = text;
@@ -1816,6 +1839,7 @@
   function previewSample(care) {
     setMode("text");
     $("#ingredientText").value = care ? t().careText : t().demoText;
+    assist.reset();
     state.source = "text"; state.offAllergens = []; state.productName = care ? t().careTitle : t().sampleName; state.pendingBarcode = null;
     runCheck({ demo: true });
   }
@@ -1826,6 +1850,7 @@
     const s = t().samples[+b.dataset.sample];
     $("#filmCheck").hidden=true;$("#reviewText").hidden=true;
     $("#ingredientText").value = s[1];
+    assist.reset();
     state.source = "text"; state.offAllergens = []; state.productName = s[0]; state.pendingBarcode = null;
     runCheck();
   });
@@ -1835,6 +1860,7 @@
     setBlob(); syncResult(null, false); Stage.setIngredients([]);
   }
   function resetProduct() {
+    assist.reset();
     state.lastCode = null;
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
@@ -2226,6 +2252,7 @@
         <button class="btn small" type="button" data-card>${SVG.card}<span>${esc(T.cardOpen)}</span></button>
       </div><button class="btn small" id="reportIssue" type="button">${esc(T.reportIssue)}</button></details>`;
     $("#resultBody").innerHTML = html;
+    assist.attachQuestion(r,state.profile.conds.filter(k=>ALLERGENS.includes(k)).map(k=>T.cond[k][0]));
     closeExplain();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.querySelectorAll("#resultBody .track i, #resultBody .ntrack i").forEach((i) => (i.style.width = i.dataset.w + "%"));
@@ -2463,6 +2490,7 @@
   $("#monthReport").addEventListener("click", (e) => {
     const b = e.target.closest("[data-dex]"); if (!b) return;
     const it = $("#monthReport")._dex[+b.dataset.dex]; if (!it || !it.text) return;
+    assist.reset();
     $("#ingredientText").value = it.text; state.source = "text"; state.productName = it.title; state.offAllergens = []; state.pendingBarcode = null; state.meta = null;
     runCheck();
   });

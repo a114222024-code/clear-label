@@ -124,3 +124,6 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 - app.js renderProfile 的區塊加了 class（`g-extra`、`g-allergen`、`t-allergen`、`g-health`、`t-health`），手機用 CSS order 排序；請保留。
 - 底部 `#pickedText` 拆成 `.pk-n`（數量）與 `.pk-names`（名稱），手機只顯示數量。
 - tests/ui.cjs 有 375×667、360×780 的版面驗收；改版面時請一起確認。
+
+## v14.6 試用功能
+補拍與問店員在 assist.js，入口與 OCR 在 app.js。未核准雙商品比較。請參考 docs/產品文件.md 的待複核事項，維持手動套用、低信心保護與出示畫面隱私。
