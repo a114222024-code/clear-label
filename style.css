@@ -1015,3 +1015,12 @@ body.file-over::after { content: attr(data-drop); position: fixed; inset: 14px; 
 .share-link { font-size: 13px !important; }
 .share-form .row { display: flex; gap: 8px; } .share-form .row .btn { flex: 1; min-height: 44px; }
 .share-form .btn.link { justify-self: center; min-height: 44px; border: 0; background: none; color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* v14.9 結果卡在小手機：印章縮到右上角，標題不再被擠成兩行（Claude） */
+@media (max-width: 480px) {
+  .res-stamp { top: -10px; right: -4px; padding: 2px 8px; border-width: 2px; border-radius: 9px; font-size: 12px; letter-spacing: .08em; transform: rotate(8deg); }
+  .verdict h3 { padding-right: 44px; }
+  .verdict p { padding-right: 0; }
+  .res-stamp.slam { animation-name: resSlamSm; }
+}
+@keyframes resSlamSm { 0% { opacity: 0; transform: rotate(-12deg) scale(2); } 65% { opacity: 1; transform: rotate(8deg) scale(.92); } 100% { transform: rotate(8deg) scale(1); } }
