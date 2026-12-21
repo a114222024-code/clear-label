@@ -205,6 +205,8 @@
     },
   };
 
+  I18N.zh.dietSkipped = "這是日用品標示，未套用三高飲食規則。請核對其他成分。";
+  I18N.en.dietSkipped = "Dietary checks do not apply to this personal care label. Review the other ingredients.";
   I18N.zh.verdict.unknown = ["資訊不足，無法判斷", "辨識內容不足，可能有遺漏。請核對包裝上的成分和警語。"];
   I18N.en.verdict.unknown = ["Can't read the ingredients", "The text is incomplete. Check the full label and warnings."];
   I18N.zh.hudVerdict.unknown = "未知"; I18N.en.hudVerdict.unknown = "UNKNOWN";
@@ -796,7 +798,7 @@
     const choices=profile.conds.map(key=>{
       const rule=CONDITIONS[key];
       const excluded=rule && [...rule.danger,...rule.caution].some(token=>r.negated.has(token));
-      return {key,name:T.cond[key]?.[0]||key,excluded};
+      return {key,name:T.cond[key]?.[0]||key,excluded,skipped:r.dietSkipped && Object.hasOwn(Insight.NUTRI_FOR,key)};
     })
       .concat(customTerms(profile).map(name=>({name,key:"custom",excluded:r.excludedTerms.has(name)})));
     if(!choices.length)return `<span>${esc(T.emptyPerson)}</span>`;
@@ -1179,13 +1181,15 @@
   }
 
   /* ---------------- 拍照：影像前處理 ---------------- */
-  const photo = { src: null, rotation: 0, crop: null };
+  const photo = { request: 0, src: null, rotation: 0, crop: null };
   const photoCanvas = $("#photoCanvas");
 
   async function loadPhoto(file) {
     if (!file) return;
     if(ocrBusy) stopReading();
     const request = ++revision;
+    const loadId = ++photo.request;
+    $("#checkBtn").disabled = true;
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
     catch {
@@ -1195,11 +1199,12 @@
         return;
       }
     }
+    finally { if (photo.request === loadId) $("#checkBtn").disabled = false; }
     if (request !== revision) { bmp.close(); return; }
     const pending = state.pendingBarcode, name = state.productName;
     resetProduct();
     if (pending) { state.pendingBarcode = pending; state.productName = name; }
-    photo.src = bmp;photo.autoTurn=false; photo.rotation = 0; photo.crop = null;
+    drag=null; photo.src = bmp;photo.autoTurn=false; photo.rotation = 0; photo.crop = null;
     state.source = "photo";
     state.offAllergens = [];
     setMode("photo");
@@ -1247,6 +1252,9 @@
     const p = rel(e);
     photo.crop = { x: Math.min(drag.x, p.x), y: Math.min(drag.y, p.y), w: Math.abs(p.x - drag.x), h: Math.abs(p.y - drag.y) };
     showCrop();
+  });
+  pStage.addEventListener("pointercancel", () => {
+    drag=null; photo.crop=null; showCrop(); $("#cropHint").textContent=t().cropHint;
   });
   pStage.addEventListener("pointerup", () => {
     drag = null;
@@ -1333,10 +1341,17 @@
     const d = img.data, n = d.length / 4;
     const gray = new Uint8ClampedArray(n);
     const hist = new Uint32Array(256);
+    let vivid = 0;
     for (let i = 0; i < n; i++) {
+      if (i % 16 === 0) {
+        const r=d[i*4], green=d[i*4+1], b=d[i*4+2];
+        if (Math.max(r,green,b)-Math.min(r,green,b)>90) vivid++;
+      }
       const g = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) | 0;
       gray[i] = g; hist[g]++;
     }
+    // 高彩度整包照片的裝飾、條碼與多欄文字不適合視為單一文字區。
+    state.colorPage = !photo.crop && $("#enhanceToggle").checked && n>800000 && vivid*16>n*.55;
     // 對比拉伸：把第 1% 與第 99% 亮度拉到 0~255
     let lo = 0, hi = 255, acc = 0;
     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * 0.01) { lo = v; break; } }
@@ -1564,11 +1579,32 @@
     }
   });
 
-  async function recognize(canvas, lang, singleLine=false) {
+  // 英文標示常把營養表和成分並排。密集頁面由傳統引擎先分區。
+  function englishPage(canvas) {
+    const w = Math.min(canvas.width, 480), h = Math.min(canvas.height, 480);
+    if (w < 160 || h < 160) return false;
+    const sample = document.createElement("canvas");
+    sample.width=w; sample.height=h;
+    const ctx=sample.getContext("2d");
+    ctx.drawImage(canvas,0,0,w,h);
+    const data=ctx.getImageData(0,0,w,h).data;
+    let dense=0;
+    for (let y=0; y<h; y+=2) {
+      let edges=0;
+      for (let i=y*w*4+4; i<(y+1)*w*4; i+=4) {
+        if (Math.abs(data[i]-data[i-4])>70) edges++;
+      }
+      if (edges>24) dense++;
+    }
+    return dense>=40;
+  }
+
+  async function recognize(canvas, lang, singleLine=false, colorPage=false) {
     const w = await getWorker(lang);
     const chinese=lang.startsWith("chi_");
+    const segment = !singleLine && ((lang==="eng" && englishPage(canvas)) || (chinese && colorPage));
     const { data } = await w.recognize(canvas, {
-      tessedit_pageseg_mode: singleLine?"7":"6",
+      tessedit_pageseg_mode: singleLine ? "7" : segment ? "3" : "6",
       textord_use_cjk_fp_model: chinese?"1":"0",
       chop_enable:chinese?"0":"1", enable_assoc:chinese?"0":"1"
     }, { text: true, blocks: !singleLine, hocr: false, tsv: false });
@@ -1666,7 +1702,7 @@
       renderSteps(2, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
 
       // 單次讀取，避免只因成分數少就改用其他語言或自動查條碼。
-      const best = state.printed ? {text:cleanOcr(state.printed),confidence:null,lang:primary} : await waitFor(recognize(canvas, primary));
+      const best = state.printed ? {text:cleanOcr(state.printed),confidence:null,lang:primary} : await waitFor(recognize(canvas, primary, false, state.colorPage));
       if (job !== revision) return;
       if (!best.text) { setProgress(1, state.charPx && state.charPx < TINY_PX ? t().tinyText : t().ocrEmpty, true); renderSteps(2); return; }
 
@@ -1680,7 +1716,7 @@
         // OCR 中無法解讀的完整片段可能就是漏掉的目標；保留原文並請使用者核對。
         const parts=best.text.split(/[、,，;；。:\n]/).map(v=>v.trim()).filter(v=>/[一-鿿]/.test(v));
         const incomplete=parts.length>=3 && parts.some(v=>! /^(成分|原料|過敏原|配料|內容物)$/.test(v) && !Lexicon.tokenize(v).tokens.length);
-        state.weakRead = tiny || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
+        state.weakRead = tiny || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
         if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
         if (state.weakRead) assist.offer(best);
         if (state.weakRead && tiny) setProgress(1,t().tinyText,true);
@@ -1729,6 +1765,7 @@
   function cleanOcr(s) {
     // 保留成分標題前的警語與行界，避免「不含」跨行影響後面的成分。
     return Lexicon.normalize(s).replace(/(?<=[一-鿿])[ \t]*[\\\x60ヽˋ‵][ \t]*(?=[一-鿿])/g,"、").replace(/^(成分|原料|配料|過敏原)[ \t]*\.{2}[ \t]*/gm,"$1:").replace(/\r\n?/g, "\n")
+      .replace(/(?<=[一-鿿])[ \t]*ˍ{1,3}[ \t]*\n(?=[一-鿿])/g, "\n")
       .replace(/(?<=[぀-ヿ一-鿿])[ \t]+(?=[぀-ヿ一-鿿])/g, "")
       .replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
   }
@@ -1971,11 +2008,12 @@
     setBlob(); syncResult(null, false); Stage.setIngredients([]);
   }
   function resetProduct() {
+    photo.request++; $("#checkBtn").disabled = false;
     assist.reset();
     state.lastCode = null;
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
-    revision++; state.partial=false; photo.quality=null; photo.src = null; state.weakRead = false; state.recheck = null;
+    revision++; state.partial=false; photo.quality=null; photo.src?.close?.(); photo.src = null; state.weakRead = false; state.recheck = null;
     $("#ingredientText").value = "";
     state.productName = ""; state.pendingBarcode = null; state.offAllergens = []; state.source = "text";
     $("#productCard").hidden = $("#barcodeFallback").hidden = true;
@@ -2017,12 +2055,20 @@
     const hits = [];
     const tokenSev = new Map(); // 用於標示原文
     const tokenConds = new Map(); // 成分 → 命中的狀況
-    const nutrition = Insight.parseNutrition(rawText);
+    // 限定已知日用品來源，或有明確洗護品名與配方線索的標示。
+    const care = state.meta?.provider === "srcObf" ||
+      (!/營養標示|nutrition facts/i.test(text) && (
+        (/洗髮精|洗髮乳|沐浴乳|\b(?:shampoo|body wash)\b/i.test(text) &&
+          /sodium\s+laureth\s+sulfate|cocamide|dimethicone|parfum|fragrance/i.test(text)) ||
+        (/sodium\s+laureth\s+sulfate/i.test(text) && /\b(?:cocamide|dimethicone)\b/i.test(text))
+      ));
+    const nutrition = care ? null : Insight.parseNutrition(rawText);
+    const dietSkipped = care && profile.conds.some(key=>Object.hasOwn(Insight.NUTRI_FOR,key));
     const T = t();
 
     for (const key of profile.conds) {
       const rule = CONDITIONS[key];
-      if (!rule) continue;
+      if (!rule || (care && Object.hasOwn(Insight.NUTRI_FOR,key))) continue;
       const items = [];
       for (const tok of rule.danger) if (present.has(tok)) items.push({ tok, text: present.get(tok), sev: "danger" });
       for (const tok of rule.caution) if (present.has(tok)) items.push({ tok, text: present.get(tok), sev: "caution" });
@@ -2070,30 +2116,33 @@
     for (const term of customTerms(profile)) {
       const tl = Lexicon.normalize(term).toLowerCase();
       const items = [];
-      let idx = low.indexOf(tl);
       if (!tl) continue;
-      if (idx >= 0) {
-        let direct = false, possible = false;
-        while (idx >= 0) {
-          if (Insight.inRanges(idx, negR)) excludedTerms.add(term);
-          else {
-            const uncertain = Insight.inRanges(idx, maybeR);
-            customSpans.push([idx, idx + tl.length, uncertain ? "maybe" : "danger"]);
-            if (uncertain) possible = true; else direct = true;
-          }
-          idx = low.indexOf(tl, idx + tl.length);
-        }
-        if (direct || possible) items.push({ text: term, sev: direct ? "danger" : "caution", maybe: !direct });
-      } else {
-        const toks = Lexicon.tokenize(term).tokens.map(({token}) =>
-          token === "trans_fat" && zeroShortening && !present.has(token) ? "shortening_zero" : token
-        ).filter(tk => present.has(tk));
-        toks.forEach((tk) => { items.push({ text: present.get(tk), sev: "danger" }); tokenSev.set(tk, "danger"); });
-        if (!toks.length && tl.length >= 3) {
-          for (let s = 0; s + tl.length <= low.length; s++) {
-            const piece = low.slice(s, s + tl.length);
-            if (Lexicon.levenshtein(piece, tl) === 1) { items.push({ text: text.slice(s, s + tl.length), guess: term, sev: "danger" }); break; }
-          }
+      // 只展開完整詞條，直接成分優先於「可能含有」及「不含」。
+      const aliases = new Set(Lexicon.tokenize(tl).tokens
+        .filter(t=>t.start===0 && t.end===tl.length)
+        .map(t=>t.token==="trans_fat" && zeroShortening && !present.has(t.token) ? "shortening_zero" : t.token));
+      let direct="", possible="", excluded=false;
+      function record(start,end) {
+        if (Insight.inRanges(start,negR)) { excluded=true; return; }
+        const uncertain=Insight.inRanges(start,maybeR);
+        customSpans.push([start,end,uncertain?"maybe":"danger"]);
+        const label=text.slice(start,end);
+        if(uncertain) possible ||= label;
+        else direct ||= label;
+      }
+      for(let i=low.indexOf(tl);i>=0;i=low.indexOf(tl,i+tl.length)) record(i,i+tl.length);
+      for(const tk of tokens) if(aliases.has(tk.token)) record(tk.start,tk.end);
+      if (direct || possible) items.push({text:direct || possible,sev:direct?"danger":"caution",maybe:!direct});
+      else if (excluded) excludedTerms.add(term);
+      else if (tl.length>=3) {
+        // 等長字串的編輯距離為一，只可能是一個字替換。
+        for(let i=0;i+tl.length<=low.length;i++){
+          let diff=0;
+          for(let j=0;j<tl.length && diff<2;j++) if(low[i+j]!==tl[j])diff++;
+          if(diff!==1 || Insight.inRanges(i,negR) || /[、,;。\n]/.test(low.slice(i,i+tl.length)))continue;
+          const maybe=Insight.inRanges(i,maybeR);
+          items.push({text:text.slice(i,i+tl.length),guess:term,sev:maybe?"caution":"danger",maybe});
+          break;
         }
       }
       if (items.length) hits.push({ key: "custom", name: term, reason: items[0].maybe ? T.maybeReason : T.customReason, sev: items[0].sev, onlyMaybe: !!items[0].maybe, items });
@@ -2103,11 +2152,11 @@
     const quality = textQuality(text, tokens);
     quality.partial=state.source==="photo" && !!state.partial;
     // 認不出成分時絕對不能說「安全」：沒有命中又品質差，就是「無法判斷」
-    const verdict = !nSel ? "none" : hits.some((h) => h.sev === "danger") ? "danger" : hits.length ? "caution" : quality.poor ? "unknown" : "safe";
+    const verdict = !nSel ? "none" : hits.some((h) => h.sev === "danger") ? "danger" : hits.length ? "caution" : quality.poor || dietSkipped ? "unknown" : "safe";
     hits.sort((a, b) => (a.sev === b.sev ? (a.onlyMaybe === b.onlyMaybe ? 0 : a.onlyMaybe ? 1 : -1) : a.sev === "danger" ? -1 : 1));
-    const ml = profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token).join(" ")) : null;
+    const ml = !care && profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token).join(" ")) : null;
     const maybeTexts = [...maybe.values()], negTexts = [...negated.values()];
-    return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, daily: state.source === 'photo' && quality.poor ? [] : LabelData.daily(rawText), maybeR, quality };
+    return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, dietSkipped, daily: care || state.source === 'photo' && quality.poor ? [] : LabelData.daily(rawText), maybeR, quality };
   }
   /* 文字品質：辨識出來的是不是亂碼？
    *   junk  = 不是文字也不是常見標點的字元比例（亂碼通常有大量 ` ~ [ ゛ 之類）
@@ -2205,7 +2254,7 @@
   // 一句話說清楚：哪一項、因為哪些成分
   function verdictLine(r, sub, n) {
     const T = t();
-    if (!r.hits.length) return fmt(sub, { n });
+    if (!r.hits.length) return r.dietSkipped ? T.dietSkipped : fmt(sub, { n });
     const parts = r.hits.slice(0, 2).map((h) => `${h.name}：${h.items.slice(0, 3).map((i) => i.text + (i.maybe ? `（${T.sevMaybe}）` : "")).join("、")}${h.items.length > 3 ? "…" : ""}`);
     return parts.join("；") + (r.hits.length > 2 ? `；${fmt(T.andMore, { n: r.hits.length - 2 })}` : "");
   }
@@ -2290,7 +2339,8 @@
       ${nextSteps(r)}
 `;
 
-    if (r.verdict === "unknown") {
+    if (r.dietSkipped && r.hits.length) html += '<div class="note warn">'+esc(T.dietSkipped)+'</div>';
+    if (r.verdict === "unknown" && (!r.dietSkipped || r.quality.poor)) {
       const canCrop = state.source === "photo" && photo.src;
       html += `<div class="unknown-help">
         ${state.source === "photo" && state.charPx && state.charPx < TINY_PX ? `<p class="tiny">${esc(T.tinyText)}</p>` : ""}

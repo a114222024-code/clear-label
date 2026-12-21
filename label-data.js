@@ -71,9 +71,9 @@ const LabelData = (() => {
     ["sat",/(?:^|[\s,;、|])(?:飽和脂肪酸?|saturated fat)\s*:?/gi,"g",18]
   ];
   function daily(raw){
-    const text=String(raw||"").normalize("NFKC").split(/每日參考值\s*:/)[0];
+    const text=String(raw||"").normalize("NFKC").replace(/(\d)[‧·](?=\d)/g,"$1.").split(/每日參考值\s*:/)[0];
     const basis100=/每\s*100\s*(公克|克|毫升|ml|g)|per\s*100\s*(ml|g)/i.exec(text);
-    const serving=/每(?:一|1)?\s*份|per serving|serving size/i.exec(text);
+    const serving=/每(?:一|1)?\s*份|per serving|serving size|per \d+ [a-z ]+\(\d+(?:\.\d+)?\s*(?:g|ml)\)/i.exec(text);
     const packs=[...text.matchAll(/(?:本包裝含|本包裝共|每包裝含|每包(?:含|共))\s*:?\s*(\d+(?:\.\d+)?)\s*份|(\d+(?:\.\d+)?)\s*servings? per container/gi)];
     const count=packs.length===1?Number(packs[0][1]||packs[0][2]):0;
     const ml=/毫升|ml/i.test(basis100?.[0]||"");
@@ -82,7 +82,7 @@ const LabelData = (() => {
     if(!serving && !basis100 && !count)return [];
     const rows=[];
     for(const [key,pattern,unit,ref] of specs){
-      const matches=[...text.matchAll(pattern)].filter(m=>/^\s*\d/.test(text.slice(m.index+m[0].length)));
+      const matches=[...text.matchAll(pattern)].filter(m=>/^\s*\d/.test(text.slice(m.index+m[0].length)) && !(key==="sugar" && /\badded\s*$/i.test(text.slice(0,m.index))));
       if(matches.length!==1)continue;
       const m=matches[0],rest=text.slice(m.index+m[0].length,m.index+m[0].length+80);
       const values=rest.match(/^\s*(\d{1,6}(?:,\d{3})?(?:\.\d+)?)\s*(毫克|公克|克|mg|g)(?:\s*[/|]?\s*(\d{1,6}(?:,\d{3})?(?:\.\d+)?)\s*(毫克|公克|克|mg|g))?/i);

@@ -8,7 +8,7 @@
  * ========================================================================= */
 const Insight = (() => {
   /* ---------- 1. 交叉污染句 ---------- */
-  const MAYBE_RE = /(本產品(?:之)?(?:生產線|工廠|製造|與)|生產線(?:亦|也|同時)|同一(?:生產線|工廠|設備|產線|廠房)|共用(?:設備|生產線)|可能(?:含有|殘留|混入|含)|may\s+(?:also\s+)?contain|produced (?:in|on)|manufactured (?:in|on)|made (?:in|on) (?:a )?(?:facility|factory|shared|equipment)|processed in a|shared (?:equipment|facility)|traces? of|同じ(?:工場|製造ライン|ライン)|同一工場|製造工場では|製造ラインでは|含む製品を(?:製造|生産)|같은\s?(?:제조)?\s?시설|동일\s?(?:제조)?\s?(?:시설|공정|라인)|혼입)/gi;
+  const MAYBE_RE = /(本產品(?:之)?(?:生產線|工廠|製造|與)|生產線(?:亦|也|同時)|同一(?:生產線|工廠|設備|產線|廠房)|(?:生產管線|生產設備|該產線)(?:亦|也|有|同時)(?:處理|生產|加工)|(?:設備|產線|管線|製程).{0,6}有處[理埋]|(?:plant|facility|equipment) (?:also )?(?:handles|processes)|共用(?:設備|生產線)|可能(?:含有|殘留|混入|含)|may\s+(?:also\s+)?contain|produced (?:in|on)|manufactured (?:in|on)|made (?:in|on) (?:a )?(?:facility|factory|shared|equipment)|processed in a|shared (?:equipment|facility)|traces? of|同じ(?:工場|製造ライン|ライン)|同一工場|製造工場では|製造ラインでは|含む製品を(?:製造|生産)|같은\s?(?:제조)?\s?시설|동일\s?(?:제조)?\s?(?:시설|공정|라인)|혼입)/gi;
   const SENT_END = /[。！？!?；;\n]|\.(?=\s|$)/g;
   function sentenceAround(text, idx) {
     let start = 0, end = text.length, m;
@@ -25,9 +25,16 @@ const Insight = (() => {
       const [s, e] = sentenceAround(text, m.index);
       // 韓文的過敏原寫在觸發詞前面，所以整句都算；其他語言從觸發詞開始算
       const korean = /[\uac00-\ud7af]/.test(m[0]);
-      const rest = text.slice(m.index + m[0].length, e);
-      const stop = rest.search(/(?:但|另|仍|確實)含|(?:成分|原料|配料)[:：]|\b(?:ingredients|contains)\s*:/i);
-      out.push([korean ? s : m.index, stop < 0 ? e : m.index + m[0].length + stop]);
+      const from = m.index + m[0].length;
+      // 警語標題獨占一行或列舉未完時，續讀下一行，遇到新的宣告就停止。
+      let end = e;
+      if (text[e-1] === "\n" && (/^\s*[:：]?\s*$/.test(text.slice(from,e)) || /[、,，]\s*$/.test(text.slice(from,e)) ||
+        (/[、,，]/.test(text.slice(from,e)) && /^[^\s、,，]{1,8}[、,，]/.test(text.slice(e,e+10))))) {
+        end = sentenceAround(text, e)[1];
+      }
+      const rest = text.slice(from, end);
+      const stop = rest.search(/(?:但|另|仍|確實)含|(?:成分|原料|配料)[:：]|(?:本產品|本品)含|\b(?:ingredients|contains)\b/i);
+      out.push([korean ? s : m.index, stop < 0 ? end : from + stop]);
     }
     return out;
   }
@@ -38,7 +45,7 @@ const Insight = (() => {
     const out = [];
     for (const m of text.matchAll(NEG_RE)) {
       if (m[3]) { const s = m.index; out.push([s, s + m[3].length]); }
-      else { const s = m.index + m[0].length - m[2].length; out.push([s, s + m[2].replace(/^(乳糖|麩質|麸质|lactose|gluten).*$/i, "$1").split(/但|然而|可能|同一|共用|本產品|含有|另含|也含|仍含|成分[:：]|原料[:：]|配料[:：]|\b(?:but|may contain|contains|ingredients)\b|[.!?！？]/i)[0].length]); }
+      else { const s = m.index + m[0].length - m[2].length; out.push([s, s + m[2].replace(/^(乳糖|麩質|麸质|lactose|gluten).*$/i, "$1").split(/但|然而|可能|同一|共用|本產品|含|成分[:：]|原料[:：]|配料[:：]|\b(?:but|may contain|contains|ingredients)\b|[.!?！？]/i)[0].length]); }
     }
     return out;
   }
@@ -82,7 +89,7 @@ const Insight = (() => {
     return seen;
   }
   function parseNutrition(raw) {
-    const text = (raw || "").normalize("NFKC").split(/每日參考值\s*:/)[0];
+    const text = (raw || "").normalize("NFKC").replace(/(\d)[‧·](?=\d)/g,"$1.").split(/每日參考值\s*:/)[0];
     const column100 = /(每\s*100\s*(公克|克|毫升|g|ml)|per\s*100\s*(g|ml)|100\s*(g|ml)\s*(当たり|あたり|당))/i.exec(text);
     const has100 = !!column100;
     const columnServing = /每(?:一|1)?\s*份(?!量)|per serving/i.exec(text);
@@ -94,14 +101,18 @@ const Insight = (() => {
         const rest = text.slice(m.index + m[0].length, m.index + m[0].length + 40);
         const mm = rest.match(new RegExp(String.raw`^\s*[:：]?\s*${NUM}(?:\s*[／/|]?\s*${NUM})?`, "i"));
         if (!mm) continue;
+        // OCR 容易把 14g 讀成 149。營養素必須有重量單位，百分比欄不能當成另一份重量。
+        const validUnit = u => n.key === "energy" ? /^(大卡|千卡|kcal)$/i.test(u) : /^(毫克|公克|克|mg|g)$/i.test(u);
+        if (!validUnit(mm[2])) continue;
         const key = n.key === "salt" ? "sodium" : n.key;
         if (found[key]) continue;
         const conv = (v, u) => {
           const amount = Number(v.replace(",", ""));
-          return n.key === "salt" ? amount * 393 : toUnit(key, amount, u);
+          return n.key === "salt" ? toUnit("salt", amount, u) * 393 : toUnit(key, amount, u);
         };
-        const v1 = conv(mm[1], mm[2]), v2 = mm[3] != null ? conv(mm[3], mm[4]) : null;
+        const v1 = conv(mm[1], mm[2]), v2 = mm[3] != null && validUnit(mm[4]) ? conv(mm[3], mm[4]) : null;
         let per100 = null, serving = null;
+        if (v2 != null && (!columnServing || !has100)) continue;
         if (v2 != null && has100) {
           const reverse = columnServing && column100.index < columnServing.index;
           serving = reverse ? v2 : v1;

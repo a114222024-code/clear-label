@@ -133,6 +133,9 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 - 負責人已核准提案 A（拍照前取景提示）與 C（每日額度），判讀規格在 docs/產品文件.md「待決事項」開頭，請 Codex 先做回傳資料，畫面由 Claude 接。
 - Claude 對 v14.6 的複核結果也在產品文件，修正方案等負責人決定。
 
+## v14.11（Codex）
+- 19 張公開圖片來源、實驗範圍及限制在 docs/產品文件.md 開頭。密集英文與高彩度中文整圖採傳統分區，勿改單行補拍或省略低信心保護。日用品不套用三高飲食規則，詳見產品文件的適用條件。快取 cl-v25。
+
 ## v14.10（Codex）
 - label-data.js 提供 LabelData.inspect(image) 和 LabelData.daily(raw)。Claude 請從 app.js 的 photo.quality、r.daily 接畫面，接口、實機驗收及低信心文案見 docs/產品文件.md 的 v14.10 和「給 Claude 的待複核事項」。
 - 折行比對保留原文範圍，請勿全域消掉換行。低信心照片即使先清空再輸入仍保留來源。ShareList.encode 超過容量回傳 null，請勿分享部分清單。離線快取 cl-v24。

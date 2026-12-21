@@ -41,12 +41,13 @@ const flags=await page.evaluate(()=>{
 assert.equal(flags[0].glare,false);assert.equal(flags[1].glare,true);
 assert.ok(flags[1].glareBox.x>0.3 && flags[1].glareBox.x<0.5);
 const buffer=await page.screenshot();
-for(const [label,score,expected] of [['可能含有花生\n成分：水、砂糖、食鹽',91,'caution'],['成分：水、砂糖、食鹽',34,'unknown'],['不含乳糖牛奶、砂糖、食鹽',92,'danger']]){
+for(const [label,score,expected] of [['成分：水、砂糖、食鹽。生產製程其設備有處理花生、芝麻、牛 ˍˍ\n奶、大豆。',91,'caution'],['可能含有花生\n成分：水、砂糖、食鹽',91,'caution'],['成分：水、砂糖、食鹽',34,'unknown'],['不含乳糖牛奶、砂糖、食鹽',92,'danger']]){
 await page.evaluate(([label,score])=>Object.assign(window,{label,score}),[label,score]);
 await page.setInputFiles("#galleryInput",{name:"test.png",mimeType:"image/png",buffer});
 await page.waitForSelector('#reviewText');
 assert.equal(await page.getAttribute('body','data-step'),'scan');
-assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC'));
+assert.equal(await page.inputValue('#ingredientText'),label.normalize('NFKC').replace(' ˍˍ',''));
+if(label.includes("生產製程"))assert.match(await page.inputValue("#ingredientText"),/牛\n奶/);
 if(score===34){
   await click("#retake");
   assert.equal(await page.isVisible("#lineMap"),false);
@@ -131,8 +132,17 @@ await click("#retake");
 await click("#typeLine");
 await page.fill("#lineNew","香料、牛奶");
 await click("#applyLine");
+await page.evaluate(()=>{
+  const original = window.createImageBitmap;
+  window.createImageBitmap = (...args)=>new Promise((resolve,reject)=> {
+    window.releaseDecode=()=>{window.createImageBitmap=original;original(...args).then(resolve,reject)};
+  });
+});
 await page.setInputFiles("#galleryInput",{name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
+assert.ok(await page.isDisabled("#checkBtn"),"換圖解碼期間不應送出上一張照片的成分");
+await page.evaluate(()=>window.releaseDecode());
 await page.waitForFunction(()=>document.querySelector("#toast").textContent.includes("JPG"));
+assert.ok(await page.isEnabled("#checkBtn"));
 assert.equal(await page.locator("#toast span").evaluate(el=>getComputedStyle(el).pointerEvents),"none","提示文字不可攔截檢查按鈕");
 assert.match(await page.inputValue("#ingredientText"),/香料、牛奶/,"讀檔失敗保留原稿並提示");
 await page.fill("#ingredientText","");
