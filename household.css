@@ -90,8 +90,23 @@ body[data-step="result"] main.stage {padding:0}
 
 
 #assistDialog .assist-head {position:sticky;top:-20px;background:var(--panel);padding:10px 0;z-index:1}
-#assistDialog #applyLine {position:sticky;bottom:-8px;box-shadow:0 0 0 10px var(--panel)}
 #assistDialog #applyLine:disabled {opacity:1;background:#e3eae7;color:#536461}
 #assistBody #lineMap {width:100%;height:auto;object-fit:contain;max-height:110px}
 #assistDialog .assist-buttons .btn {padding-inline:6px;min-width:0}
 #assistDialog textarea {resize:vertical}
+
+/* v14.8 補拍三步驟與店員出示畫面（Claude） */
+.assist-step {display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--panel-2)}
+.assist-step h3 {margin:0;font-size:16px}
+#assistBody .line-old {display:grid;gap:2px;color:var(--text)}
+#assistBody .line-old small {color:var(--faint);font-size:12px}
+#assistDialog #applyLine {width:100%}
+#assistDialog .btn.link {justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--accent-2);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.staff-hello {display:none}
+#assistDialog.show-staff {width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding:24px 20px;display:flex;flex-direction:column}
+#assistDialog.show-staff .assist-head {display:none}
+#assistDialog.show-staff #assistBody {flex:1;align-content:center;justify-items:center;text-align:center;gap:10px}
+#assistDialog.show-staff .staff-hello {display:block;font-size:22px;color:var(--soft);margin:0}
+#assistDialog.show-staff #staffText {font-size:28px;line-height:1.6;font-weight:700;margin:0;max-width:22em}
+#assistDialog.show-staff .assist-buttons {position:fixed;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom))}
+
