@@ -112,7 +112,7 @@ const ALLERGEN_DB = [
     a: "白米|糙米|糯米|米粉|米漿|米酒|米飯|米麴|rice|rice flour|rice bran|rice starch|brown rice|米(こめ)|こめ|米こうじ|쌀|쌀가루|찹쌀|현미" },
   { id: "oat", zh: "燕麥", en: "Oats", hue: 40, tokens: "oat,oat_milk",
     a: "燕麥|燕麥片|燕麥奶|oat|oats|oatmeal|oat milk|オーツ麦|オートミール|귀리|오트밀" },
-  { id: "barley", not: "麥芽糊精", zh: "大麥", en: "Barley", parent: "gluten", hue: 44, tokens: "barley_malt",
+  { id: "barley", not: "麥芽糊精|麥芽糖醇", zh: "大麥", en: "Barley", parent: "gluten", hue: 44, tokens: "barley_malt",
     a: "大麥|麥芽|薏仁|洋薏仁|barley|malt|pearl barley|大麦|麦芽|보리|맥아" },
   { id: "pea", zh: "豌豆", en: "Pea", hue: 110,
     a: "豌豆|豌豆蛋白|豌豆粉|青豆|pea|peas|pea protein|green peas|えんどう豆|グリーンピース|えんどうたんぱく|완두콩|완두단백" },

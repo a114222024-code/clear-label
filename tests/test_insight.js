@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 global.window = global;
-eval(["allergens.js", "lexicon.js", "insight.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + ";global.Lexicon=Lexicon;global.Insight=Insight;");
+eval(["allergens.js", "lexicon.js", "insight.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + ";global.Lexicon=Lexicon;global.Insight=Insight;global.CONDS=CONDITIONS;");
 let fail = 0;
 const ok = (cond, msg) => { if (!cond) { fail++; console.log("✗", msg); } else console.log("✓", msg); };
 function ctxOf(raw, word) {
@@ -105,5 +105,21 @@ ok(ctxOf("本產品含有蛋，但生產製程其設備有處理花生、芝麻�
 ok(ctxOf("The production plant also handles\npeanuts, sesame, milk.","peanuts")==="maybe","英文廠房警語續行");
 ok(ctxOf("管線有處埋花生、芝麻、大豆","大豆")==="maybe","產線處理的 OCR 誤字保留交叉接觸語意");
 ok(!Lexicon.fuzzyFind("含麩質及其製品、豆製品",["milk"],[]).length,"其製品、豆製品不推測為奶製品");
+// v14.12 判讀案例：順序與 app.js evaluate 相同（直接成分 > 可能含有 > 近似）
+{
+  const conds = global.CONDS, cases = require("./judge-cases.js");
+  const judge = (raw, key) => {
+    const { text, tokens } = Lexicon.tokenize(raw), neg = Insight.negRanges(text), may = Insight.maybeRanges(text);
+    const P = new Set(), M = new Set(), N = new Set(), r = conds[key];
+    for (const t of tokens) (Insight.inRanges(t.start, neg) ? N : Insight.inRanges(t.start, may) ? M : P).add(t.token);
+    const near = Lexicon.fuzzyFind(raw, [...r.danger, ...r.caution], [...P, ...M, ...N]);
+    if (r.danger.some((t) => P.has(t)) || near.some((g) => r.danger.includes(g.token))) return "D";
+    if (r.caution.some((t) => P.has(t)) || near.length) return "C";
+    return r.group !== "health" && [...r.danger, ...r.caution].some((t) => M.has(t)) ? "M" : "-";
+  };
+  const wrong = cases.filter(([raw, key, want]) => !want.split("|").includes(judge(raw, key)));
+  ok(!wrong.length, `判讀案例 ${cases.length} 條` + wrong.map(([raw, key, want]) => `\n   ${key} 應 ${want} 得 ${judge(raw, key)}：${raw}`).join(""));
+}
+
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);

@@ -139,3 +139,8 @@ v14.2 已完成 P01 兩項誤報修正。所有變更須取得負責人同意，
 ## v14.10（Codex）
 - label-data.js 提供 LabelData.inspect(image) 和 LabelData.daily(raw)。Claude 請從 app.js 的 photo.quality、r.daily 接畫面，接口、實機驗收及低信心文案見 docs/產品文件.md 的 v14.10 和「給 Claude 的待複核事項」。
 - 折行比對保留原文範圍，請勿全域消掉換行。低信心照片即使先清空再輸入仍保留來源。ShareList.encode 超過容量回傳 null，請勿分享部分清單。離線快取 cl-v24。
+
+## v14.12（Claude）
+- 2026-12-22 起負責人指示以 Claude 為主，辨識與判讀也由 Claude 接手；Codex 動工前請先看最新 main。
+- 改詞庫或 insight.js 時請在 tests/judge-cases.js 加案例；漏報比誤報嚴重。
+- negRanges 只否定每段列舉的第一個成分，請勿改回整段。
