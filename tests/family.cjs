@@ -38,23 +38,22 @@ for(const width of [390,1366]){
  // 只有家人頭像在滑鼠移入時放大。按下時不縮小。
  const activeIcon=p.locator('.avatar[aria-pressed="true"] i');
  const scale=el=>el.evaluate(node=>new DOMMatrix(getComputedStyle(node).transform).a);
+ // 等這個元素的動畫真的跑完再量，忙碌的測試機上固定等幾百毫秒不夠
+ const settled=async el=>{await p.waitForTimeout(60);await el.evaluate(node=>Promise.all(node.getAnimations().map(a=>a.finished.catch(()=>{}))));return scale(el);};
  await activeIcon.hover();
  await p.waitForTimeout(200);
  assert.equal(await scale(activeIcon),1);
  await p.emulateMedia({reducedMotion:"no-preference"});
  for(const target of [activeIcon,p.locator("#addPerson i"),p.locator('[data-cond="peanut"]')]){
    await target.hover();
-   await p.waitForTimeout(220);
-   const hovered=await scale(target);
+   const hovered=await settled(target);
    const avatar=await target.evaluate(node=>!!node.closest(".avatar"));
    assert.equal(hovered,avatar?1.05:1);
    await p.mouse.down();
-   await p.waitForTimeout(120);
-   assert.ok(await scale(target)>hovered);
+   assert.ok(await settled(target)>hovered);
    await p.mouse.move(1,1);
    await p.mouse.up();
-   await p.waitForTimeout(220);
-   assert.equal(await scale(target),1);
+   assert.equal(await settled(target),1);
  }
  await p.emulateMedia({reducedMotion:"reduce"});
  await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");
