@@ -13,7 +13,7 @@ for(const width of [390,1366]){
      headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",
      body:`window.ZXing={BarcodeFormat:{},DecodeHintType:{},BrowserMultiFormatReader:class {
        reset(){}
-       decodeFromImageUrl(){return new Promise(done=>window.finishPhoto=()=>done({getText:()=>"4710000000017"}))}
+       decodeFromImageUrl(){return new Promise(done=>window.finishPhoto=()=>done({getText:()=>"4710000000011"}))}
      }}`
    });
    if(u.host==="world.openfoodfacts.org"){

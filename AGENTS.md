@@ -30,6 +30,7 @@
 | `lexicon.js` | 成分詞庫（中英日韓）、斷詞 `tokenize()`、模糊比對 `fuzzyFind()`、`CONDITIONS` |
 | `allergens.js` | 擴充過敏原資料庫（77 類） |
 | `insight.js` | 可能含有／不含、營養紅綠燈、成分說明、過敏卡文字 |
+| `barcode.js` | 條碼照片強化：找線條、轉正、去模糊、檢查碼（傳統影像處理，解碼仍靠 ZXing） |
 | `ml.js` / `model.js` | 邏輯迴歸推論與權重 |
 | `sw.js`、`manifest.webmanifest`、`icons/` | 可安裝、離線 |
 | `tests/` | `node tests/test_allergens.js`、`node tests/test_insight.js` |
