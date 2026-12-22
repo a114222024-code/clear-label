@@ -71,7 +71,10 @@ const m=await page.evaluate(()=>{
     tiny:ctrls.filter(e=>e.getBoundingClientRect().height<44&&!e.closest(".plate")).map(e=>(e.innerText||e.getAttribute("aria-label")||"").trim().slice(0,8)),
     inner:getComputedStyle(document.querySelector("#profile .step-body")).overflowY,hscroll:document.documentElement.scrollWidth>innerWidth};
 });
-assert.ok(m.title&&m.rows>=2,`${width}x${height} 不捲動就要看到常見過敏原標題與至少 2 排（實際 ${m.rows} 排）`);
+await page.waitForTimeout(1500);
+const pit=await page.evaluate(()=>{const foot=document.querySelector("#profile .step-foot").getBoundingClientRect().top,o=document.querySelector(".bin").getBoundingClientRect(),mid=o.top+o.height*.54;const b=[...document.querySelectorAll(".bin .ball")].map(e=>{const r=e.getBoundingClientRect(),y=r.top+r.height/2;return{seen:y<foot,ok:e.classList.contains("in")===(y>mid)}});return{all:b.length,seen:b.filter(x=>x.seen).length,ok:b.every(x=>x.ok)}});
+assert.equal(pit.seen,pit.all,`${width}x${height} 不捲動就要看到全部項目的球（${pit.seen}/${pit.all}）`);
+assert.ok(pit.ok,"選了的在籃子裡，沒選的在上面");
 assert.ok(m.area>=0.55,`${width}x${height} 選單區至少佔螢幕 55%（實際 ${Math.round(m.area*100)}%）`);
 assert.notEqual(m.inner,"auto","不應再有夾在中間的小捲動框");
 assert.deepEqual(m.small,[],"可見文字至少 12px");

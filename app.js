@@ -213,7 +213,7 @@
   I18N.zh.shorteningZero = "營養標示寫 0 g，但烤酥油仍可能含少量反式脂肪。";
   I18N.en.shorteningZero = "The label lists 0 g of trans fat, but shortening may still contain a small amount.";
   Object.assign(I18N.zh, {
-    introKicker: "小查的成分筆記", introL1: "包裝印得很小，", introL2a: "我們", decodeWord: "放大", introEnd: "給你看。", introLead: "拖動放大鏡試試看。拍下成分表，和你有關的字就會變大。", introCta: "選擇要避開的項目", introNote: "照片只在這台裝置上辨識", careSample: "試用乳液範例", careTitle: "範例・乳液", careText: "成分：水、甘油、乙醇、香精、苯甲酸鈉。",
+    introKicker: "小查的成分筆記", introL1: "撕開包裝，", introL2a: "", decodeWord: "篩給你看", introEnd: "。", introLead: "拍下成分表，把成分全倒出來。搖一搖，只留下你要注意的。", introCta: "選擇要避開的項目", introNote: "照片只在這台裝置上辨識", careSample: "試用乳液範例", careTitle: "範例・乳液", careText: "成分：水、甘油、乙醇、香精、苯甲酸鈉。",
     plateHint: "成分比對",
     pickedNone: "可選多項",
     buddy: {
@@ -234,7 +234,7 @@
     },
   });
   Object.assign(I18N.en, {
-    introKicker: "Pip’s label notes", introL1: "They print it small.", introL2a: "We make it ", decodeWord: "big", introEnd: ".", introLead: "Drag the magnifier. Photograph a label and the words that matter to you grow.", introCta: "Choose what to avoid", introNote: "Photos stay on your device", careSample: "Try lotion", careTitle: "Sample · Lotion", careText: "Ingredients: Aqua, Glycerin, Ethanol, Parfum, Sodium Benzoate.",
+    introKicker: "Pip’s label notes", introL1: "Tear it open.", introL2a: "", decodeWord: "Sift it out", introEnd: ".", introLead: "Photograph a label, pour out the ingredients, and shake until only what matters to you is left.", introCta: "Choose what to avoid", introNote: "Photos stay on your device", careSample: "Try lotion", careTitle: "Sample · Lotion", careText: "Ingredients: Aqua, Glycerin, Ethanol, Parfum, Sodium Benzoate.",
     plateHint: "Ingredient matches",
     pickedNone: "Choose items",
     buddy: {
