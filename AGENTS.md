@@ -26,7 +26,6 @@
 | `style.css` | 全部樣式，色彩變數在 `:root` |
 | `app.js` | 主程式（IIFE）：I18N、步驟切換與返回鍵、選擇頁、拍照前處理與 OCR、條碼、判斷 `evaluate()`、結果畫面、分享、過敏卡、紀錄、PWA |
 | `stage.js` | 餐盤與嚮導「小糰」：盤緣是使用者要避開的項目（貼紙），盤中是認出的成分，命中用虛線連起來；小糰依步驟與結果換表情、說提示（DOM + SVG） |
-| `light.js`、`light.css` | 主畫面（避開清單、快門、照片上的結果）與全站 Apple 風格；樣式最後載入，覆蓋 `style.css` |
 | `play.js` | 讀取印章、標誌快轉、小查眼睛跟著游標、眨眼、戳一下會跳 |
 | `lexicon.js` | 成分詞庫（中英日韓）、斷詞 `tokenize()`、模糊比對 `fuzzyFind()`、`CONDITIONS` |
 | `allergens.js` | 擴充過敏原資料庫（77 類） |
