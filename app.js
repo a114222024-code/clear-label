@@ -39,7 +39,7 @@
       hintTouch: "試試看：上下滑動或雙指縮放來調焦，也可以轉右側的對焦輪", hintMouse: "試試看：滾輪調焦，或拖曳右側的對焦輪",
       markIntro: "開場", dialCap: "FOCUS",
       pickedN: "已選 {n} 項：", pickedNone: "還沒選擇，點標籤或星球上的標記", clear: "清除", toScan: "下一步：掃描成分 →",
-      scanTitle: "掃描成分", scanSub: "輸入條碼，或貼上成分文字。", trySample: "試用餅乾範例", sampleName: "範例・奶油餅乾", demoText: "成分：小麥麵粉、砂糖、奶油、全脂奶粉、雞蛋、食鹽。可能含有花生。", review: "請對照包裝，補上漏字並確認過敏警語，再按「檢查成分」。", weakRead: "有幾處可能沒讀清楚。按「補拍一行」重拍那一行，或對照包裝直接修改下方文字。",
+      scanTitle: "掃描成分", scanSub: "選一種方式。拍照後請先核對文字，再按「檢查成分」。", trySample: "試用餅乾範例", sampleName: "範例・奶油餅乾", demoText: "成分：小麥麵粉、砂糖、奶油、全脂奶粉、雞蛋、食鹽。可能含有花生。", review: "請對照包裝，補上漏字並確認過敏警語，再按「檢查成分」。", weakRead: "有幾處可能沒讀清楚。按「補拍一行」重拍那一行，或對照包裝直接修改下方文字。",
       actPhoto: "拍成分表", actPhotoSub: "拍完核對文字", actGallery: "從相簿", actGallerySub: "選一張照片",
       actBarcode: "掃條碼", actBarcodeSub: "查商品資料庫", actText: "貼上文字", actTextSub: "貼上或試範例",
       langChanged:"語言已更改，按「重新辨識」套用。", filmHit:"候選成分與設定相符",filmNote:"只比對到部分文字，可能漏掉成分或警語。請核對包裝後再判斷。",filmWait:"尋找包裝上的白字…",filmReview:"只讀到部分候選詞。點詞看原圖，核對「不含」和「可能含有」，再刪改或補上漏字。",filmDone:"找到部分文字，請核對原圖",labelLang:"標籤語言", autoLang:"自動偵測（較慢）", readTimeout:"等待過久，已停止。請檢查連線，或框選成分表後重試。", stopRead:"停止辨識", stopped:"已停止。可框選文字後重試，或直接輸入成分。", steps: ["處理照片", "載入語言", "辨識文字", "核對文字"],
@@ -131,7 +131,7 @@
       hintTouch: "Tip: swipe up/down or pinch to focus, or turn the dial on the right", hintMouse: "Tip: scroll to focus, or drag the dial on the right",
       markIntro: "Intro", dialCap: "FOCUS",
       pickedN: "{n} selected: ", pickedNone: "Nothing selected. Tap a tag or a point on the globe.", clear: "Clear", toScan: "Next: scan →",
-      scanTitle: "Scan ingredients", scanSub: "Enter a barcode or paste the ingredients.", trySample: "Try cookies", sampleName: "Example · Butter cookies", demoText: "Ingredients: wheat flour, sugar, butter, whole milk, egg, salt. May contain peanuts.", review: "Check the text and allergen warnings against the package before continuing.", weakRead: "Some parts may be misread. Use Retake a line for that line, or fix the text below against the label.",
+      scanTitle: "Scan ingredients", scanSub: "Choose a method. After a photo, review the text and select Check ingredients.", trySample: "Try cookies", sampleName: "Example · Butter cookies", demoText: "Ingredients: wheat flour, sugar, butter, whole milk, egg, salt. May contain peanuts.", review: "Check the text and allergen warnings against the package before continuing.", weakRead: "Some parts may be misread. Use Retake a line for that line, or fix the text below against the label.",
       actPhoto: "Snap label", actPhotoSub: "Review the text", actGallery: "Gallery", actGallerySub: "Pick a photo",
       actBarcode: "Barcode", actBarcodeSub: "Look up a product", actText: "Paste text", actTextSub: "Paste or try a sample",
       langChanged:"Select Read again to use this language.", filmHit:"Possible matches",filmNote:"Only part of the label was read. Check all ingredients and warnings on the package.",filmWait:"Locating light text…",filmReview:"Partial suggestions only. Tap to locate each term. Check exclusions and may-contain warnings, then edit the text below.",filmDone:"Partial reading. Check the photo.",labelLang:"Label language", autoLang:"Auto (slower)", readTimeout:"Timed out. Check the connection or crop the label and retry.", stopRead:"Stop reading", stopped:"Stopped. Crop and retry or enter the text.", steps: ["Prepare", "Load language", "Read text", "Review text"],
@@ -537,9 +537,10 @@
     renderIntroActions();
     if (name === "scan") Tour.notify("scan");
     if (name === "result") setTimeout(() => Tour.notify("result"), 600);
+    // 第一次進到「選擇」：小查主動帶路（自動化測試時不跳出來）
+    if (name === "profile" && !tourDone && !Tour.active && !navigator.webdriver) setTimeout(() => { if (scene === "profile" && !Tour.active) startTour(); }, 700);
     setTimeout(syncTabbar, 0);
     document.body.dataset.step = name;
-    light.scene(name);
     $("#intro").inert = name !== "intro";
     document.querySelectorAll("#stepNav [data-go]").forEach((b) => {
       const i = STEPS.indexOf(b.dataset.go), cur = STEPS.indexOf(name);
@@ -550,7 +551,7 @@
       const on = p.dataset.stepPanel === name;
       p.classList.toggle("active", on);
       p.inert = !on;
-      if (on) { const body = p.querySelector(".step-body"); if (body && prev !== name) body.scrollTop = p.scrollTop = 0; }
+      if (on) { const body = p.querySelector(".step-body"); if (body && prev !== name) body.scrollTop = 0; }
     });
     if (prev !== name && $("#assistDialog").open) assist.close();
     if (prev === "scan" && name !== "scan") { if(ocrBusy) stopReading(); cancelProductRequest(); revision++; stopScanner(); }
@@ -570,7 +571,7 @@
   });
   function showTab(name) {
     document.body.dataset.resultTab=name;
-    $("#result .step-body").scrollTop=0; $("#result").scrollTop=0;
+    $("#result .step-body").scrollTop=0;
     closeExplain();
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll("[data-tabpanel]").forEach((p) => (p.hidden = p.dataset.tabpanel !== name));
@@ -879,7 +880,7 @@
       <footer class="step-foot">
         <span id="pickedText"></span>
         <button class="btn ghost small" type="button" id="clearProfile">${esc(T.clear)}</button>
-        <button class="btn primary" type="button" data-go="intro">${esc(T.toScan)}</button>
+        <button class="btn primary" type="button" data-go="scan">${esc(T.toScan)}</button>
       </footer>`;
     $("#g6pdNote").hidden = !state.profile.conds.includes("g6pd");
     if (scene === "profile") $("#profile").classList.add("active");
@@ -1009,7 +1010,6 @@
     renderScanProfile(); renderIntroActions();
     syncGlobe();
     updateHud();
-    light.home();
   }
   function saveProfile() { persistFamily(); updateCount(); }
   $("#profile").addEventListener("click", (e) => {
@@ -1081,7 +1081,8 @@
     const b = e.target.closest("[data-tabbar]"); if (!b) return;
     const k = b.dataset.tabbar;
     if (k === "his") { goScene("result"); showTab("his"); }
-    else goScene(k === "scan" ? "intro" : k);
+    else if (k === "scan" && scene === "scan") { setMode(null); }
+    else goScene(k);
     syncTabbar();
   });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-tab]")) setTimeout(syncTabbar, 0); });
@@ -1183,7 +1184,7 @@
   const photo = { request: 0, src: null, rotation: 0, crop: null };
   const photoCanvas = $("#photoCanvas");
 
-  async function loadPhoto(file, big = true) {
+  async function loadPhoto(file) {
     if (!file) return;
     if(ocrBusy) stopReading();
     const request = ++revision;
@@ -1207,17 +1208,16 @@
     state.source = "photo";
     state.offAllergens = [];
     setMode("photo");
-    if (big) light.begin();
-    if (scene !== "scan") goScene("scan", { replace: scene === "result" });
+    if (scene !== "scan") goScene("scan");
     drawPhoto();
     // Claude 可在此讀取取景提示，決定是否先讓使用者重拍。
     try { photo.quality = LabelData.inspect(bmp); } catch { photo.quality = null; }
     $("#cropHint").textContent = t().cropHint;
     runOcr();
   }
-  $("#cameraInput").addEventListener("change", (e) => { state.pendingBarcode = null; loadPhoto(e.target.files[0], scene === "intro" || light.shot); e.target.value = ""; });
+  $("#cameraInput").addEventListener("change", (e) => { state.pendingBarcode = null; loadPhoto(e.target.files[0]); e.target.value = ""; });
   $("#fallbackInput").addEventListener("change", (e) => { loadPhoto(e.target.files[0]); e.target.value = ""; });
-  $("#galleryInput").addEventListener("change", (e) => { state.pendingBarcode = null; loadPhoto(e.target.files[0], scene === "intro" || light.shot); e.target.value = ""; });
+  $("#galleryInput").addEventListener("change", (e) => { state.pendingBarcode = null; loadPhoto(e.target.files[0]); e.target.value = ""; });
 
   /* 把原圖依旋轉角度畫到指定 canvas，長邊限制在 maxSide */
   function renderRotated(target, maxSide) {
@@ -1314,14 +1314,12 @@
     ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);
     ctx.translate(c.width/2,c.height/2);ctx.rotate(angle);
     ctx.drawImage(full,x,y,w,h,-w/2,-h/2,w,h);
-    c.skew={angle,x,y,w,h,cw:c.width,ch:c.height};
     return c;
   }
 
   function preprocess(method = "local") {
     let full = document.createElement("canvas");
     renderRotated(full, 3000);
-    const fullW = full.width;
     const c = photo.crop || { x: 0, y: 0, w: 1, h: 1 };
     let sx = Math.round(c.x * full.width), sy = Math.round(c.y * full.height);
     let sw = Math.max(1, Math.round(c.w * full.width)), sh = Math.max(1, Math.round(c.h * full.height));
@@ -1333,8 +1331,6 @@
     const target = $("#ocrLang").value === "eng" ? 32 : 40;
     const scale = Math.min(2.6, 2560 / Math.max(sw, sh), Math.sqrt(3200000 / (sw * sh)),
       state.charPx ? Math.max(0.65, target / state.charPx) : Math.max(1, 1150 / sw));
-    // 供主畫面把辨識到的字對回原照片的位置
-    state.map = { W: fullW, sx, sy, scale, skew: straight ? straight.skew : null };
     const out = $("#processedCanvas");
     out.width = Math.max(1,Math.round(sw * scale)); out.height = Math.max(1,Math.round(sh * scale));
     const ctx = out.getContext("2d", { willReadFrequently: true });
@@ -1539,7 +1535,6 @@
     prog.querySelector("i").style.width = Math.round(p * 100) + "%";
     const el = prog.querySelector(".progress-text");
     el.textContent = text; el.classList.toggle("err", !!err);
-    light.progress(text);
   }
   function renderSteps(active, detail) {
     $("#ocrSteps").innerHTML = t().steps.map((s, i) =>
@@ -1618,9 +1613,7 @@
     const confidence = Number.isFinite(data.confidence) ? data.confidence : null;
     const lines=(data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[])
       .map(l=>({text:cleanOcr(l.text||""),confidence:l.confidence,bbox:l.bbox})).filter(l=>l.text);
-    const glyphs=(data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[])
-      .map(l=>(l.words||[]).flatMap(w=>w.symbols?.length?w.symbols:[w]).filter(s=>s.bbox&&s.text).map(s=>({text:s.text,bbox:s.bbox})));
-    return { text, lang, confidence, lines, glyphs, map: state.map };
+    return { text, lang, confidence, lines };
   }
 
   /* 認出的成分種類數（同一段文字的資料庫延伸項不重複算） */
@@ -1642,7 +1635,6 @@
 
   function showFilm(result){
     if(result.vertical){photo.rotation=270;photo.autoTurn=true;drawPhoto();}
-    light.marks({film:result});
     state.source="photo";state.partial=true;state.weakRead=true;state.charPx=null;
     $("#ingredientText").value=result.unique.join("、");
     assist.offer();
@@ -1750,7 +1742,6 @@
 
       renderSteps(3, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
       $("#ingredientText").value = best.text;
-      light.marks({lines:best.glyphs||[],map:best.map});
       state.source = "photo";
       const tiny = !state.printed && !!state.charPx && state.charPx < TINY_PX;
       setProgress(1, tiny ? t().tinyText : t().ocrDone, tiny);
@@ -1779,7 +1770,6 @@
       if (state.mode === "photo" && scene === "scan") {
         $(".check-row").hidden = $(".textfield").hidden = false;
         if (retry) runOcr();
-        else if (light.shot) light.finish(!!$("#ingredientText").value);
         else if (!$("#reviewText").hidden) $("#reviewText").scrollIntoView({ block: state.partial?"start":"center" });
       }
     }
@@ -2264,9 +2254,8 @@
     if (!opts.silent) {
       if (!opts.demo) { addHistory(raw, r.verdict); logCheck(r); renderMonthReport(); }
       if (state.pendingBarcode && raw && !r.quality.poor) saveLocalProduct(state.pendingBarcode, state.productName, raw);
-      showTab("res"); goScene("result", { replace: light.shot && scene === "scan" });
-      light.update(true);
-    } else light.update();
+      showTab("res"); goScene("result");
+    }
   }
   $("#checkBtn").addEventListener("click", () => { runCheck(); });
 
@@ -2775,10 +2764,6 @@
     try { await installEvt.userChoice; } catch { /* 忽略 */ }
     installEvt = null; $("#installBtn").hidden = true;
   });
-
-  // 主畫面（light.js）
-  const light = LightUI.init({ state, photo, esc, t, family, ALLERGENS, HEALTH, active: () => active, activate, memberName, editPerson, listItems,
-    toggleCond, customTerms, goScene, setMode, showTab, renderRotated, fixKana, stop: stopReading, check: () => runCheck() });
 
   setMode(null);
   applyLang();

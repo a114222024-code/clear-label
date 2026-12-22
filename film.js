@@ -238,7 +238,7 @@ async function detect(bitmap){
  const ctx=preview.getContext('2d');
  ctx.transform(1,-slope,0,1,-x0,slope*W/2-y0);
  ctx.drawImage(canvas,0,0);
- return {...res,preview,vertical,x0,y0,W,H};
+ return {...res,preview,vertical,x0,y0};
  }finally{task.terminate();URL.revokeObjectURL(url);if(active===task)active=null;}
 }
 return {detect,cancel,bank,region,words,select};

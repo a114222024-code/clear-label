@@ -20,16 +20,11 @@ await page.goto("http://test.local/");
 const click=s=>page.locator(s).click();
 const layout=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.active .step-body')].every(el=>el.scrollWidth<=el.clientWidth+1)));
 await layout();
-// 首頁的字就是避開清單，點亮後同步到「我的清單」
-await click('#luxWords [data-k="milk"]');
-await click('#luxMore');
-assert.equal(await page.getAttribute('.tag[data-cond="milk"]','aria-pressed'),'true');
+await click('#introActions [data-go="profile"]');
+await click('.tag[data-cond="milk"]');
 await click('.tag[data-cond="peanut"]');
 await layout();
-await click('#profile [data-go="intro"]');
-assert.equal(await page.getAttribute('#luxWords [data-k="peanut"]','aria-pressed'),'true');
-await click('[data-lux="code"]');
-await click('[data-mode="barcode"]');
+await click('#profile [data-go="scan"]');
 await layout();
 await click('#trySample');
 await page.waitForSelector('.verdict[data-state="danger"]');
@@ -210,34 +205,5 @@ for (const c of [
   await page.close();
 }
 console.log("自動重讀（橫拍、日文、保留原文）通過");
-// 主畫面（light.js）：從首頁拍照後直接說結果；讀不清楚時不可說成沒有
-for(const [label,score,big] of [["成分：花生、砂糖、食鹽、麵粉",95,/^有花生。$/],["成分：砂糖、食鹽、麵粉、棕櫚油",95,/^沒有讀到。$/],["成分：砂糖、食鹽、麵粉、棕櫚油",30,/^還不確定。$/],["本產品可能含有花生。成分：砂糖、食鹽",95,/^可能有花生。$/],["",95,/^看不清楚。$/]]){
-  const page=await browser.newPage({viewport:{width:375,height:667},serviceWorkers:"block",reducedMotion:"reduce"});
-  page.setDefaultTimeout(8000);
-  await page.route("**/*",r=>{
-    const u=new URL(r.request().url());
-    if(u.pathname.endsWith("tesseract.min.js"))return r.fulfill({headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",body:`window.Tesseract={createWorker:async()=>({setParameters:async()=>{},terminate:()=>{},detect:async()=>({data:{}}),
-      recognize:async()=>{const text=${JSON.stringify(label)};return {data:{text,confidence:${score},blocks:text?[{paragraphs:[{lines:[{text,confidence:${score},bbox:{x0:0,y0:0,x1:20*text.length,y1:20},words:[{symbols:[...text].map((c,i)=>({text:c,bbox:{x0:20*i,y0:0,x1:20*i+20,y1:20}}))}]}]}]}]:[]}}}})}`});
-    if(u.host!=="test.local")return r.abort();
-    return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});
-  });
-  await page.addInitScript(()=>{localStorage.cl_lang='"zh"';localStorage.cl_profile=JSON.stringify({conds:["peanut"],custom:""})});
-  await page.goto("http://test.local/");
-  await page.setInputFiles("#cameraInput",{name:"a.png",mimeType:"image/png",buffer:await page.screenshot()});
-  await page.waitForSelector("#lux[data-mode=done] #luxFoot button");
-  await page.waitForFunction(()=>document.querySelector("#luxSay h2").textContent&&!document.querySelector("#luxSay.off")&&document.querySelector("#luxSay h2").textContent!=="正在讀。");
-  assert.match(await page.textContent("#luxSay h2"),big,label+score);
-  if(/花生/.test(label)){
-    assert.ok(await page.locator("#luxWorld canvas.on").count()>0,"要避開的字在照片上亮著");
-    await page.click('[data-do="all"]');
-    assert.match(await page.textContent("#luxSheet .lit"),/花生/);
-    await page.click("#luxShut");
-  }
-  assert.ok(await page.evaluate(()=>[...document.querySelectorAll("#lux button")].filter(b=>b.offsetParent).every(b=>b.offsetHeight>=44)),"按鈕至少 44px");
-  await page.click("#luxBrand");
-  assert.equal(await page.getAttribute("#lux","data-mode"),"home");
-  await page.close();
-}
-console.log("主畫面拍照結果通過");
 }finally{await browser.close()}
 })();
