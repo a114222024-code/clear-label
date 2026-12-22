@@ -127,3 +127,4 @@
 #lux #luxFoot [data-do=stop]{background:var(--glass)!important;color:#fff}
 @media(prefers-color-scheme:dark){.app .tabs [aria-selected=true],.app .act[aria-pressed=true]{background:#5a5a5f!important}}
 .app .panel,.app .step.active{max-width:none!important;min-width:0!important}
+.app main.stage{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}

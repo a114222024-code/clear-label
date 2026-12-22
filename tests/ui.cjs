@@ -31,7 +31,9 @@ await layout();
 await click("#fixTextBtn");
 }
 await page.fill("#ingredientText","花生");
-await click("#checkBtn");await click("#againBtn");
+await click("#checkBtn");
+assert.ok(await page.evaluate(()=>document.querySelector(".verdict").getBoundingClientRect().width)>=Math.min(width-60,600),"結果頁不能被擠窄");
+await click("#againBtn");
 assert.equal(await page.inputValue("#ingredientText"),"");
 await click('[data-mode="barcode"]');
 await page.route("https://world.openfoodfacts.org/**",r=>r.fulfill({json:{status:1,product:{product_name:"測試",ingredients_text:"花生、砂糖"}}}));
