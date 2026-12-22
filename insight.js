@@ -8,7 +8,7 @@
  * ========================================================================= */
 const Insight = (() => {
   /* ---------- 1. 交叉污染句 ---------- */
-  const MAYBE_RE = /(本產品(?:之)?(?:生產線|工廠|製造|與)|生產線(?:亦|也|同時)|同一(?:生產線|工廠|設備|產線|廠房)|(?:生產管線|生產設備|該產線)(?:亦|也|有|同時)(?:處理|生產|加工)|(?:設備|產線|管線|製程).{0,6}有處[理埋]|(?:plant|facility|equipment) (?:also )?(?:handles|processes)|共用(?:設備|生產線)|可能(?:含有|殘留|混入|含)|may\s+(?:also\s+)?contain|produced (?:in|on)|manufactured (?:in|on)|made (?:in|on) (?:a )?(?:facility|factory|shared|equipment)|processed in a|shared (?:equipment|facility)|traces? of|同じ(?:工場|製造ライン|ライン)|同一工場|製造工場では|製造ラインでは|含む製品を(?:製造|生産)|같은\s?(?:제조)?\s?시설|동일\s?(?:제조)?\s?(?:시설|공정|라인)|혼입)/gi;
+  const MAYBE_RE = /(與(?=[^。；;\n]{1,40}相同(?:設備|產線|生產線|機台))|同廠(?:亦|也)?(?:生產|製造)|(?:本產線|本生產線)(?:亦|也|有)?(?:生產|處理)|可能接觸|本產品(?:之)?(?:生產線|工廠|製造|與)|生產線(?:亦|也|同時)|同一(?:條)?(?:生產線|工廠|設備|產線|廠房)|(?:生產管線|生產設備|該產線)(?:亦|也|有|同時)(?:處理|生產|加工)|(?:設備|產線|管線|製程).{0,6}有處[理埋]|(?:plant|facility|equipment) (?:also )?(?:handles|processes)|(?:本廠|工廠|廠房|廠區)(?:亦|也|同時)(?:有)?(?:處理|生產|製造|加工)|(?:plant|facility|factory|equipment|lines?) (?:that|which) (?:also )?(?:handles?|process(?:es)?|uses?|produces?|packs?)|共通の(?:設備|ライン)|共用(?:設備|生產線)|可能(?:含有|殘留|混入|含)|may\s+(?:also\s+)?contain|produced (?:in|on)|manufactured (?:in|on)|made (?:in|on) (?:a )?(?:facility|factory|shared|equipment)|processed in a|shared (?:equipment|facility)|traces? of|同じ(?:工場|製造ライン|ライン)|同一工場|製造工場では|製造ラインでは|含む製品を(?:製造|生産)|같은\s?(?:제조)?\s?시설|동일\s?(?:제조)?\s?(?:시설|공정|라인)|혼입)/gi;
   const SENT_END = /[。！？!?；;\n]|\.(?=\s|$)/g;
   function sentenceAround(text, idx) {
     let start = 0, end = text.length, m;
@@ -34,18 +34,42 @@ const Insight = (() => {
       }
       const rest = text.slice(from, end);
       const stop = rest.search(/(?:但|另|仍|確實)含|(?:成分|原料|配料)[:：]|(?:本產品|本品)含|\b(?:ingredients|contains)\b/i);
+      // 日文「本製品は卵・乳を含む製品と共通の設備で…」過敏原寫在前面，從「本製品」起算；找不到就不往前降級
+      if (/^(?:共通の|同じ|同一工場|含む製品を)/.test(m[0])) {
+        const at = Math.max(...["本製品", "本品", "この製品", "本工場", "当工場"].map((w) => text.slice(s, m.index).lastIndexOf(w)));
+        if (at >= 0) { out.push([s + at, stop < 0 ? end : from + stop]); continue; }
+      }
       out.push([korean ? s : m.index, stop < 0 ? end : from + stop]);
     }
     return out;
   }
 
   /* ---------- 2. 否定句 ---------- */
-  const NEG_RE = /(無(?=乳糖|麩質|麸质)|不含(?:有)?|未添加|不添加|無添加|不使用|零添加|free from|does not contain|contains no|no added|使用していません|不使用|무첨가|없음|미함유)\s*[:：]?\s*([^，,。；;\n]{1,24})|([a-z]+)[\s-]free\b/gi;
+  const NEG_RE = /(無(?=乳糖|麩質|麸质|蛋(?!白)|奶(?!精)|牛奶|花生|堅果|大豆)|不含(?:有)?|未添加|不添加|無添加|不使用|零添加|free from|does not contain|contains no|no added|使用していません|不使用|무첨가|없음|미함유)\s*[:：]?\s*([^，,。；;\n]{1,24})|([a-z]+)[\s-]free\b/gi;
+  // 「不含」只作用在每一段列舉的第一個成分。
+  // 包裝常用空白分隔、辨識後空白會消失，「無添加防腐劑 花生」不能把花生也當成不含。
+  function negParts(body, at) {
+    if (typeof Lexicon === "undefined") return [[at, at + body.length]];
+    const out = [];
+    for (const m of body.matchAll(/(?:^|[、/・&]|或|及|和|與|\bor\b|\band\b)(?:(?![、/・&]|或|及|和|與|\bor\b|\band\b)[\s\S])*/gi)) {
+      const join = m[0].match(/^(?:[、/・&]|或|及|和|與|or\b|and\b)?/i)[0].length;
+      const seg = m[0].slice(join), toks = Lexicon.tokenize(seg).tokens;
+      let end = seg.length;
+      if (toks.length) {
+        const first = Math.min(...toks.map((x) => x.start));
+        const lead = /^\s*(?:有|任何|過敏原|添加|額外|人工|化學|合成|動物性|植物性|added|any|artificial)*\s*$/i.test(seg.slice(0, first));
+        end = lead ? Math.max(...toks.filter((x) => x.start === first).map((x) => x.end)) : first;
+        if (lead) end += (seg.slice(end).match(/^(?:蛋白質?|成分|製品|類|粉|及其製品)+/) || [""])[0].length;
+      }
+      out.push([at + m.index, at + m.index + join + end]);
+    }
+    return out;
+  }
   function negRanges(text) {
     const out = [];
     for (const m of text.matchAll(NEG_RE)) {
       if (m[3]) { const s = m.index; out.push([s, s + m[3].length]); }
-      else { const s = m.index + m[0].length - m[2].length; out.push([s, s + m[2].replace(/^(乳糖|麩質|麸质|lactose|gluten).*$/i, "$1").split(/但|然而|可能|同一|共用|本產品|含|成分[:：]|原料[:：]|配料[:：]|\b(?:but|may contain|contains|ingredients)\b|[.!?！？]/i)[0].length]); }
+      else { const s = m.index + m[0].length - m[2].length; const body = m[2].split(/但|然而|可能|同一|共用|本產品|含|成分[:：]|原料[:：]|配料[:：]|\b(?:but|may contain|contains|ingredients)\b|[.!?！？]/i)[0]; out.push(...negParts(body, s)); }
     }
     return out;
   }
@@ -177,6 +201,10 @@ const Insight = (() => {
     whey: ["乳清，牛奶過敏原；乳糖不耐者通常也要留意。", "A milk protein; often contains lactose."],
     casein: ["酪蛋白，主要的牛奶過敏蛋白。", "The main allergenic milk protein."],
     lactose: ["乳糖，乳糖不耐者無法完全消化。", "Milk sugar that lactose-intolerant people can't fully digest."],
+    vegetable_protein: ["植物蛋白，沒寫來源時多半是大豆或小麥，過敏者要問清楚。", "Usually soy or wheat when the source isn't stated."],
+    bean_paste: ["豆瓣醬，可能用黃豆或蠶豆製作，也常加小麥。", "Bean paste made from soy or fava beans, often with wheat."],
+    lactose_free_milk: ["無乳糖牛奶，乳糖已分解，但仍有牛奶蛋白，牛奶過敏者不能喝。", "Lactose is removed, but milk protein remains."],
+    crab_stick: ["蟹肉棒，主要是魚漿，也可能加蟹萃取物。", "Mostly fish paste, sometimes with crab extract."],
     egg: ["雞蛋或蛋製品，常見過敏原。", "Egg or egg products, a common allergen."],
     lecithin: ["卵磷脂，乳化劑，可能來自大豆或蛋。", "An emulsifier that may come from soy or egg."],
     soy_lecithin: ["大豆卵磷脂，乳化劑，大豆過敏者要留意。", "A soy-based emulsifier."],

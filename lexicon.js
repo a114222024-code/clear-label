@@ -53,19 +53,19 @@ const ALIASES = {
   lard: ["豬油", "lard"],
   butter: ["奶油", "無鹽奶油", "有鹽奶油", "發酵奶油", "黃油", "butter", "drawn butter"],
   cream: ["鮮奶油", "動物性鮮奶油", "cream", "whipping cream"],
-  cheese: ["起司", "乳酪", "芝士", "cheese"],
+  cheese: ["起司", "乳酪", "乾酪", "乾酪粉", "起士", "起士粉", "起司粉", "馬茲瑞拉", "莫札瑞拉", "帕瑪森", "切達", "芝士", "cheese"],
   coconut_oil: ["椰子油", "coconut oil"],
   coconut_milk: ["椰奶", "椰漿", "coconut milk"],
   cocoa_butter: ["可可脂", "cocoa butter"],
   milk_fat: ["乳脂", "乳脂肪", "milk fat", "milkfat"],
-  vegetable_oil: ["植物油", "沙拉油", "vegetable oil"],
-  soybean_oil: ["大豆油", "黃豆油", "soybean oil"],
+  vegetable_oil: ["植物油", "vegetable oil"],
+  soybean_oil: ["大豆油", "黃豆油", "沙拉油", "soybean oil"],
   rapeseed_oil: ["菜籽油", "芥花油", "芥花籽油", "rapeseed oil", "canola oil"],
   sunflower_oil: ["葵花油", "葵花籽油", "sunflower oil"],
   olive_oil: ["橄欖油", "olive oil"],
 
   // ---------- 乳製品 ----------
-  milk: ["牛奶", "鮮奶", "鮮乳", "牛乳", "全脂奶粉", "奶粉", "乳粉", "全脂乳粉", "乳成分", "奶精", "奶類", "乳類", "奶製品", "milk", "whole milk",
+  milk: ["乳等", "乳固形物", "乳固體", "脫脂乳", "低脂乳", "全脂乳", "奶黃", "牛奶蛋白", "乳鐵蛋白", "lactoferrin", "保久乳", "調味乳", "發酵乳", "濃縮乳", "還原乳", "牛奶", "鮮奶", "鮮乳", "牛乳", "全脂奶粉", "奶粉", "乳粉", "全脂乳粉", "乳成分", "奶精", "奶類", "乳類", "奶製品", "milk", "whole milk",
     "milk powder", "whole milk powder"],
   skim_milk: ["脫脂奶粉", "脫脂乳粉", "脫脂牛奶", "skim milk", "skim milk powder"],
   whey: ["乳清", "乳清粉", "乳清蛋白", "whey", "whey protein", "whey protein isolate"],
@@ -75,15 +75,15 @@ const ALIASES = {
   // ---------- 蛋、穀物、豆 ----------
   egg: ["蛋", "雞蛋", "全蛋", "蛋黃", "蛋白", "蛋粉", "全蛋液", "egg", "eggs", "egg yolk", "egg white", "whole egg"],
   albumen: ["蛋白粉", "albumen", "albumin"],
-  wheat: ["小麥", "麵粉", "小麥麵粉", "低筋麵粉", "中筋麵粉", "高筋麵粉", "全麥", "全麥麵粉", "小麥澱粉", "麵包粉",
+  wheat: ["麵線", "麵包", "小麥", "麵粉", "小麥麵粉", "低筋麵粉", "中筋麵粉", "高筋麵粉", "全麥", "全麥麵粉", "小麥澱粉", "麵包粉",
     "wheat", "flour", "wheat flour", "enriched wheat flour", "wheat starch", "whole wheat"],
   gluten: ["麩質", "小麥蛋白", "麵筋", "gluten"],
   barley_malt: ["大麥", "麥芽", "麥芽萃取", "barley", "barley malt", "malt", "malt extract"],
   rye: ["黑麥", "裸麥", "rye", "rye flour"],
-  oat: ["燕麥", "燕麥片", "oat", "oats", "rolled oats"],
+  oat: ["燕麥", "燕麥片", "麥片", "oat", "oats", "rolled oats"],
   oat_milk: ["燕麥奶", "oat milk"],
   buckwheat: ["蕎麥", "buckwheat"],
-  soy: ["大豆", "黃豆", "豆腐", "非基改大豆", "大豆蛋白", "soy", "soya", "soybean", "soybeans", "soybean meal", "tofu",
+  soy: ["黃豆蛋白", "黃豆分離蛋白", "大豆", "黃豆", "豆腐", "非基改大豆", "大豆蛋白", "soy", "soya", "soybean", "soybeans", "soybean meal", "tofu",
     "soy protein"],
   soy_lecithin: ["大豆卵磷脂", "soy lecithin", "soya lecithin"],
   lecithin: ["卵磷脂", "lecithin"],
@@ -92,16 +92,16 @@ const ALIASES = {
     "broad bean flour", "faba bean starch"],
 
   // ---------- 堅果、種子 ----------
-  peanut: ["花生", "花生醬", "花生粉", "花生仁", "peanut", "peanuts", "peanut butter", "groundnut", "peanut powder"],
+  peanut: ["花生蛋白", "花生", "花生醬", "花生粉", "花生仁", "peanut", "peanuts", "peanut butter", "groundnut", "peanut powder"],
   peanut_oil: ["花生油", "peanut oil"],
   almond: ["杏仁", "杏仁粉", "杏仁片", "almond", "almonds", "almond flour", "almond butter"],
   almond_milk: ["杏仁奶", "almond milk"],
   walnut: ["核桃", "胡桃", "walnut", "walnuts", "walnut halves"],
-  cashew: ["腰果", "cashew", "cashews"],
+  cashew: ["cashew butter", "腰果", "cashew", "cashews"],
   hazelnut: ["榛果", "榛子", "hazelnut", "hazelnut paste"],
   pistachio: ["開心果", "pistachio", "pistachios"],
   pistachio_oil: ["開心果油", "pistachio oil"],
-  nut: ["堅果", "綜合堅果", "nut", "nuts", "tree nut", "tree nuts", "macadamia", "夏威夷豆", "pecan", "胡桃仁"],
+  nut: ["nut butter", "堅果", "綜合堅果", "nut", "nuts", "tree nut", "tree nuts", "macadamia", "夏威夷豆", "pecan", "胡桃仁"],
   sesame: ["芝麻", "白芝麻", "黑芝麻", "芝麻醬", "sesame", "sesame seeds", "white sesame", "tahini"],
   sesame_oil: ["芝麻油", "麻油", "香油", "胡麻油", "sesame oil"],
 
@@ -123,6 +123,11 @@ const ALIASES = {
   peppermint_oil: ["薄荷油", "peppermint oil"],
   peppermint_tea: ["薄荷茶", "peppermint tea"],
   camphor: ["樟腦", "camphor"],
+  // 來源不明的植物蛋白多半是大豆或小麥；豆瓣醬可能用黃豆或蠶豆，並常加小麥
+  vegetable_protein: ["植物蛋白", "植物性蛋白", "水解植物蛋白", "水解植物性蛋白", "組織狀植物蛋白", "組織植物蛋白", "分離植物蛋白", "hydrolyzed vegetable protein", "hydrolysed vegetable protein", "vegetable protein"],
+  bean_paste: ["豆瓣醬", "辣豆瓣醬", "豆瓣"],
+  lactose_free_milk: ["無乳糖牛奶", "無乳糖鮮乳", "零乳糖牛奶", "零乳糖鮮乳", "lactose-free milk", "lactose free milk"],
+  crab_stick: ["蟹肉棒", "蟹味棒", "蟹棒", "crab stick", "crab sticks", "imitation crab"],
   naphthalene: ["萘", "naphthalene"],
   methyl_salicylate: ["水楊酸甲酯", "冬青油", "methyl salicylate", "wintergreen oil"],
 
@@ -268,7 +273,12 @@ const ALIASES_JA_KO = {
 for (const [k, v] of Object.entries(ALIASES_JA_KO)) ALIASES[k] = [...(ALIASES[k] || []), ...v];
 
 /* 否定或不相關片語：比對時整段吃掉，不產生成分 */
-const IGNORE_PHRASES = ["たんぱく質", "炭水化物", "食塩相当量", "단백질", "탄수화물", "알레르기 유발물질", "같은 제조시설", "蛋白質", "無糖", "不含糖", "無添加糖", "無鹽", "不含", "無添加", "糖醇", "營養標示", "每份", "熱量",
+const IGNORE_PHRASES = [
+  // 名稱裡有過敏原的字，但不是那個東西
+  "豌豆蛋白", "馬鈴薯蛋白", "米蛋白", "大米蛋白", "糙米蛋白", "玉米蛋白", "鷹嘴豆蛋白", "蠶絲蛋白", "彈力蛋白", "彈性蛋白", "角蛋白", "酵母蛋白",
+  "麥芽糖醇", "蝦夷蔥", "apple butter", "sunflower butter", "seed butter", "coconut cream",
+  "rice milk", "魚腥草", "魚針草", "鱷魚", "甲魚", "shea butter", "cream of tartar", "milk thistle",
+  "たんぱく質", "炭水化物", "食塩相当量", "단백질", "탄수화물", "알레르기 유발물질", "같은 제조시설", "蛋白質", "無糖", "不含糖", "無添加糖", "無鹽", "不含", "無添加", "糖醇", "營養標示", "每份", "熱量",
   "碳水化合物", "sugar free", "no added sugar", "salt free", "may contain", "本產品", "生產線", "工廠"];
 
 /* 健康狀況與過敏原規則。danger = 建議避免；caution = 留意攝取量或可能含有 */
@@ -293,7 +303,7 @@ const CONDITIONS = {
   g6pd: {
     group: "health",
     danger: ["fava_bean", "menthol", "camphor", "naphthalene", "methyl_salicylate"],
-    caution: ["mint", "peppermint_oil", "peppermint_tea"],
+    caution: ["mint", "peppermint_oil", "peppermint_tea", "bean_paste"],
   },
   lactose_intolerance: {
     group: "health",
@@ -302,19 +312,19 @@ const CONDITIONS = {
   },
   milk: {
     group: "allergen",
-    danger: ["milk", "skim_milk", "condensed_milk", "whey", "casein", "lactose", "butter", "cream", "cheese", "milk_fat"],
+    danger: ["milk", "lactose_free_milk", "skim_milk", "condensed_milk", "whey", "casein", "lactose", "butter", "cream", "cheese", "milk_fat"],
     caution: [],
   },
   egg: { group: "allergen", danger: ["egg", "albumen"], caution: ["lecithin"] },
-  gluten: { group: "allergen", danger: ["wheat", "gluten", "barley_malt", "rye"], caution: ["oat", "soy_sauce"] },
+  gluten: { group: "allergen", danger: ["wheat", "gluten", "barley_malt", "rye"], caution: ["oat", "soy_sauce", "vegetable_protein", "bean_paste"] },
   soy: {
     group: "allergen",
     danger: ["soy", "soy_lecithin", "soy_milk", "soy_sauce"],
-    caution: ["soybean_oil", "lecithin"],
+    caution: ["soybean_oil", "lecithin", "vegetable_protein", "bean_paste"],
   },
   peanut: { group: "allergen", danger: ["peanut"], caution: ["peanut_oil"] },
-  shellfish: { group: "allergen", danger: ["shrimp", "lobster", "shellfish", "crab"], caution: [] },
-  fish: { group: "allergen", danger: ["fish"], caution: [] },
+  shellfish: { group: "allergen", danger: ["shrimp", "lobster", "shellfish", "crab", "crab_stick"], caution: [] },
+  fish: { group: "allergen", danger: ["fish", "crab_stick"], caution: [] },
   tree_nut: {
     group: "allergen",
     danger: ["almond", "walnut", "cashew", "hazelnut", "pistachio", "almond_milk", "nut"],
@@ -459,6 +469,9 @@ const Lexicon = (() => {
         for (const tk of hit.tokens) out.push({ token: tk, start: i, end: i+length, text: text.slice(i,i+length).replace(/[ \t]*\r?\n[ \t]*/g, latinWrap ? " " : "") });
         i+=length;
       } else {
+        // 獨立的「乳」「奶」（卵・乳を含む、蛋、奶、）前後都不是文字才算，避免從乳化劑、腐乳中切出
+        if (/[乳奶]/.test(low[i]) && !/[一-鿿ぁ-んァ-ヶー]/.test(/[はやと]/.test(low[i-1] || "") ? "、" : low[i-1] || "、") && /^(?:[^一-鿿ぁ-んァ-ヶー]|を|$)/.test(low.slice(i+1)))
+          out.push({ token: "milk", start: i, end: i+1, text: text[i] });
         i += 1;
       }
     }
