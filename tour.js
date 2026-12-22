@@ -2,9 +2,10 @@
  * 安心成分 — 小查帶路教學
  *   聚光燈圈出要操作的地方，小查說明；使用者真的做了那個動作才進下一步
  *   （也可以按「下一步」或「跳過」）。不擋操作：聚光燈本身點得穿。
+ *   每一步都屬於某一頁：使用者點到別頁，說明就換成那一頁的；那一頁沒有教學就先收起來，回來再繼續。
  * ========================================================================= */
 const Tour = (() => {
-  let steps = [], i = -1, ring = null, card = null, raf = 0, onEnd = () => {};
+  let steps = [], i = -1, ring = null, card = null, raf = 0, timer = 0, paused = false, onEnd = () => {};
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function build() {
@@ -23,17 +24,18 @@ const Tour = (() => {
     document.body.classList.add("touring");
     next();
   }
-  function next() {
-    i++;
+  function next() { show(i + 1); }
+  function show(n) {
+    clearTimeout(timer); timer = 0; i = n;
     if (i >= steps.length) { end(false); return; }
     const s = steps[i];
-    if (s.before) s.before();
+    pause(false);
     const last = i === steps.length - 1;
     card.innerHTML = `<img src="icons/bunny.svg" alt=""><div><p class="tour-n">${i + 1} / ${steps.length}</p><p class="tour-t"></p>
       <div class="tour-b"><button type="button" class="tour-skip" data-tour="skip"></button>${s.waitOnly ? "" : `<button type="button" class="tour-next" data-tour="next"></button>`}</div></div>`;
-    card.querySelector(".tour-t").textContent = s.text;
-    card.querySelector(".tour-skip").textContent = s.skipLabel;
-    const nb = card.querySelector(".tour-next"); if (nb) nb.textContent = last ? s.doneLabel : s.nextLabel;
+    card.querySelector(".tour-t").textContent = s.text();
+    card.querySelector(".tour-skip").textContent = s.label("skip");
+    const nb = card.querySelector(".tour-next"); if (nb) nb.textContent = s.label(last ? "done" : "next");
     card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
     // 目標不在畫面上（例如在面板下方）就先捲過去
     setTimeout(() => { const el = s.target && document.querySelector(s.target); if (el) el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }, 50);
@@ -42,7 +44,7 @@ const Tour = (() => {
   // 聚光燈與說明卡跟著目標移動（捲動、轉場、換版面都跟得上）
   function place() {
     raf = 0;
-    if (i < 0 || i >= steps.length) return;
+    if (i < 0 || i >= steps.length || paused) return;
     const el = steps[i].target && document.querySelector(steps[i].target);
     const vis = el && el.getClientRects().length;
     if (vis) {
@@ -68,15 +70,30 @@ const Tour = (() => {
   }
   // app.js 在使用者做了某個動作時通知；符合這一步等待的動作就前進
   function notify(evt) {
-    if (i < 0 || i >= steps.length) return;
-    if (steps[i].waitFor === evt) setTimeout(next, reduce ? 0 : 450);
+    if (i < 0 || i >= steps.length || paused) return;
+    if (steps[i].waitFor === evt && !timer) timer = setTimeout(next, reduce ? 0 : 450);
   }
+  function pause(on) {
+    paused = on; ring.hidden = card.hidden = on;
+    document.body.classList.toggle("touring", !on);
+    if (!on && !raf) raf = requestAnimationFrame(place);
+  }
+  // 換頁（點選、返回鍵、上一頁都算）：說明一定要跟目前這一頁一致
+  function sync(scene) {
+    if (i < 0) return;
+    clearTimeout(timer); timer = 0;
+    if (steps[i].scene === scene) { if (paused) pause(false); return; }
+    const n = steps.findIndex((s) => s.scene === scene);
+    if (n < 0) pause(true); else show(n);
+  }
+  // 切換語言時換成新語言
+  function refresh() { if (i >= 0 && !paused) show(i); }
   function end(skipped) {
     if (raf) cancelAnimationFrame(raf);
-    raf = 0; i = -1;
+    clearTimeout(timer); raf = timer = 0; i = -1; paused = false;
     document.body.classList.remove("touring");
     ring?.remove(); card?.remove(); ring = card = null;
     onEnd(skipped);
   }
-  return { start, notify, end, get active() { return i >= 0; } };
+  return { start, notify, sync, refresh, end, get active() { return i >= 0; } };
 })();

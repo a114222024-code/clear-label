@@ -205,5 +205,27 @@ for (const c of [
   await page.close();
 }
 console.log("自動重讀（橫拍、日文、保留原文）通過");
+// 導覽要跟著頁面走：點回首頁、按返回、直接換頁都不能留著上一頁的說明
+{
+  const page=await browser.newPage({viewport:{width:1366,height:768},serviceWorkers:"block",reducedMotion:"reduce"});
+  page.setDefaultTimeout(8000);
+  await page.route("**/*",r=>{const u=new URL(r.request().url());if(u.host!=="test.local")return r.abort();return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")})});
+  await page.addInitScript(()=>{localStorage.cl_lang='"zh"'});
+  await page.goto("http://test.local/");
+  const at=async n=>{await page.waitForTimeout(150);assert.equal(await page.locator(".tour-card:visible").count(),n?1:0,"導覽顯示 "+n);if(n)assert.ok((await page.textContent(".tour-n")).startsWith(n+" /"),"應在第 "+n+" 步，實際 "+await page.textContent(".tour-n"))};
+  await page.click("[data-tour-start]");await at(1);
+  await page.click('[data-tour="next"]');await at(2);
+  await page.click(".brand");await at(0);                       // 截圖回報的情況：點回首頁
+  assert.equal(await page.locator(".tour-ring:visible").count(),0,"聚光燈也要收起來");
+  await page.goBack();await at(2);                              // 回來接著看
+  await page.click('[data-tour="next"]');await at(3);
+  await page.click('#profile [data-go="scan"]');await at(4);
+  await page.goBack();await at(1);
+  await page.goForward();await at(4);
+  await page.evaluate(()=>document.querySelector("#langBtn").click());assert.match(await page.textContent(".tour-t"),/[a-z]{3}/i);
+  await page.click("#trySample");await at(5);
+  await page.click('[data-tour="next"]');await at(0);
+  await page.close();console.log("導覽跟著頁面通過");
+}
 }finally{await browser.close()}
 })();

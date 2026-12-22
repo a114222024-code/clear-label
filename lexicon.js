@@ -349,7 +349,7 @@ const MORE_NAMES = {
   cheese: "馬斯卡彭|馬斯卡邦|高達乾酪|高達起司|高達乳酪|巧達|巧達起司|切達起司|切達乾酪|藍紋乳酪|再製乾酪|瑞可塔|mozzarella|ricotta|parmesan|cheddar|gouda|mascarpone|feta|brie|camembert|gruyere|paneer|cream cheese|quark",
   custard: "卡士達|卡士達粉|卡士達醬|卡士達餡|奶黃餡|custard powder|カスタード|カスタードクリーム",
   butter: "奶酥|奶酥餡|奶酥醬|無水奶油|澄清奶油",
-  wheat: "義大利麵|義大利直麵|通心粉|通心麵|螺旋麵|杜蘭麥粉|杜蘭麥|杜蘭小麥粉|粗粒杜蘭小麥粉|麵皮|水餃皮|餃子皮|春捲皮|餛飩皮|油麵|意麵|麵糰|麵團|麵衣|麵漿|麵茶|吐司|饅頭|小麥纖維|活性小麥蛋白|水解小麥蛋白|小麥水解蛋白|麺|めん|中華めん|中華麺|そうめん|そば(小麦粉を含む)|パスタ|スパゲッティ|マカロニ|デュラム小麦|デュラム小麦のセモリナ",
+  wheat: "小麥粉|義大利麵|義大利直麵|通心粉|通心麵|螺旋麵|杜蘭麥粉|杜蘭麥|杜蘭小麥粉|粗粒杜蘭小麥粉|麵皮|水餃皮|餃子皮|春捲皮|餛飩皮|油麵|意麵|麵糰|麵團|麵衣|麵漿|麵茶|吐司|饅頭|小麥纖維|活性小麥蛋白|水解小麥蛋白|小麥水解蛋白|麺|めん|中華めん|中華麺|そうめん|そば(小麦粉を含む)|パスタ|スパゲッティ|マカロニ|デュラム小麦|デュラム小麦のセモリナ",
   rye: "ライ麦|ライ麦粉",
   barley_malt: "麥仔茶|大麥茶|麥茶|麥芽抽出物|麥芽精|大麥若葉|大麥仁|大麥粉|啤酒|麦茶|엿기름",
   batter_mix: "裹粉|炸粉|酥炸粉|酥脆粉|脆漿粉|天婦羅粉|炸雞粉|麵包糠|てんぷら粉|唐揚げ粉|から揚げ粉|batter mix|tempura mix",
@@ -364,7 +364,7 @@ const MORE_NAMES = {
   pistachio: "開心果仁|開心果醬|ピスタチオ|피스타치오",
   almond: "南杏|北杏|南杏仁|北杏仁|杏仁角|杏仁粒|杏仁膏|杏仁醬",
   nougat: "牛軋糖|鳥結糖|nougat",
-  fish: "扁魚|扁魚粉|魚膠原蛋白|魚膠原蛋白胜肽|鯊魚軟骨|かつお|鰹節|가쓰오부시|가다랑어",
+  fish: "柴魚粉|柴魚片|扁魚|扁魚粉|魚膠原蛋白|魚膠原蛋白胜肽|鯊魚軟骨|かつお|鰹節|가쓰오부시|가다랑어",
   g6pd_herb: "金銀花|忍冬花|黃連|川連|川蓮|珍珠粉|珍珠末|臘梅花|牛黃|保嬰丹",
   vermicelli: "冬粉|粉絲|雜錦豆|はるさめ|春雨",
   chitin: "葡萄糖胺|葡萄糖胺鹽酸鹽|葡萄糖胺硫酸鹽|n-乙醯葡萄糖胺|幾丁聚醣|幾丁寡醣|幾丁質|甲殼素|甲殼質|殼聚醣|glucosamine|glucosamine hydrochloride|chitosan|chitin|グルコサミン|キトサン|キチン",
@@ -393,19 +393,19 @@ const OTHER_NAMES = {
   amino: "l-麩酸|l-麩胺酸|麩胺酸|麩醯胺酸|l-麩醯胺酸|胺基乙酸|甘胺酸|dl-胺基丙酸|胺基丙酸|精胺酸|l-精胺酸|離胺酸|l-離胺酸|白胺酸|異白胺酸|纈胺酸|支鏈胺基酸|色胺酸|茶胺酸|l-茶胺酸|l-半胱胺酸|l-半胱氨酸鹽酸鹽|l-半胱胺酸鹽酸鹽|gaba|γ-胺基丁酸|肌酸|胺基酸|玻尿酸|軟骨素|硫酸軟骨素|glycine|l-cysteine|l-theanine|creatine monohydrate|アミノ酸等|アミノ酸|グリシン|ヒアルロン酸",
   enzyme: "酵素|酶|蛋白酶|蛋白酵素|木瓜蛋白酶|鳳梨蛋白酶|澱粉酶|α-澱粉酶|澱粉酵素|脂肪酶|凝乳酶|轉麩醯胺酶|轉麩胺醯胺酶|木瓜酵素|葡萄糖氧化酶|過氧化氫|氮氣|益生菌|比菲德氏菌|雙歧桿菌|嗜酸乳桿菌|嗜熱鏈球菌|濃縮乳酸菌|麴菌|麴|enzymes|rennet|microbial rennet|protease|lipase|bifidobacterium|lactobacillus acidophilus|酵素(ja)|ビフィズス菌|麹",
   flavoring: "香蘭素|香草醛|乙基香草醛|乙基麥芽醇|麥芽醇|食用香料|人工香料|煙燻香料|vanillin|ethyl vanillin|maltol|着香料|バニリン",
-  grain: "高粱|小米|黑米|紫米|米線|河粉|爆米花|在來米粉|蓬萊米粉|米穀粉|玄米|tapioca|millet|sorghum|amaranth|米粉(ja)",
-  bean: "綠豆|綠豆粉|綠豆沙|紅豆|紅豆沙|紅豆餡|花豆|白鳳豆|豆沙|豆沙餡|小豆|いんげん豆|mung bean|red bean|kidney beans|black beans|pinto beans",
-  vegetable: "脫水蔬菜|乾燥蔬菜|蔬菜粉|蔬菜汁|地瓜|番薯|甘藷|芋頭|芋泥|芋頭粉|山藥|南瓜|南瓜粉|蓮子|蓮蓉|蓮藕|高麗菜|甘藍|白菜|大白菜|泡菜|酸菜|榨菜|雪裡紅|雪菜|菠菜|青江菜|小松菜|芥藍|羽衣甘藍|花椰菜|青花菜|萵苣|冬瓜|苦瓜|絲瓜|茄子|牛蒡|蘿蔔|白蘿蔔|蘿蔔乾|菜脯|竹筍|筍乾|筍絲|蘆筍|荸薺|木耳|黑木耳|白木耳|銀耳|松露|猴頭菇|靈芝|昆布|昆布粉|昆布萃取物|昆布抽出物|海帶|海帶芽|裙帶菜|海菜|藍藻|螺旋藻|綠藻|spinach|cabbage|kale|broccoli|pumpkin|sweet potato|beet|beetroot|spirulina|chlorella|kelp|キャベツ|ほうれん草|大根|ごぼう|昆布エキス|わかめ|こんぶ|かぼちゃ|さつまいも",
-  fruit: "黑醋栗|醋栗|鵝莓|藍莓|蔓越莓|蔓越莓乾|覆盆子|桑椹|桑葚|金桔|金棗|柚子|木瓜|李子|梅子|烏梅|話梅|梅精|紫蘇梅|荔枝|龍眼|龍眼乾|桂圓|桂圓肉|紅棗|黑棗|椰棗|百香果|火龍果|番石榴|芭樂|楊桃|水梨|梨子|梨|柿子|柿餅|無花果|石榴|枸杞|枸杞子|洛神|仙楂|山楂|羅望子|橄欖|銀杏|銀杏果|果汁粉|果乾|果醬|水果乾|果肉|blueberry|blueberries|cranberry|cranberries|raspberry|raspberries|blackcurrant|elderberry|acai|dates|date paste|plum|prune|pear|fig|figs|passion fruit|dragon fruit|guava|pomegranate|tamarind|梅|うめ|ゆず|ブルーベリー|ラズベリー|梨(ja)",
-  spice: "紫蘇|花椒|花椒粉|花椒油|八角|茴香|小茴香|丁香|肉豆蔻|豆蔻|荳蔻|月桂葉|陳皮|咖哩|咖哩粉|羅勒|九層塔|奧勒岡|鼠尾草|蒔蘿|香茅|番紅花|七味粉|十三香|薑黃|薑黃粉|咖喱|turmeric|oregano|basil|sage|dill|nutmeg|clove|cloves|star anise|fennel|bay leaf|cardamom|saffron|curry powder|カレー粉|ターメリック|ウコン|バジル|オレガノ|しそ|山椒",
+  grain: "芋圓|粉圓|湯圓|碗粿|河粉條|高粱|小米|黑米|紫米|米線|河粉|爆米花|在來米粉|蓬萊米粉|米穀粉|玄米|tapioca|millet|sorghum|amaranth|米粉(ja)",
+  bean: "白瓜子|南瓜籽仁|豆粉|綠豆|綠豆粉|綠豆沙|紅豆|紅豆沙|紅豆餡|花豆|白鳳豆|豆沙|豆沙餡|小豆|いんげん豆|mung bean|red bean|kidney beans|black beans|pinto beans",
+  vegetable: "冬筍|鮮筍|蘿蔔糕|蔬菜丸|香椿|刺蔥|馬告|荷葉|荷葉粉|艾草|艾草粉|甜菜|脫水蔬菜|乾燥蔬菜|蔬菜粉|蔬菜汁|地瓜|番薯|甘藷|芋頭|芋泥|芋頭粉|山藥|南瓜|南瓜粉|蓮子|蓮蓉|蓮藕|高麗菜|甘藍|白菜|大白菜|泡菜|酸菜|榨菜|雪裡紅|雪菜|菠菜|青江菜|小松菜|芥藍|羽衣甘藍|花椰菜|青花菜|萵苣|冬瓜|苦瓜|絲瓜|茄子|牛蒡|蘿蔔|白蘿蔔|蘿蔔乾|菜脯|竹筍|筍乾|筍絲|蘆筍|荸薺|木耳|黑木耳|白木耳|銀耳|松露|猴頭菇|靈芝|昆布|昆布粉|昆布萃取物|昆布抽出物|海帶|海帶芽|裙帶菜|海菜|藍藻|螺旋藻|綠藻|spinach|cabbage|kale|broccoli|pumpkin|sweet potato|beet|beetroot|spirulina|chlorella|kelp|キャベツ|ほうれん草|大根|ごぼう|昆布エキス|わかめ|こんぶ|かぼちゃ|さつまいも",
+  fruit: "甜橙|橙|洋香瓜|金桔乾|蜜柑|佛手柑|柚皮|脆梅|蜜餞|黑醋栗|醋栗|鵝莓|藍莓|蔓越莓|蔓越莓乾|覆盆子|桑椹|桑葚|金桔|金棗|柚子|木瓜|李子|梅子|烏梅|話梅|梅精|紫蘇梅|荔枝|龍眼|龍眼乾|桂圓|桂圓肉|紅棗|黑棗|椰棗|百香果|火龍果|番石榴|芭樂|楊桃|水梨|梨子|梨|柿子|柿餅|無花果|石榴|枸杞|枸杞子|洛神|仙楂|山楂|羅望子|橄欖|銀杏|銀杏果|果汁粉|果乾|果醬|水果乾|果肉|blueberry|blueberries|cranberry|cranberries|raspberry|raspberries|blackcurrant|elderberry|acai|dates|date paste|plum|prune|pear|fig|figs|passion fruit|dragon fruit|guava|pomegranate|tamarind|梅|うめ|ゆず|ブルーベリー|ラズベリー|梨(ja)",
+  spice: "辣味粉|椒鹽粉|紅麴醬|香椿醬|紫蘇|花椒|花椒粉|花椒油|八角|茴香|小茴香|丁香|肉豆蔻|豆蔻|荳蔻|月桂葉|陳皮|咖哩|咖哩粉|羅勒|九層塔|奧勒岡|鼠尾草|蒔蘿|香茅|番紅花|七味粉|十三香|薑黃|薑黃粉|咖喱|turmeric|oregano|basil|sage|dill|nutmeg|clove|cloves|star anise|fennel|bay leaf|cardamom|saffron|curry powder|カレー粉|ターメリック|ウコン|バジル|オレガノ|しそ|山椒",
   liquor: "紹興酒|高粱酒|味醂|みりん風調味料",
   drink: "普洱茶|兒茶素|可樂|決明子|仙草|仙草粉|愛玉|愛玉子|瓜拉那|guarana|green coffee",
   herb: "人參|西洋參|高麗參|黃耆|當歸|川芎|熟地|何首烏|杜仲|茯苓|白朮|黨參|紅景天|冬蟲夏草|牛樟芝|羅漢果|板藍根|蒲公英|薰衣草|玫瑰|玫瑰花瓣|玫瑰花|桂花|菊花|茉莉花|接骨木莓|紫錐菊|藤黃果|朝鮮薊|水飛薊|鋸棕櫚|銀杏葉|銀杏葉萃取物|火麻仁|花粉|ginseng|echinacea|ginkgo biloba|lavender|rose petals|高麗人参",
   omega: "藻油|dha|epa|共軛亞麻油酸|亞麻油酸|gla|algal oil",
-  meat: "海膽|鴨肉|鵝肉|肉乾|肉骨抽出物|肉類萃取物|高湯|高湯粉|duck",
+  meat: "紅麴雞|麻油雞|滷肉|鹿肉|鱷魚肉|烏骨雞|海膽|鴨肉|鵝肉|肉乾|肉骨抽出物|肉類萃取物|高湯|高湯粉|duck",
   process: "脫水|無水|去水|水解|dehydrated|anhydrous",
   // 不是成分，但常被切出過敏原的字
-  name: "布丁粉|調味粉|蔬菜調味粉|海鮮醬",
+  name: "滷包|滷汁|滷味|高溫|蒲燒醬|布丁粉|調味粉|蔬菜調味粉|海鮮醬",
 };
 for (const [k, v] of Object.entries(MORE_NAMES)) ALIASES[k] = [...(ALIASES[k] || []), ...v.split("|")];
 
@@ -661,5 +661,5 @@ const Lexicon = (() => {
     return scored.sort((a, b) => b[0] - a[0]).map((x) => x[1]);
   }
 
-  return { tokenize, fuzzyFind, normalize, levenshtein, searchDb };
+  return { names: () => entries.filter((e) => e.tokens.length && !e.tokens.some((x) => /^k_(name|enzyme:酶)/.test(x))).map((e) => e.phrase), tokenize, fuzzyFind, normalize, levenshtein, searchDb };
 })();
