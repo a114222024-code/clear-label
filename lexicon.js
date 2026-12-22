@@ -274,6 +274,7 @@ for (const [k, v] of Object.entries(ALIASES_JA_KO)) ALIASES[k] = [...(ALIASES[k]
 
 /* 否定或不相關片語：比對時整段吃掉，不產生成分 */
 const IGNORE_PHRASES = [
+  "リップクリーム", "ハンドクリーム", "洗顔クリーム", "シェービングクリーム",
   // 名稱裡有過敏原的字，但不是那個東西
   "豌豆蛋白", "馬鈴薯蛋白", "米蛋白", "大米蛋白", "糙米蛋白", "玉米蛋白", "鷹嘴豆蛋白", "蠶絲蛋白", "彈力蛋白", "彈性蛋白", "角蛋白", "酵母蛋白",
   "麥芽糖醇", "蝦夷蔥", "apple butter", "sunflower butter", "seed butter", "coconut cream",
@@ -380,7 +381,8 @@ const Lexicon = (() => {
   if (typeof ALLERGEN_DB !== "undefined") {
     // 完整防曬成分優先斷詞，避免從中間切出「安息香酸」。保留相鄰成分與原文座標。
     for (const phrase of DB_BY_ID.benzoate?.notList || []) add(phrase, null);
-    const phrases = [...map.keys()];
+    const ignored = new Set(IGNORE_PHRASES.map((w) => w.toLowerCase()));
+    const phrases = [...map.keys()].filter((p) => !ignored.has(p) || map.get(p).size);
     for (const e of ALLERGEN_DB) {
       const tok = DB_TOKEN(e.id);
       for (const raw of e.aliases) {
@@ -504,6 +506,8 @@ const Lexicon = (() => {
     for (const tk of tokens) for (let i = tk.start; i < tk.end; i++) chars[i] = "、";
     // 營養標示表格之後都是數字與營養素名稱，不做模糊比對（避免「公克脂肪」≈「乳脂肪」這類誤判）
     let text = chars.join("");
+    // 已知無關的詞（リップクリーム）也不拿去猜成相近的成分（ホイップクリーム）
+    for (const w of IGNORE_PHRASES) if (w.length >= 4) text = text.split(w.toLowerCase()).join("、".repeat(w.length));
     // 標題字（成分、原材料名、有効成分…）不是成分，先遮掉，免得「効成分」被猜成「乳成分」
     text = text.replace(/成分|原材料名?|配料|원재료명?|성분|ingredients?/gi, (m) => "、".repeat(m.length));
     const nut = text.search(NUTRITION_HEAD);

@@ -1601,18 +1601,36 @@
 
   async function recognize(canvas, lang, singleLine=false, colorPage=false) {
     const w = await getWorker(lang);
-    const chinese=lang.startsWith("chi_");
+    const chinese=lang.startsWith("chi_"), square=chinese || lang==="jpn";
     const segment = !singleLine && ((lang==="eng" && englishPage(canvas)) || (chinese && colorPage));
     const { data } = await w.recognize(canvas, {
       tessedit_pageseg_mode: singleLine ? "7" : segment ? "3" : "6",
-      textord_use_cjk_fp_model: chinese?"1":"0",
-      chop_enable:chinese?"0":"1", enable_assoc:chinese?"0":"1"
+      // 日文和中文都是方塊字，拆字會把一個字拆成好幾塊
+      textord_use_cjk_fp_model: square?"1":"0",
+      chop_enable:square?"0":"1", enable_assoc:square?"0":"1"
     }, { text: true, blocks: !singleLine, hocr: false, tsv: false });
     const text = cleanOcr(data.text || "");
     const confidence = Number.isFinite(data.confidence) ? data.confidence : null;
     const lines=(data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[])
       .map(l=>({text:cleanOcr(l.text||""),confidence:l.confidence,bbox:l.bbox})).filter(l=>l.text);
     return { text, lang, confidence, lines };
+  }
+
+  /* 認出的成分種類數（同一段文字的資料庫延伸項不重複算） */
+  const readScore = (r) => new Set(Lexicon.tokenize(r.text || "").tokens.map((x) => x.start + ":" + x.end)).size;
+  const latinShare = (s) => { const w = (s.match(/[a-z]/gi) || []).length, h = (s.match(/[぀-ヿ一-鿿가-힯]/g) || []).length; return w / Math.max(1, w + h * 2); };
+  function poorRead(r) {
+    if (!r.text || readScore(r) < 4 || latinShare(r.text) > 0.7) return true;
+    return (r.confidence != null && r.confidence < 77) || (r.lines || []).some((l) => l.confidence != null && l.confidence < 65);
+  }
+  async function reReadPlan(canvas, first) {
+    if (latinShare(first.text || "") > 0.7 && readScore(first) >= 4) return { lang: "eng", rotation: 0 };
+    const { data } = await (await getWorker("osd")).detect(canvas);
+    const deg = Math.round(data.orientation_degrees || 0), turn = [90, 180, 270].includes(deg) && data.orientation_confidence >= (readScore(first) < 4 ? 0.1 : 0.9);
+    const found = SCRIPT_LANG(data.script || ""), sure = data.script_confidence || 0;
+    const lang = found === "eng" ? (sure >= 5 ? "eng" : null) : found === "kor" ? (sure >= 0.5 ? "kor" : null) : found;
+    if (!turn && (!lang || lang === "chi_tra")) return null;
+    return { lang: lang || "chi_tra", rotation: turn ? 360 - deg : 0 };
   }
 
   function showFilm(result){
@@ -1698,12 +1716,28 @@
         }
       } catch (err) { console.warn("OSD 偵測失敗，改用預設語言", err); }
       if(job !== revision) return;
-      const primary = lang || "chi_tra";
+      let primary = lang || "chi_tra";
       renderSteps(2, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
 
-      // 單次讀取，避免只因成分數少就改用其他語言或自動查條碼。
-      const best = state.printed ? {text:cleanOcr(state.printed),confidence:null,lang:primary} : await waitFor(recognize(canvas, primary, false, state.colorPage));
+      const startedAt = performance.now();
+      let best = state.printed ? {text:cleanOcr(state.printed),confidence:null,lang:primary} : await waitFor(recognize(canvas, primary, false, state.colorPage));
       if (job !== revision) return;
+      // 讀得不好才再試一次：由方向與文字種類偵測決定怎麼重讀，不是只看成分數就亂換語言。
+      // 使用者自己框選、旋轉或指定其他語言時不介入；重讀結果一律提醒核對。
+      let retried = false;
+      const firstPick = language.value === "chi_tra";
+      if (!state.printed && !photo.crop && !photo.rotation && firstPick && performance.now() - startedAt < 15000 && poorRead(best)) {
+        const plan = await waitFor(reReadPlan(canvas, best).catch(() => null));
+        if (job !== revision) return;
+        if (plan) {
+          if (plan.rotation) { photo.rotation = plan.rotation; photo.autoTurn = true; drawPhoto(); canvas = preprocess(); }
+          renderSteps(2, fmt(t().detected, { lang: langLabel(plan.lang), rot: plan.rotation ? t().rotated : "" }));
+          const again = await waitFor(recognize(canvas, plan.lang, false, state.colorPage)).catch((err) => { if (err.message === "cancel") throw err; return null; });
+          if (job !== revision) return;
+          if (again && readScore(again) > readScore(best)) { best = again; primary = plan.lang; retried = true; rotatedNow = !!plan.rotation; }
+          else if (plan.rotation) { photo.rotation = 0; photo.autoTurn = false; drawPhoto(); }
+        }
+      }
       if (!best.text) { setProgress(1, state.charPx && state.charPx < TINY_PX ? t().tinyText : t().ocrEmpty, true); renderSteps(2); return; }
 
       renderSteps(3, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
@@ -1716,7 +1750,7 @@
         // OCR 中無法解讀的完整片段可能就是漏掉的目標；保留原文並請使用者核對。
         const parts=best.text.split(/[、,，;；。:\n]/).map(v=>v.trim()).filter(v=>/[一-鿿]/.test(v));
         const incomplete=parts.length>=3 && parts.some(v=>! /^(成分|原料|過敏原|配料|內容物)$/.test(v) && !Lexicon.tokenize(v).tokens.length);
-        state.weakRead = tiny || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
+        state.weakRead = tiny || retried || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
         if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
         if (state.weakRead) assist.offer(best);
         if (state.weakRead && tiny) setProgress(1,t().tinyText,true);
@@ -1761,10 +1795,21 @@
     return null;
   }
 
+  /* 日文：傳統引擎常把片假名認成相似漢字（バタ一→バター、ショ一卜二ング→ショートニング），只在緊鄰片假名時還原 */
+  const KANA_LIKE = { "一": "ー", "卜": "ト", "二": "ニ", "夕": "タ", "口": "ロ", "力": "カ", "工": "エ", "八": "ハ", "千": "チ", "才": "オ" };
+  function fixKana(s) {
+    if ((s.match(/[ぁ-んァ-ヶ]/g) || []).length < 4) return s;
+    s = s.replace(/[ \t]*[ヽ`ˋ][ \t]*/g, "、").replace(/(?<=[ァ-ヶ一卜二夕口]) (?=[ァ-ヶ一卜二夕口])/g, "");
+    const c = [...s], kana = (x) => /[ァ-ヶー]/.test(x || ""), han = (x) => /[一-鿿]/.test(x || "") && !(x in KANA_LIKE);
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < c.length; i++)
+      if (c[i] in KANA_LIKE && (kana(c[i - 1]) || (kana(c[i + 1]) && !han(c[i - 1]) && c[i] !== "一")) && !(han(c[i + 1]))) c[i] = KANA_LIKE[c[i]];
+    return c.join("");
+  }
+
   /* OCR 後處理：去掉中日韓字之間多餘空白，保留警語 */
   function cleanOcr(s) {
     // 保留成分標題前的警語與行界，避免「不含」跨行影響後面的成分。
-    return Lexicon.normalize(s).replace(/(?<=[一-鿿])[ \t]*[\\\x60ヽˋ‵][ \t]*(?=[一-鿿])/g,"、").replace(/^(成分|原料|配料|過敏原)[ \t]*\.{2}[ \t]*/gm,"$1:").replace(/\r\n?/g, "\n")
+    return fixKana(Lexicon.normalize(s)).replace(/(?<=[一-鿿])[ \t]*[\\\x60ヽˋ‵][ \t]*(?=[一-鿿])/g,"、").replace(/^(成分|原料|配料|過敏原)[ \t]*\.{2}[ \t]*/gm,"$1:").replace(/\r\n?/g, "\n")
       .replace(/(?<=[一-鿿])[ \t]*ˍ{1,3}[ \t]*\n(?=[一-鿿])/g, "\n")
       .replace(/(?<=[぀-ヿ一-鿿])[ \t]+(?=[぀-ヿ一-鿿])/g, "")
       .replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
