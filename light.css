@@ -126,3 +126,4 @@
 .app .recent button{padding:0 16px!important}
 #lux #luxFoot [data-do=stop]{background:var(--glass)!important;color:#fff}
 @media(prefers-color-scheme:dark){.app .tabs [aria-selected=true],.app .act[aria-pressed=true]{background:#5a5a5f!important}}
+.app .panel,.app .step.active{max-width:none!important;min-width:0!important}
