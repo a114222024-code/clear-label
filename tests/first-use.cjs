@@ -180,5 +180,30 @@ assert.deepEqual(errors,[]);
 console.log(width,"首次使用、範例、模擬 OCR 核對通過");
 await page.close();
 }
+// v14.13 自動重讀：橫拍轉正、日文改用日文語言檔、重讀沒比較好就保留原本
+for (const c of [
+  { name:"橫拍", deg:90, script:"Han", first:"霎斠酵岫蠡", again:"成分:小麥粉、砂糖、花生、奶粉、食鹽", lang:"chi_tra", expect:"花生" },
+  { name:"日文", deg:0, script:"Japanese", first:"名ˍ禾夕打", again:"原材料名 小麦粉ヽショ一卜二ングヽバタ一ヽ卵ヽ食塩", lang:"jpn", expect:"バター" },
+  { name:"沒有更好", deg:180, script:"Han", first:"小麥粉、砂糖", again:"霎斠", lang:"chi_tra", expect:"小麥粉" },
+]) {
+  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block",reducedMotion:"reduce"});
+  page.setDefaultTimeout(8000);
+  await page.route("**/*",r=>{
+    const u=new URL(r.request().url());
+    if(u.pathname.endsWith("tesseract.min.js"))return r.fulfill({headers:{"Access-Control-Allow-Origin":"*"},contentType:"application/javascript",body:`window.reads=[];window.Tesseract={createWorker:async(l)=>({
+      setParameters:async()=>{},terminate:()=>{},
+      detect:async()=>({data:{script:${JSON.stringify(c.script)},script_confidence:.5,orientation_degrees:${c.deg},orientation_confidence:2}}),
+      recognize:async()=>{reads.push([].concat(l).join("+"));return {data:{text:reads.length===1?${JSON.stringify(c.first)}:${JSON.stringify(c.again)},confidence:60,blocks:[]}}}})}`});
+    if(u.host!=="test.local")return r.abort();
+    return r.fulfill({path:path.join(__dirname,"..",u.pathname.slice(1)||"index.html")});
+  });
+  await page.goto("http://test.local/#scan");
+  await page.setInputFiles("#galleryInput",{name:"a.png",mimeType:"image/png",buffer:await page.screenshot()});
+  await page.waitForSelector("#reviewText:not([hidden])");
+  assert.match(await page.inputValue("#ingredientText"),new RegExp(c.expect),c.name);
+  assert.deepEqual(await page.evaluate(()=>reads),["chi_tra",c.lang],c.name+"：讀取順序");
+  await page.close();
+}
+console.log("自動重讀（橫拍、日文、保留原文）通過");
 }finally{await browser.close()}
 })();
