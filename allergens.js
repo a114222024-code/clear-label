@@ -53,7 +53,7 @@ const ALLERGEN_DB = [
     a: "碧根果|美國山核桃|長山核桃|pecan|pecans|ピーカンナッツ|피칸" },
   { id: "brazil_nut", zh: "巴西堅果", en: "Brazil nut", parent: "tree_nut", hue: 28,
     a: "巴西堅果|巴西栗|brazil nut|brazil nuts|ブラジルナッツ|브라질너트" },
-  { id: "chestnut", zh: "栗子", en: "Chestnut", hue: 26,
+  { id: "chestnut", not: "黑醋栗|醋栗", zh: "栗子", en: "Chestnut", hue: 26,
     a: "栗子|板栗|糖炒栗子|chestnut|chestnuts|くり|栗|マロン|밤" },
 
   // ---------- 水果（日韓法定或常見） ----------
@@ -92,7 +92,7 @@ const ALLERGEN_DB = [
     a: "豬肉|豬骨|豬皮|豬油|肉鬆|豬肉鬆|豚骨|叉燒|臘腸|pork|pork fat|ham|bacon|lard|gammon|豚肉|ポーク|豚脂|ラード|ベーコン|ハム|돼지고기|돈육|돈지|베이컨|햄" },
   { id: "chicken", zh: "雞肉", en: "Chicken", hue: 38, tokens: "chicken,chicken_broth",
     a: "雞肉|雞湯|雞汁|雞精|雞粉|雞油|雞骨|雞胸|雞腿|chicken|chicken extract|chicken fat|鶏肉|チキン|鶏ガラ|닭고기|닭|계육" },
-  { id: "lamb", zh: "羊肉", en: "Lamb", hue: 15,
+  { id: "lamb", not: "デュラム小麦|デュラム小麦のセモリナ|カラメル色素", zh: "羊肉", en: "Lamb", hue: 15,
     a: "羊肉|羔羊肉|lamb|mutton|ラム|マトン|양고기" },
   { id: "gelatin", zh: "明膠／膠原蛋白", en: "Gelatin / collagen", hue: 330, tokens: "gelatin",
     a: "明膠|吉利丁|膠原蛋白|gelatin|gelatine|collagen|ゼラチン|コラーゲン|젤라틴|콜라겐" },
@@ -112,7 +112,7 @@ const ALLERGEN_DB = [
     a: "白米|糙米|糯米|米粉|米漿|米酒|米飯|米麴|rice|rice flour|rice bran|rice starch|brown rice|米(こめ)|こめ|米こうじ|쌀|쌀가루|찹쌀|현미" },
   { id: "oat", zh: "燕麥", en: "Oats", hue: 40, tokens: "oat,oat_milk",
     a: "燕麥|燕麥片|燕麥奶|oat|oats|oatmeal|oat milk|オーツ麦|オートミール|귀리|오트밀" },
-  { id: "barley", not: "麥芽糊精|麥芽糖醇", zh: "大麥", en: "Barley", parent: "gluten", hue: 44, tokens: "barley_malt",
+  { id: "barley", not: "麥芽糊精|麥芽糖醇|異麥芽酮糖|異麥芽酮糖醇|麥芽糖醇漿", zh: "大麥", en: "Barley", parent: "gluten", hue: 44, tokens: "barley_malt",
     a: "大麥|麥芽|薏仁|洋薏仁|barley|malt|pearl barley|大麦|麦芽|보리|맥아" },
   { id: "pea", zh: "豌豆", en: "Pea", hue: 110,
     a: "豌豆|豌豆蛋白|豌豆粉|青豆|pea|peas|pea protein|green peas|えんどう豆|グリーンピース|えんどうたんぱく|완두콩|완두단백" },

@@ -299,41 +299,115 @@ const CONDITIONS = {
     group: "health",
     danger: ["trans_fat", "lard"],
     caution: ["shortening_zero", "palm_oil", "butter", "cream", "cheese", "coconut_oil", "coconut_milk", "cocoa_butter", "milk_fat",
-      "condensed_milk", "bacon", "cured_pork"],
+      "condensed_milk", "bacon", "cured_pork", "animal_fat"],
   },
   g6pd: {
     group: "health",
     danger: ["fava_bean", "menthol", "camphor", "naphthalene", "methyl_salicylate"],
-    caution: ["mint", "peppermint_oil", "peppermint_tea", "bean_paste"],
+    caution: ["mint", "peppermint_oil", "peppermint_tea", "bean_paste", "g6pd_herb", "vermicelli"],
   },
   lactose_intolerance: {
     group: "health",
     danger: ["lactose", "milk", "skim_milk", "condensed_milk"],
-    caution: ["whey", "butter", "cream", "cheese", "milk_fat"],
+    caution: ["whey", "butter", "cream", "cheese", "milk_fat", "custard"],
   },
   milk: {
     group: "allergen",
     danger: ["milk", "lactose_free_milk", "skim_milk", "condensed_milk", "whey", "casein", "lactose", "butter", "cream", "cheese", "milk_fat"],
-    caution: [],
+    caution: ["custard", "nougat"],
   },
-  egg: { group: "allergen", danger: ["egg", "albumen"], caution: ["lecithin"] },
-  gluten: { group: "allergen", danger: ["wheat", "gluten", "barley_malt", "rye"], caution: ["oat", "soy_sauce", "vegetable_protein", "bean_paste"] },
+  egg: { group: "allergen", danger: ["egg", "albumen"], caution: ["lecithin", "custard", "nougat"] },
+  gluten: { group: "allergen", danger: ["wheat", "gluten", "barley_malt", "rye"], caution: ["oat", "soy_sauce", "vegetable_protein", "bean_paste", "batter_mix", "worcester"] },
   soy: {
     group: "allergen",
     danger: ["soy", "soy_lecithin", "soy_milk", "soy_sauce"],
-    caution: ["soybean_oil", "lecithin", "vegetable_protein", "bean_paste"],
+    caution: ["soybean_oil", "lecithin", "vegetable_protein", "bean_paste", "shacha", "worcester"],
   },
-  peanut: { group: "allergen", danger: ["peanut"], caution: ["peanut_oil"] },
-  shellfish: { group: "allergen", danger: ["shrimp", "lobster", "shellfish", "crab", "crab_stick"], caution: [] },
-  fish: { group: "allergen", danger: ["fish", "crab_stick"], caution: [] },
+  peanut: { group: "allergen", danger: ["peanut"], caution: ["peanut_oil", "shacha", "nougat"] },
+  shellfish: { group: "allergen", danger: ["shrimp", "lobster", "shellfish", "crab", "crab_stick"], caution: ["shacha", "chitin", "astaxanthin"] },
+  fish: { group: "allergen", danger: ["fish", "crab_stick"], caution: ["shacha", "worcester"] },
   tree_nut: {
     group: "allergen",
     danger: ["almond", "walnut", "cashew", "hazelnut", "pistachio", "almond_milk", "nut"],
-    caution: ["pistachio_oil"],
+    caution: ["pistachio_oil", "nougat"],
   },
-  sesame: { group: "allergen", danger: ["sesame", "sesame_oil"], caution: [] },
+  sesame: { group: "allergen", danger: ["sesame", "sesame_oil"], caution: ["shacha"] },
   bee: { group: "allergen", danger: ["honey", "propolis", "royal_jelly"], caution: [] },
 };
+
+/* ------------------------------------------------------------------------
+ * 補充名稱（v14.15）
+ *   MORE_NAMES：會影響判斷的寫法，併入既有標準詞。
+ *   OTHER_NAMES：常見但與過敏原、三高、蠶豆症無關的成分。認得它們，才不會把整段當成「讀不懂」，
+ *   也避免從中間切出別的字（蛋白酶不是蛋、異麥芽寡糖不是麥、果寡糖不當砂糖）。
+ * ---------------------------------------------------------------------- */
+const MORE_NAMES = {
+  sugar: "特砂|細砂|二號砂|特級砂糖|精製糖|金砂糖|赤砂糖|棕糖|椰糖|椰子花糖|糖蜜|糖霜|方糖|蔗糖漿|高果糖漿|高果糖玉米糖漿|麥芽糖漿|龍舌蘭糖漿|異麥芽酮糖|冬瓜糖|cane juice|evaporated cane juice|cane juice crystals|molasses|treacle|agave|agave nectar|date syrup|isomaltulose|엿기름물",
+  milk: "植脂末|乳鈣|初乳|奶皮|奶皮子|淡奶|蒸發乳|蒸發奶|花奶|奶水|乳礦物鹽|乳清礦物質|濃縮牛奶蛋白|牛奶蛋白濃縮物|乳蛋白濃縮物|分離牛奶蛋白|half and half|curds|milk fat globule|はっ酵乳|発酵乳|乳等を主要原料とする食品",
+  whey: "濃縮乳清蛋白|分離乳清蛋白|水解乳清蛋白|乳清蛋白濃縮物|乳清蛋白分離物|去礦物質乳清粉|脫鹽乳清粉",
+  casein: "乾酪素|酪素|酪朊|酪朊酸鈉|酪蛋白酸鈉|酪蛋白鈣|recaldent",
+  cheese: "馬斯卡彭|馬斯卡邦|高達乾酪|高達起司|高達乳酪|巧達|巧達起司|切達起司|切達乾酪|藍紋乳酪|再製乾酪|瑞可塔|mozzarella|ricotta|parmesan|cheddar|gouda|mascarpone|feta|brie|camembert|gruyere|paneer|cream cheese|quark",
+  custard: "卡士達|卡士達粉|卡士達醬|卡士達餡|奶黃餡|custard powder|カスタード|カスタードクリーム",
+  butter: "奶酥|奶酥餡|奶酥醬|無水奶油|澄清奶油",
+  wheat: "義大利麵|義大利直麵|通心粉|通心麵|螺旋麵|杜蘭麥粉|杜蘭麥|杜蘭小麥粉|粗粒杜蘭小麥粉|麵皮|水餃皮|餃子皮|春捲皮|餛飩皮|油麵|意麵|麵糰|麵團|麵衣|麵漿|麵茶|吐司|饅頭|小麥纖維|活性小麥蛋白|水解小麥蛋白|小麥水解蛋白|麺|めん|中華めん|中華麺|そうめん|そば(小麦粉を含む)|パスタ|スパゲッティ|マカロニ|デュラム小麦|デュラム小麦のセモリナ",
+  rye: "ライ麦|ライ麦粉",
+  barley_malt: "麥仔茶|大麥茶|麥茶|麥芽抽出物|麥芽精|大麥若葉|大麥仁|大麥粉|啤酒|麦茶|엿기름",
+  batter_mix: "裹粉|炸粉|酥炸粉|酥脆粉|脆漿粉|天婦羅粉|炸雞粉|麵包糠|てんぷら粉|唐揚げ粉|から揚げ粉|batter mix|tempura mix",
+  soy: "黑豆|黑豆粉|黑豆漿|青仁黑豆|黃仁黑豆|豆花|豆包|千張|百頁|百頁豆腐|油豆腐|凍豆腐|大豆纖維|大豆寡糖|大豆胜肽|大豆異黃酮|水解大豆蛋白|水解黃豆蛋白|두유|黒大豆|黒豆",
+  soybean_oil: "豆油|精製大豆油|精製黃豆油",
+  soy_sauce: "蔭油|蔭油膏|蔭油清|壺底油|壺底油精|純釀醬油|釀造醬油|黑豆醬油|醬油粉|甜麵醬|tamari|たまり|たまりしょうゆ",
+  vegetable_protein: "素肉|素火腿|植物肉|植物性肉品",
+  shacha: "沙茶|沙茶醬|沙茶粉|xo醬|xo sauce",
+  worcester: "伍斯特醬|辣醬油|梅林辣醬油|烏斯特醬|ウスターソース|中濃ソース|とんかつソース",
+  peanut: "groundnuts|花生碎|花生粒|花生酥|ground nuts",
+  nut: "夏威夷果|夏威夷果仁|昆士蘭果|鮑魚果|綜合果仁|綜合核果|marzipan|gianduja|praline|frangipane",
+  pistachio: "開心果仁|開心果醬|ピスタチオ|피스타치오",
+  almond: "南杏|北杏|南杏仁|北杏仁|杏仁角|杏仁粒|杏仁膏|杏仁醬",
+  nougat: "牛軋糖|鳥結糖|nougat",
+  fish: "扁魚|扁魚粉|魚膠原蛋白|魚膠原蛋白胜肽|鯊魚軟骨|かつお|鰹節|가쓰오부시|가다랑어",
+  g6pd_herb: "金銀花|忍冬花|黃連|川連|川蓮|珍珠粉|珍珠末|臘梅花|牛黃|保嬰丹",
+  vermicelli: "冬粉|粉絲|雜錦豆|はるさめ|春雨",
+  chitin: "葡萄糖胺|葡萄糖胺鹽酸鹽|葡萄糖胺硫酸鹽|n-乙醯葡萄糖胺|幾丁聚醣|幾丁寡醣|幾丁質|甲殼素|甲殼質|殼聚醣|glucosamine|glucosamine hydrochloride|chitosan|chitin|グルコサミン|キトサン|キチン",
+  astaxanthin: "蝦紅素|蝦青素|astaxanthin|アスタキサンチン",
+  trans_fat: "白油|雪白油|雪白乳化油|固態植物油|interesterified fat",
+  palm_oil: "棕櫚硬脂|棕櫚液油|棕櫚仁硬脂|棕櫚油精|精製棕櫚油|精製棕櫚仁油|palm olein|palm stearin|palm kernel",
+  animal_fat: "牛油|牛脂|羊脂|羊油|鴨油|鵝油|雞油|beef tallow|tallow|beef fat|duck fat|chicken fat|牛脂肪",
+  vegetable_oil: "玄米油|米糠油|棉籽油|苦茶油|茶籽油|紅花籽油|玉米胚芽油|調合油|中鏈三酸甘油酯|mct oil",
+  starch: "太白粉|葛粉|日本太白粉|勾芡粉|蓮藕粉|綠豆澱粉|豌豆澱粉|小麥來源澱粉|醋酸澱粉|氧化澱粉|羥丙基澱粉|羥丙基磷酸二澱粉|乙醯化己二酸二澱粉|乙醯化磷酸二澱粉|磷酸二澱粉|辛烯基丁二酸鈉澱粉|預糊化澱粉|加工デンプン|でんぷん|デンプン|コーンスターチ",
+  salt: "鹽麴|鹽巴|低鈉鹽|塩こうじ",
+  sodium: "麩酸鈉|琥珀酸二鈉|5'-次黃嘌呤核苷磷酸二鈉|5'-鳥嘌呤核苷磷酸二鈉|5'-核糖核苷酸二鈉|5'-核糖核苷磷酸二鈉|disodium inosinate|disodium guanylate|disodium 5'-ribonucleotides",
+  sweetener: "赤藻醣醇|木醣醇|山梨醇|d-山梨醇|d-山梨醇液|異麥芽酮糖醇|乳糖醇|麥芽糖醇漿|甘露醇|糖精|糖精鈉|紐甜|愛德萬甜|甜菊糖苷|甜菊醣苷|甜菊糖|羅漢果糖苷|羅漢果萃取|羅漢果萃取物|羅漢果糖|阿洛酮糖|塔格糖|醋磺內酯鉀|steviol glycosides|allulose|acesulfame potassium|acesulfame k|saccharin|sodium saccharin|sucralose|neotame|isomalt|lactitol|monk fruit|還元水飴|サッカリンNa|ステビア",
+  yeast: "啤酒酵母|啤酒酵母粉",
+  x_bivalve: "蠔|蠔汁|蠔油粉|北極貝|海瓜子|孔雀蛤|九孔|田螺|海參|蛤蠣|蜆精|干貝粉|干貝醬",
+  x_pork: "豬絞肉|豬後腿肉|豬腿肉|豬里肌|豬肝|豬血|豬大骨|豬油渣|貢丸|熱狗",
+  x_chicken: "雞絞肉|雞皮|雞肝|雞翅|雞腿肉|去骨雞腿肉",
+};
+const OTHER_NAMES = {
+  vitamin: "維生素|維他命|維生素a|維生素b1|維生素b2|維生素b6|維生素b12|維生素d|維生素d3|維生素k|維生素k2|菸鹼醯胺|菸鹼素|菸鹼酸|葉酸|泛酸鈣|泛酸|生物素|β-胡蘿蔔素|胡蘿蔔素|類胡蘿蔔素|葉黃素|玉米黃素|茄紅素|左旋肉鹼|肉鹼|膽鹼|肌醇|牛磺酸|輔酵素q10|niacin|niacinamide|thiamine|thiamine mononitrate|thiamin mononitrate|riboflavin|folic acid|folate|biotin|pantothenic acid|calcium pantothenate|pyridoxine hydrochloride|cyanocobalamin|beta carotene|beta-carotene|vitamin a palmitate|vitamin d3|lutein|taurine|l-carnitine|ビタミンb1|ビタミンb2|ビタミンc|ビタミンe|v.c|v.e|葉酸(ja)|ナイアシン|비타민c|비타민e",
+  mineral: "葡萄糖酸鈣|葡萄糖酸鋅|葡萄糖酸亞鐵|葡萄糖酸鎂|葡萄糖酸鉀|葡萄糖酸鹽|碳酸鎂|碳酸鉀|硫酸鈣|食用石膏|石膏|硫酸鋅|硫酸亞鐵|氧化鎂|氧化鋅|氧化鐵|氫氧化鈣|氯化鉀|氯化鎂|鹽滷|矽酸鈣|二氧化矽|二氧化硅|焦磷酸鐵|乳酸鈣|乳酸鋅|檸檬酸鈣|檸檬酸鉀|檸檬酸鐵|反丁烯二酸亞鐵|磷酸氫鈣|磷酸二氫鈣|酵母硒|酵母鋅|酵母鉻|鹽酸鹽|硫酸鹽|potassium chloride|calcium sulfate|calcium lactate|calcium gluconate|magnesium oxide|zinc oxide|zinc gluconate|ferrous sulfate|reduced iron|ferric orthophosphate|silicon dioxide|calcium silicate|炭酸ca|炭酸カルシウム|塩化k|塩化カリウム|ピロリン酸鉄|貝カルシウム",
+  gum: "關華豆膠|刺槐豆膠|阿拉伯膠|果膠|結蘭膠|鹿角菜|洋菜|洋菜粉|寒天|蒟蒻|蒟蒻粉|甲基纖維素|羥丙基甲基纖維素|微結晶纖維素|微結晶狀纖維素|結晶纖維素|纖維素|羧甲基纖維素|膳食纖維|水溶性纖維|菊苣纖維|菊糖|菊苣根|聚葡萄糖|難消化性麥芽糊精|難消化性糊精|果寡糖|半乳寡糖|異麥芽寡糖|木寡糖|寡糖|低聚果糖|燕窩酸|黏稠劑|增稠劑|膠凝劑|guar gum|locust bean gum|carob bean gum|gellan gum|gum arabic|acacia gum|gum acacia|pectin|agar|agar agar|konjac|inulin|chicory root fiber|cellulose|microcrystalline cellulose|methylcellulose|polydextrose|fructooligosaccharide|soluble corn fiber|増粘剤|増粘多糖類|増粘剤(加工デンプン)|ゲル化剤|ペクチン|セルロース|グァーガム|キサンタンガム|ジェランガム|アラビアガム|タマリンドガム|安定剤|イヌリン|難消化性デキストリン|食物繊維|구아검|잔탄검|펙틴|한천|식이섬유",
+  emulsifier: "脂肪酸甘油酯|單雙脂肪酸甘油酯|單及雙脂肪酸甘油酯|單酸甘油酯|脂肪酸蔗糖酯|蔗糖脂肪酸酯|脂肪酸山梨醇酐酯|脂肪酸聚合甘油酯|聚甘油脂肪酸酯|脂肪酸丙二醇酯|檸檬酸甘油酯|乳酸甘油酯|二乙醯酒石酸甘油酯|二乙醯酒石酸單雙甘油酯|聚山梨醇酯|聚山梨醇酯60|聚山梨醇酯80|硬脂酸|硬脂酸鎂|硬脂酸鈣|乳酸硬脂酸鈣|硬脂醯乳酸鈣|乳化劑|甘油|丙二醇|mono- and diglycerides|mono and diglycerides|monoglycerides|diglycerides|distilled monoglycerides|polysorbate 60|polysorbate 80|sorbitan monostearate|datem|magnesium stearate|stearic acid|glycerin|glycerol|propylene glycol|polyglycerol polyricinoleate|グリセリン|グリセリン脂肪酸エステル|ショ糖脂肪酸エステル|ソルビタン脂肪酸エステル",
+  acid: "蘋果酸|dl-蘋果酸|酒石酸|酒石酸氫鉀|塔塔粉|反丁烯二酸|富馬酸|己二酸|琥珀酸|冰醋酸|醋酸|醋酸鈣|葡萄糖酸|葡萄糖酸-δ-內酯|葡萄糖酸內酯|碳酸氫銨|碳酸銨|酸度調節劑|ph調整劑|膨脹劑|膨鬆劑|malic acid|tartaric acid|fumaric acid|adipic acid|succinic acid|glucono delta lactone|ammonium bicarbonate|acetic acid|酸味料|ph調整剤|膨張剤|膨脹剤|ベーキングパウダー|イーストフード|かんすい|重曹|クエン酸|リンゴ酸|酢酸|산도조절제|구연산|사과산|팽창제",
+  preserve: "抗氧化劑|防腐劑|保色劑|漂白劑|品質改良劑|結著劑|抗結塊劑|品質改良用|丙酸鈣|丙酸|丁基羥基甲氧苯|二丁基羥基甲苯|第三丁基氫醌|bha|bht|tbhq|抗壞血酸棕櫚酸酯|異抗壞血酸|混合濃縮生育醇|混合生育醇|去水醋酸|對羥苯甲酸乙酯|對羥苯甲酸丙酯|乳酸鏈球菌素|calcium propionate|propionic acid|ascorbyl palmitate|mixed tocopherols|natamycin|nisin|edta|calcium disodium edta|酸化防止剤|保存料|日持向上剤|しらこたん白|酸化防止剤(v.c)|酸化防止剤(v.e)",
+  color: "著色劑|食用色素|天然色素|甜菜紅|紅麴|紅麴色素|紅麴米|梔子黃|梔子黃色素|梔子藍|梔子紅|食用藍色一號|食用藍色二號|食用綠色三號|藍色1號|藍色2號|藍色一號|綠色3號|二氧化鈦|銅葉綠素|銅葉綠素鈉|葉綠素|植物炭黑|竹炭粉|薑黃色素|葉黃素色素|蟲膠|蜂蠟|棕櫚蠟|巴西棕櫚蠟|石蠟|薑黃素|titanium dioxide|annatto|annatto extract|blue 1|blue 2|brilliant blue|beet juice color|carnauba wax|shellac|着色料|カラメル色素|カロチン色素|カロテノイド色素|クチナシ色素|紅麹色素|ベニコウジ色素|アナトー色素|青1|ウコン色素|光沢剤",
+  amino: "l-麩酸|l-麩胺酸|麩胺酸|麩醯胺酸|l-麩醯胺酸|胺基乙酸|甘胺酸|dl-胺基丙酸|胺基丙酸|精胺酸|l-精胺酸|離胺酸|l-離胺酸|白胺酸|異白胺酸|纈胺酸|支鏈胺基酸|色胺酸|茶胺酸|l-茶胺酸|l-半胱胺酸|l-半胱氨酸鹽酸鹽|l-半胱胺酸鹽酸鹽|gaba|γ-胺基丁酸|肌酸|胺基酸|玻尿酸|軟骨素|硫酸軟骨素|glycine|l-cysteine|l-theanine|creatine monohydrate|アミノ酸等|アミノ酸|グリシン|ヒアルロン酸",
+  enzyme: "酵素|酶|蛋白酶|蛋白酵素|木瓜蛋白酶|鳳梨蛋白酶|澱粉酶|α-澱粉酶|澱粉酵素|脂肪酶|凝乳酶|轉麩醯胺酶|轉麩胺醯胺酶|木瓜酵素|葡萄糖氧化酶|過氧化氫|氮氣|益生菌|比菲德氏菌|雙歧桿菌|嗜酸乳桿菌|嗜熱鏈球菌|濃縮乳酸菌|麴菌|麴|enzymes|rennet|microbial rennet|protease|lipase|bifidobacterium|lactobacillus acidophilus|酵素(ja)|ビフィズス菌|麹",
+  flavoring: "香蘭素|香草醛|乙基香草醛|乙基麥芽醇|麥芽醇|食用香料|人工香料|煙燻香料|vanillin|ethyl vanillin|maltol|着香料|バニリン",
+  grain: "高粱|小米|黑米|紫米|米線|河粉|爆米花|在來米粉|蓬萊米粉|米穀粉|玄米|tapioca|millet|sorghum|amaranth|米粉(ja)",
+  bean: "綠豆|綠豆粉|綠豆沙|紅豆|紅豆沙|紅豆餡|花豆|白鳳豆|豆沙|豆沙餡|小豆|いんげん豆|mung bean|red bean|kidney beans|black beans|pinto beans",
+  vegetable: "脫水蔬菜|乾燥蔬菜|蔬菜粉|蔬菜汁|地瓜|番薯|甘藷|芋頭|芋泥|芋頭粉|山藥|南瓜|南瓜粉|蓮子|蓮蓉|蓮藕|高麗菜|甘藍|白菜|大白菜|泡菜|酸菜|榨菜|雪裡紅|雪菜|菠菜|青江菜|小松菜|芥藍|羽衣甘藍|花椰菜|青花菜|萵苣|冬瓜|苦瓜|絲瓜|茄子|牛蒡|蘿蔔|白蘿蔔|蘿蔔乾|菜脯|竹筍|筍乾|筍絲|蘆筍|荸薺|木耳|黑木耳|白木耳|銀耳|松露|猴頭菇|靈芝|昆布|昆布粉|昆布萃取物|昆布抽出物|海帶|海帶芽|裙帶菜|海菜|藍藻|螺旋藻|綠藻|spinach|cabbage|kale|broccoli|pumpkin|sweet potato|beet|beetroot|spirulina|chlorella|kelp|キャベツ|ほうれん草|大根|ごぼう|昆布エキス|わかめ|こんぶ|かぼちゃ|さつまいも",
+  fruit: "黑醋栗|醋栗|鵝莓|藍莓|蔓越莓|蔓越莓乾|覆盆子|桑椹|桑葚|金桔|金棗|柚子|木瓜|李子|梅子|烏梅|話梅|梅精|紫蘇梅|荔枝|龍眼|龍眼乾|桂圓|桂圓肉|紅棗|黑棗|椰棗|百香果|火龍果|番石榴|芭樂|楊桃|水梨|梨子|梨|柿子|柿餅|無花果|石榴|枸杞|枸杞子|洛神|仙楂|山楂|羅望子|橄欖|銀杏|銀杏果|果汁粉|果乾|果醬|水果乾|果肉|blueberry|blueberries|cranberry|cranberries|raspberry|raspberries|blackcurrant|elderberry|acai|dates|date paste|plum|prune|pear|fig|figs|passion fruit|dragon fruit|guava|pomegranate|tamarind|梅|うめ|ゆず|ブルーベリー|ラズベリー|梨(ja)",
+  spice: "紫蘇|花椒|花椒粉|花椒油|八角|茴香|小茴香|丁香|肉豆蔻|豆蔻|荳蔻|月桂葉|陳皮|咖哩|咖哩粉|羅勒|九層塔|奧勒岡|鼠尾草|蒔蘿|香茅|番紅花|七味粉|十三香|薑黃|薑黃粉|咖喱|turmeric|oregano|basil|sage|dill|nutmeg|clove|cloves|star anise|fennel|bay leaf|cardamom|saffron|curry powder|カレー粉|ターメリック|ウコン|バジル|オレガノ|しそ|山椒",
+  liquor: "紹興酒|高粱酒|味醂|みりん風調味料",
+  drink: "普洱茶|兒茶素|可樂|決明子|仙草|仙草粉|愛玉|愛玉子|瓜拉那|guarana|green coffee",
+  herb: "人參|西洋參|高麗參|黃耆|當歸|川芎|熟地|何首烏|杜仲|茯苓|白朮|黨參|紅景天|冬蟲夏草|牛樟芝|羅漢果|板藍根|蒲公英|薰衣草|玫瑰|玫瑰花瓣|玫瑰花|桂花|菊花|茉莉花|接骨木莓|紫錐菊|藤黃果|朝鮮薊|水飛薊|鋸棕櫚|銀杏葉|銀杏葉萃取物|火麻仁|花粉|ginseng|echinacea|ginkgo biloba|lavender|rose petals|高麗人参",
+  omega: "藻油|dha|epa|共軛亞麻油酸|亞麻油酸|gla|algal oil",
+  meat: "海膽|鴨肉|鵝肉|肉乾|肉骨抽出物|肉類萃取物|高湯|高湯粉|duck",
+  process: "脫水|無水|去水|水解|dehydrated|anhydrous",
+  // 不是成分，但常被切出過敏原的字
+  name: "布丁粉|調味粉|蔬菜調味粉|海鮮醬",
+};
+for (const [k, v] of Object.entries(MORE_NAMES)) ALIASES[k] = [...(ALIASES[k] || []), ...v.split("|")];
 
 /* ------------------------------------------------------------------------
  * 合併擴充過敏原資料庫（allergens.js）：每一項變成標準詞 x_<id> 與一個可選的條件
@@ -358,9 +432,13 @@ if (typeof ALLERGEN_DB !== "undefined") {
 /* Open Food Facts 的過敏原標籤 → 本系統條件 */
 const OFF_ALLERGEN_MAP = {
   "en:milk": "milk", "en:eggs": "egg", "en:gluten": "gluten", "en:soybeans": "soy", "en:peanuts": "peanut",
-  "en:crustaceans": "shellfish", "en:molluscs": "shellfish", "en:fish": "fish", "en:nuts": "tree_nut",
+  "en:crustaceans": "shellfish", "en:fish": "fish", "en:nuts": "tree_nut",
   "en:sesame-seeds": "sesame", "en:sulphur-dioxide-and-sulphites": "sulfite", "en:celery": "celery", "en:mustard": "mustard",
   "en:lupin": "lupin", "en:molluscs": "bivalve",
+  "en:wheat": "gluten", "en:barley": "gluten", "en:rye": "gluten", "en:almonds": "tree_nut", "en:hazelnuts": "tree_nut", "en:walnuts": "tree_nut",
+  "en:cashew-nuts": "tree_nut", "en:pistachio-nuts": "tree_nut", "en:pecan-nuts": "tree_nut", "en:macadamia-nuts": "tree_nut", "en:brazil-nuts": "tree_nut",
+  "en:beef": "beef", "en:pork": "pork", "en:chicken": "chicken", "en:gelatin": "gelatin", "en:kiwi": "kiwi", "en:banana": "banana", "en:orange": "orange",
+  "en:peach": "peach", "en:apple": "apple", "en:avocado": "avocado", "en:mango": "mango", "en:red-caviar": "roe", "en:buckwheat": "buckwheat",
 };
 
 /* ------------------------------------------------------------------------
@@ -400,6 +478,11 @@ const Lexicon = (() => {
       }
     }
   }
+  // 無關成分最後才加：不做過敏原延伸，也不蓋掉前面已有的詞
+  for (const [group, words] of Object.entries(OTHER_NAMES)) for (const raw of words.split("|")) {
+    const w = raw.replace(/\(ja\)$/, "").toLowerCase();
+    if (!map.has(w) || !map.get(w).size) add(w, group === "process" ? null : `k_${group}:${w}`);
+  }
   const entries = [...map].map(([phrase, set]) => ({ phrase, tokens: [...set] }));
 
   const byFirst = new Map();
@@ -421,6 +504,15 @@ const Lexicon = (() => {
       .replace(/[　]/g, " ")
       .replace(/(?<=[一-鿿])[^\S\r\n]+(?=[一-鿿])/g, "")
       .replace(/[|｜]/g, "、");
+  }
+
+  /* 短的假名詞（かに、いか、ラム）只有獨立出現才算，不從「すこやかに」「グラム」中間切出來 */
+  function kanaInside(low, a, b, lastEnd) {
+    const word = low.slice(a, b), set = /^[ぁ-ん]+$/.test(word) ? /[ぁ-ん]/ : /^[ァ-ヶー]+$/.test(word) ? /[ァ-ヶー]/ : null;
+    if (!set || a === lastEnd) return false;
+    const p = low[a - 1] || "", n = low[b] || "";
+    if (set.test(p) && !(/[やとはの]/.test(p) && (a - 1 === lastEnd || !/[ぁ-ん]/.test(low[a - 2] || "")))) return true;
+    return /[ぁ-ん]/.test(word) && /[ぁ-ん]/.test(n) && !/[をやとはのがも]/.test(n);
   }
 
   function tokenize(rawText) {
@@ -461,6 +553,7 @@ const Lexicon = (() => {
             if (blocked.subarray(i, i + length).some(Boolean)) continue;
           }
           if (isLatin(e.phrase[0]) && (isLatin(low[i-1]) || isLatin(low[i+length]))) continue;
+          if (e.phrase.length <= 3 && kanaInside(low, i, i + length, out.length ? out[out.length - 1].end : -1)) continue;
           consumed = length;
           hit = e;
           break;

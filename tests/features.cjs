@@ -115,5 +115,37 @@ const URL = process.env.APP_URL || "http://localhost:8765/";
     console.log(w, "配方變更、證據、標示健檢、每月報告測試通過");
     await p.close();
   }
+  // 條碼強化（barcode.js）：檢查碼、UPC-E 還原、模糊斜拍的 EAN-13、沒有條碼時不可亂報
+  {
+    const p = await b.newPage({ reducedMotion: "reduce", serviceWorkers: "block" });
+    const seen = [];
+    await p.route(/openfoodfacts\.org\/api\/v2\/product/, (r) => { seen.push(r.request().url()); return r.fulfill({ contentType: "application/json", body: JSON.stringify(/3017620422003/.test(r.request().url()) ? { status: 1, product: { product_name: "Biscuit", lang: "fr", ingredients_text: "farine de blé, sucre, noisettes", ingredients_tags: ["en:wheat-flour", "en:sugar", "en:hazelnut", "fr:x"], allergens_tags: [], traces_tags: ["en:peanuts"] } } : { status: 0 }) }); });
+    await p.addInitScript(() => { localStorage.setItem("cl_lang", '"zh"'); localStorage.setItem("cl_tour_done", "1"); localStorage.setItem("cl_profile", JSON.stringify({ conds: ["gluten", "tree_nut", "peanut", "milk"], custom: "" })); });
+    await p.goto(URL + "#scan"); await p.waitForTimeout(500);
+    const r = await p.evaluate(async () => {
+      const T = BarcodeTool, none = class { decode() { throw new Error("讀不到"); } };
+      const ZX = { BarcodeFormat: {}, DecodeHintType: {}, MultiFormatReader: none, BinaryBitmap: none, HybridBinarizer: none, GlobalHistogramBinarizer: none, HTMLCanvasElementLuminanceSource: none };
+      const draw = (code) => {
+        const s = document.createElement("canvas"), g = s.getContext("2d"); s.width = 339; s.height = 170; g.fillStyle = "#fff"; g.fillRect(0, 0, 339, 170); g.fillStyle = "#111";
+        T.encode(code).forEach((v, i) => { if (v) g.fillRect(27 + i * 3, 10, 3, 150); });
+        const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 1200; c.height = 900; x.fillStyle = "#b9c4bd"; x.fillRect(0, 0, 1200, 900); x.filter = "blur(1.8px)"; x.translate(620, 420); x.rotate(0.4); x.drawImage(s, -170, -85); return c;
+      };
+      const blank = document.createElement("canvas"); blank.width = 900; blank.height = 700; const g = blank.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 700); g.fillStyle = "#222"; g.font = "28px sans-serif";
+      for (let i = 0; i < 16; i++) g.fillText("成分：小麥粉、砂糖、棕櫚油 illlliil |||||| 1234567", 30, 50 + i * 40);
+      return { ok: T.valid("4710088802712"), bad: T.valid("4710088802713"), upce: T.variants("04252614"), read: await T.find(ZX, draw("4710088802712")), blank: await T.find(ZX, blank) };
+    });
+    assert.ok(r.ok && !r.bad, "檢查碼");
+    assert.ok(r.upce.includes("042100005264"), "UPC-E 還原成 UPC-A");
+    assert.equal(r.read, "4710088802712", "模糊又斜的條碼要讀得到");
+    assert.equal(r.blank, null, "沒有條碼時不能報出號碼");
+    // 外文商品用資料庫的英文名稱比對；traces 標成可能含有
+    await p.click('.act[data-mode="barcode"]'); await p.fill("#barcodeInput", "3017620422003"); await p.click("#lookupBtn"); await p.waitForSelector("#resultBody .verdict");
+    const sev = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#resultBody .hit")].map((x) => [x.dataset.key, x.classList.contains("only-maybe") ? "maybe" : x.classList.contains("danger") ? "danger" : "caution"])));
+    assert.deepEqual(sev, { gluten: "danger", tree_nut: "danger", peanut: "maybe" });
+    // 打錯一碼要提醒
+    await p.click("#againBtn"); await p.click('.act[data-mode="barcode"]'); await p.fill("#barcodeInput", "4710088802713"); await p.click("#lookupBtn");
+    await p.waitForFunction(() => /檢查碼/.test(document.querySelector("#barcodeStatus").textContent));
+    console.log("條碼強化與外文商品測試通過"); await p.close();
+  }
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

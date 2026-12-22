@@ -11,7 +11,7 @@
 
   const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
   const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
-  const OFF_FIELDS = "product_name,product_name_zh,product_name_ja,product_name_ko,brands,ingredients_text,ingredients_text_zh,ingredients_text_en,ingredients_text_ja,ingredients_text_ko,allergens_tags,image_front_small_url,code,last_modified_t";
+  const OFF_FIELDS = "product_name,product_name_zh,product_name_ja,product_name_ko,brands,ingredients_text,ingredients_text_zh,ingredients_text_en,ingredients_text_ja,ingredients_text_ko,lang,ingredients_tags,allergens_tags,traces_tags,image_front_small_url,code,last_modified_t";
   const OFF_PRODUCT = (code) => `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`;
   const OFF_SEARCH = (q) => `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8&fields=${OFF_FIELDS}`;
   const OBF_PRODUCT = (code) => `https://world.openbeautyfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`;
@@ -57,7 +57,7 @@
       barcodeNote: "條碼會送往商品資料庫查詢。請核對品名與包裝，查不到時改拍成分表。",
       fallbackPhoto: "改拍這個商品的成分表",
       camDenied: "無法使用相機：{msg}。可以改用「拍條碼照片」。", scanning: "把條碼放進框裡，保持穩定…",
-      decoded: "讀到條碼 {code}，查詢中…", noBarcode: "照片裡找不到條碼，請拍近一點、讓條碼水平。", badCode: "請輸入 8 到 14 位數字的條碼。",
+      decoded: "讀到條碼 {code}，查詢中…", noBarcode: "照片裡找不到條碼。讓條碼佔畫面一半以上、對好焦再拍，或直接輸入數字。", readingCode: "正在找條碼…", badCheck: "這組數字的檢查碼不對，可能有一碼打錯。", fromTrace: "商品資料庫標示可能含有", badCode: "請輸入 8 到 14 位數字的條碼。",
       srcLocal: "我的商品庫", srcOff: "Open Food Facts", srcUpc: "UPCitemdb", srcSimilar: "名稱相近的商品",
       found: "找到了（{src}），已帶入成分。",
       foundNoIng: "找到「{name}」，但沒有成分資料。拍一次成分表，下次就能直接查到。",
@@ -149,7 +149,7 @@
       barcodeNote: "Barcodes are sent to product databases. Verify the label or take a photo if unavailable.",
       fallbackPhoto: "Snap this product's label instead",
       camDenied: "Camera unavailable: {msg}. Try “Photo of barcode”.", scanning: "Hold the barcode inside the frame…",
-      decoded: "Read {code}. Looking it up…", noBarcode: "No barcode found. Move closer and keep it level.", badCode: "Enter an 8–14 digit barcode.",
+      decoded: "Read {code}. Looking it up…", noBarcode: "No barcode found. Fill half the frame, focus and retry, or type the digits.", readingCode: "Looking for a barcode…", badCheck: "The check digit doesn't match. One digit may be wrong.", fromTrace: "Product database lists traces", badCode: "Enter an 8–14 digit barcode.",
       srcLocal: "My products", srcOff: "Open Food Facts", srcUpc: "UPCitemdb", srcSimilar: "Similar product",
       found: "Found ({src}). Ingredients added.",
       foundNoIng: "Found “{name}” but no ingredients. Snap the label once to save it.",
@@ -456,6 +456,7 @@
     mode: null,
     source: "text",
     offAllergens: [],
+    offTraces: [],
     productName: "",
     pendingBarcode: null,
     lastResult: null,
@@ -1206,7 +1207,7 @@
     if (pending) { state.pendingBarcode = pending; state.productName = name; }
     drag=null; photo.src = bmp;photo.autoTurn=false; photo.rotation = 0; photo.crop = null;
     state.source = "photo";
-    state.offAllergens = [];
+    state.offAllergens = []; state.offTraces = [];
     setMode("photo");
     if (scene !== "scan") goScene("scan");
     drawPhoto();
@@ -1328,7 +1329,7 @@
     if(straight){full=straight;sx=sy=0;sw=full.width;sh=full.height;}
     state.printed = null;
     state.charPx = estimateCharPx(full, sx, sy, sw, sh);
-    const target = $("#ocrLang").value === "eng" ? 32 : 40;
+    const target = method === "sharp" ? 52 : $("#ocrLang").value === "eng" ? 32 : 40;
     const scale = Math.min(2.6, 2560 / Math.max(sw, sh), Math.sqrt(3200000 / (sw * sh)),
       state.charPx ? Math.max(0.65, target / state.charPx) : Math.max(1, 1150 / sw));
     const out = $("#processedCanvas");
@@ -1367,6 +1368,15 @@
     const invert = dark > n * 0.55;
     if (invert) { for (let i = 0; i < n; i++) stretched[i] = 255 - stretched[i]; h2.reverse(); }
 
+    // 對焦不清楚的照片：先二值化會把糊在一起的筆畫變成雜點，改成銳化後的灰階交給引擎判斷。
+    if (method === "local") state.sharpness = edgeSharpness(stretched, out.width, out.height);
+    if (method === "sharp") {
+      const strong = unsharp(stretched, out.width, out.height, state.charPx ? (state.charPx * scale) / 17 : 3, 5);
+      for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = strong[i]; d[i * 4 + 3] = 255; }
+      ctx.putImageData(img, 0, 0);
+      return out;
+    }
+
     // 明暗不均的標籤採局部閾值，均勻底色採全域閾值。
     const shades=[];
     for(let y=0;y<6;y++)for(let x=0;x<6;x++){
@@ -1404,6 +1414,38 @@
       d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    return out;
+  }
+
+  /* 筆畫邊緣有多俐落：最強的邊緣處，一個像素的落差佔整段明暗變化的比例（橫、直取較好的） */
+  function edgeSharpness(g, W, H) {
+    const axis = (step, line, len, count) => {
+      const hist = new Uint32Array(256), list = [];
+      for (let pass = 0; pass < 2; pass++) {
+        let cut = 0;
+        if (pass) { let acc = 0, all = hist.reduce((x, y) => x + y, 0); for (let v = 255; v > 0; v--) { acc += hist[v]; if (acc > all * 0.04) { cut = v * 0.7; break; } } if (cut < 25) return 1; }
+        for (let j = 2; j < count - 2; j += 3) for (let i = 0; i < len - 4; i += 2) {
+          const p = j * line + i * step; let lo = 255, hi = 0, one = 0;
+          for (let q = 0; q < 5; q++) { const v = g[p + q * step]; if (v < lo) lo = v; if (v > hi) hi = v; if (q) one = Math.max(one, Math.abs(v - g[p + (q - 1) * step])); }
+          if (!pass) hist[hi - lo]++; else if (hi - lo > cut) list.push(one / (hi - lo));
+        }
+      }
+      list.sort((x, y) => x - y); return list.length > 50 ? list[list.length >> 1] : 1;
+    };
+    return Math.max(axis(1, W, W, H), axis(W, 1, H, W));
+  }
+  /* 反銳化遮罩：原圖加上「原圖 − 模糊圖」，用三次方框模糊近似高斯 */
+  function unsharp(g, W, H, sigma, amount) {
+    let a = Float32Array.from(g), b = new Float32Array(g.length);
+    const pass = (src, dst, R, step, line, len, count) => {
+      for (let j = 0; j < count; j++) { let s = 0; const at = (i) => src[j * line + Math.max(0, Math.min(len - 1, i)) * step];
+        for (let i = -R; i <= R; i++) s += at(i);
+        for (let i = 0; i < len; i++) { dst[j * line + i * step] = s / (2 * R + 1); s += at(i + R + 1) - at(i - R); } }
+    };
+    const smooth = (R) => { for (let k = 0; k < 3; k++) { pass(a, b, R, 1, W, W, H); pass(b, a, R, W, 1, H, W); } };
+    smooth(Math.max(1, Math.round(sigma)));
+    const out = new Uint8ClampedArray(g.length);
+    for (let i = 0; i < g.length; i++) out[i] = g[i] + amount * (g[i] - a[i]);
     return out;
   }
 
@@ -1697,7 +1739,10 @@
         if(job!==revision)return;
         if(film){showFilm(film);return;}
       }
-      let canvas = preprocess();
+      let canvas = preprocess(), method = "local";
+      // 沒對到焦（字夠大但邊緣很糊）就直接用銳化後的灰階讀，並一律提醒核對
+      const blurry = !state.printed && $("#enhanceToggle").checked && state.charPx >= 14 && state.sharpness < (state.charPx >= 23 ? 0.41 : 0.375);
+      if (blurry) { method = "sharp"; canvas = preprocess(method); }
       if (!state.printed && !window.Tesseract) await waitFor(loadScript(TESSERACT_URL));
       if (job !== revision) return;
 
@@ -1712,7 +1757,7 @@
         const deg = Math.round(data.orientation_degrees || 0);
         if (!photo.crop && deg && [90, 180, 270].includes(deg) && (data.orientation_confidence ?? 3) > 1.5) {
           photo.rotation = (photo.rotation + 360 - deg) % 360; photo.crop = null;
-          drawPhoto(); canvas = preprocess(); rotatedNow = true;
+          drawPhoto(); canvas = preprocess(method); rotatedNow = true;
         }
       } catch (err) { console.warn("OSD 偵測失敗，改用預設語言", err); }
       if(job !== revision) return;
@@ -1730,9 +1775,14 @@
         const plan = await waitFor(reReadPlan(canvas, best).catch(() => null));
         if (job !== revision) return;
         if (plan) {
-          if (plan.rotation) { photo.rotation = plan.rotation; photo.autoTurn = true; drawPhoto(); canvas = preprocess(); }
+          if (plan.rotation) { photo.rotation = plan.rotation; photo.autoTurn = true; drawPhoto(); canvas = preprocess(method); }
           renderSteps(2, fmt(t().detected, { lang: langLabel(plan.lang), rot: plan.rotation ? t().rotated : "" }));
-          const again = await waitFor(recognize(canvas, plan.lang, false, state.colorPage)).catch((err) => { if (err.message === "cancel") throw err; return null; });
+          // 重讀太久就放棄，保留第一次的結果，不讓整次辨識逾時
+          const limit = new Promise((done) => setTimeout(done, Math.max(4000, 38000 - (performance.now() - startedAt)), "late"));
+          const again = await waitFor(Promise.race([recognize(canvas, plan.lang, false, state.colorPage), limit])).then((r) => {
+            if (r !== "late") return r;
+            const w = workers.get(plan.lang); workers.delete(plan.lang); w?.then((x) => x.terminate()).catch(() => {}); return null;
+          }).catch((err) => { if (err.message === "cancel") throw err; return null; });
           if (job !== revision) return;
           if (again && readScore(again) > readScore(best)) { best = again; primary = plan.lang; retried = true; rotatedNow = !!plan.rotation; }
           else if (plan.rotation) { photo.rotation = 0; photo.autoTurn = false; drawPhoto(); }
@@ -1750,7 +1800,7 @@
         // OCR 中無法解讀的完整片段可能就是漏掉的目標；保留原文並請使用者核對。
         const parts=best.text.split(/[、,，;；。:\n]/).map(v=>v.trim()).filter(v=>/[一-鿿]/.test(v));
         const incomplete=parts.length>=3 && parts.some(v=>! /^(成分|原料|過敏原|配料|內容物)$/.test(v) && !Lexicon.tokenize(v).tokens.length);
-        state.weakRead = tiny || retried || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
+        state.weakRead = tiny || retried || blurry || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
         if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
         if (state.weakRead) assist.offer(best);
         if (state.weakRead && tiny) setProgress(1,t().tinyText,true);
@@ -1775,25 +1825,6 @@
     }
   }
   $("#ocrBtn").addEventListener("click", runOcr);
-
-  /* 從同一張照片找條碼（正的、轉 90 度各試一次） */
-  async function barcodeFromPhoto() {
-    try {
-      const reader = await getReader();
-      for (const rot of [0, 90]) {
-        const c = document.createElement("canvas");
-        const w = photo.src.width, h = photo.src.height, sc = Math.min(1, 1600 / Math.max(w, h));
-        const sw = Math.round(w * sc), sh = Math.round(h * sc);
-        c.width = rot ? sh : sw; c.height = rot ? sw : sh;
-        const g = c.getContext("2d");
-        if (rot) { g.translate(sh, 0); g.rotate(Math.PI / 2); }
-        g.drawImage(photo.src, 0, 0, sw, sh);
-        try { const res = await reader.decodeFromImageUrl(c.toDataURL("image/jpeg", 0.92)); if (res) return res.getText(); }
-        catch { /* 這個方向沒有 */ }
-      }
-    } catch (err) { console.warn("條碼程式載入失敗", err); }
-    return null;
-  }
 
   /* 日文：傳統引擎常把片假名認成相似漢字（バタ一→バター、ショ一卜二ング→ショートニング），只在緊鄰片假名時還原 */
   const KANA_LIKE = { "一": "ー", "卜": "ト", "二": "ニ", "夕": "タ", "口": "ロ", "力": "カ", "工": "エ", "八": "ハ", "千": "チ", "才": "オ" };
@@ -1837,8 +1868,9 @@
       const reader = await getReader();
       $("#scanner").hidden = false; scanning = true; updateScanBtn();
       bStatus(t().scanning);
-      await reader.decodeFromConstraints({ video: { facingMode: "environment" } }, $("#scanVideo"), (result) => {
-        if (result && scanning) { if (navigator.vibrate) navigator.vibrate(60); stopScanner(); lookupBarcode(result.getText()); }
+      await reader.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] } }, $("#scanVideo"), (result) => {
+        const code = result && scanning && BarcodeTool.accept(result.getText());   // 檢查碼不對就繼續掃
+        if (code) { if (navigator.vibrate) navigator.vibrate(60); stopScanner(); lookupBarcode(code); }
       });
     } catch (err) { stopScanner(); bStatus(fmt(t().camDenied, { msg: err.message || err.name }), "err"); }
   }
@@ -1861,11 +1893,17 @@
       if (request !== revision) return;
       bmp = await createImageBitmap(file);
       if (request !== revision) return;
+      bStatus(t().readingCode);
+      // 先用原本的方式讀；讀不到再找線條區塊、轉正與去模糊（barcode.js）
       const c = document.createElement("canvas"), s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
       c.width = bmp.width * s; c.height = bmp.height * s;
       c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-      const result = await reader.decodeFromImageUrl(c.toDataURL("image/jpeg", 0.92));
-      if (request === revision) lookupBarcode(result.getText());
+      let code = await reader.decodeFromImageUrl(c.toDataURL("image/jpeg", 0.92)).then((r) => BarcodeTool.accept(r.getText()), () => null);
+      if (request !== revision) return;
+      code ||= await BarcodeTool.find(ZXing, bmp, () => request === revision);
+      if (request !== revision) return;
+      if (!code) throw new Error("no barcode");
+      lookupBarcode(code);
     } catch {
       if (request === revision) bStatus(t().noBarcode, "err");
     } finally {
@@ -1908,25 +1946,25 @@
     return "";
   }
   const pickName = (p) => p.product_name_zh || p.product_name || p.product_name_ja || p.product_name_ko || "";
-  function barcodeVariants(code) {
-    const v = new Set([code]);
-    if (code.length === 12) v.add("0" + code);                    // UPC-A → EAN-13
-    if (code.length === 13 && code[0] === "0") v.add(code.slice(1)); // EAN-13 → UPC-A
-    if (code.length === 14) v.add(code.slice(1));                   // GTIN-14 → EAN-13
-    return [...v];
+  /* 資料庫的成分是中英日韓以外的語言時，附上資料庫整理好的英文名稱，詞庫才比對得到 */
+  function withEnglish(p, text) {
+    if (!p.lang || /^(zh|en|ja|ko)/.test(p.lang) || text !== (p.ingredients_text || "").trim()) return text;
+    const names = [...new Set((p.ingredients_tags || []).filter((x) => /^en:[a-z0-9-]+$/.test(x)).map((x) => x.slice(3).replace(/-/g, " ")))];
+    return names.length ? `${text}\nIngredients: ${names.join(", ")}` : text;
   }
+  const offKeys = (tags) => [...new Set((tags || []).map((tag) => OFF_ALLERGEN_MAP[tag]).filter(Boolean))];
   function showProduct(name, brand, code, img) {
     const card = $("#productCard");
     card.innerHTML = `${img ? `<img src="${esc(img)}" alt="">` : ""}<div><b>${esc(name || code)}</b><span>${esc(brand || "")} ${esc(code || "")}</span></div>`;
     card.hidden = false;
   }
-  function useIngredients(text, { name, src, allergens = [], updated, code = null }) {
+  function useIngredients(text, { name, src, allergens = [], traces = [], updated, code = null }) {
     // 只把已成功查到的條碼綁定到本次成分，名稱搜尋不沿用上一筆。
     assist.reset();
     state.lastCode = code;
     state.meta=Household.metadata(src,updated);
     $("#ingredientText").value = text;
-    state.source = "barcode"; state.productName = name || ""; state.offAllergens = allergens; state.pendingBarcode = null;
+    state.source = "barcode"; state.productName = name || ""; state.offAllergens = allergens; state.offTraces = traces; state.pendingBarcode = null;
     $("#barcodeFallback").hidden = true;
     runCheck();
     return src;
@@ -1940,7 +1978,7 @@
     $("#barcodeInput").value = code;
     $("#barcodeFallback").hidden = true; $("#productCard").hidden = true; $("#nameResults").innerHTML = "";
     bStatus(fmt(t().decoded, { code }));
-    const variants = barcodeVariants(code);
+    const variants = BarcodeTool.variants(code);
     let name = "", brand = "", img = "", allergens = [], netError = 0;
 
     // 1. 我的商品庫
@@ -1958,9 +1996,9 @@
           if (data.status !== 1 || !data.product) continue;
           const p = data.product;
           name = name || pickName(p); brand = brand || p.brands || ""; img = img || p.image_front_small_url || "";
-          allergens = (p.allergens_tags || []).map((tag) => OFF_ALLERGEN_MAP[tag]).filter(Boolean);
-          const ing = pickIng(p);
-          if (ing) { showProduct(pickName(p) || name, brand, v, img); bStatus(fmt(t().found, { src: srcName }), "ok"); useIngredients(ing, { code, name: pickName(p) || name, allergens, src:api===OFF_PRODUCT?"srcOff":"srcObf",updated:p.last_modified_t }); return true; }
+          allergens = offKeys(p.allergens_tags);
+          const ing = withEnglish(p, pickIng(p));
+          if (ing) { showProduct(pickName(p) || name, brand, v, img); bStatus(fmt(t().found, { src: srcName }), "ok"); useIngredients(ing, { code, name: pickName(p) || name, allergens, traces: offKeys(p.traces_tags), src:api===OFF_PRODUCT?"srcOff":"srcObf",updated:p.last_modified_t }); return true; }
           found = true; break;
         } catch { if (request !== revision) return false; netError++; }
       }
@@ -1986,7 +2024,8 @@
     state.pendingBarcode = code; state.productName = name || "";
     $("#barcodeFallback").hidden = false;
     $(".check-row").hidden = $(".textfield").hidden = false;
-    if (netError >= 2 && !name) bStatus(t().lookupFail, "err");
+    if (!name && !variants.some(BarcodeTool.valid)) bStatus(t().badCheck, "err");
+    else if (netError >= 2 && !name) bStatus(t().lookupFail, "err");
     else bStatus(name ? fmt(t().foundNoIng, { name }) : fmt(t().notFound, { code }), "err");
     return false;
   }
@@ -2022,7 +2061,7 @@
     const b = e.target.closest("[data-pick]"); if (!b) return;
     const p = lastSearch[+b.dataset.pick];
     showProduct(pickName(p), p.brands, p.code, p.image_front_small_url);
-    useIngredients(pickIng(p), { name: pickName(p),src:"srcOff",updated:p.last_modified_t, allergens: (p.allergens_tags || []).map((tag) => OFF_ALLERGEN_MAP[tag]).filter(Boolean) });
+    useIngredients(withEnglish(p, pickIng(p)), { name: pickName(p),src:"srcOff",updated:p.last_modified_t, allergens: offKeys(p.allergens_tags), traces: offKeys(p.traces_tags) });
   });
 
   /* ---------------- 文字範例 ---------------- */
@@ -2033,7 +2072,7 @@
     setMode("text");
     $("#ingredientText").value = care ? t().careText : t().demoText;
     assist.reset();
-    state.source = "text"; state.offAllergens = []; state.productName = care ? t().careTitle : t().sampleName; state.pendingBarcode = null;
+    state.source = "text"; state.offAllergens = []; state.offTraces = []; state.productName = care ? t().careTitle : t().sampleName; state.pendingBarcode = null;
     runCheck({ demo: true });
   }
   $("#trySample").addEventListener("click", () => previewSample(false));
@@ -2044,7 +2083,7 @@
     $("#filmCheck").hidden=true;$("#reviewText").hidden=true;
     $("#ingredientText").value = s[1];
     assist.reset();
-    state.source = "text"; state.offAllergens = []; state.productName = s[0]; state.pendingBarcode = null;
+    state.source = "text"; state.offAllergens = []; state.offTraces = []; state.productName = s[0]; state.pendingBarcode = null;
     runCheck();
   });
   function invalidateResult() {
@@ -2060,7 +2099,7 @@
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
     revision++; state.partial=false; photo.quality=null; photo.src?.close?.(); photo.src = null; state.weakRead = false; state.recheck = null;
     $("#ingredientText").value = "";
-    state.productName = ""; state.pendingBarcode = null; state.offAllergens = []; state.source = "text";
+    state.productName = ""; state.pendingBarcode = null; state.offAllergens = []; state.offTraces = []; state.source = "text";
     $("#productCard").hidden = $("#barcodeFallback").hidden = true;
     $("#barcodeInput").value = ""; $("#nameResults").textContent = ""; bStatus("");
     invalidateResult();
@@ -2069,7 +2108,7 @@
     if(state.source==="barcode" && state.meta)state.meta={...state.meta,edited:true};
     revision++;
     $("#textError").hidden = true; if (!$("#ingredientText").value.trim() && !state.pendingBarcode && state.source !== "photo") {
-      state.productName = ""; state.offAllergens = []; state.source = "text";
+      state.productName = ""; state.offAllergens = []; state.offTraces = []; state.source = "text";
     }
     if (state.lastResult) invalidateResult();
   });
@@ -2125,6 +2164,7 @@
         items.push({ tok: g.token, text: g.text, guess: g.guess, sev: rule.danger.includes(g.token) ? "danger" : "caution" });
       }
       if (state.offAllergens.includes(key) && !items.some((i) => i.sev === "danger")) items.push({ tok: null, text: T.fromDb, sev: "danger", db: true });
+      else if ((state.offTraces || []).includes(key) && !items.length) items.push({ tok: null, text: T.fromTrace, sev: "caution", maybe: true, db: true });
       // 營養標示：三高對應的營養素超標也算
       if (nutrition && Insight.NUTRI_FOR[key]) {
         for (const row of nutrition.rows) {
@@ -2633,7 +2673,7 @@
     const names = state.lastResult ? [...state.lastResult.present.values()].slice(0, 3) : [];
     const title = state.productName || (names.length ? names.join("、") + (state.lastResult.present.size > 3 ? "…" : "") : text.slice(0, 24) + (text.length > 24 ? "…" : ""));
     state.history = state.history.filter((h) => h.text !== text);
-    state.history.unshift({ text, verdict, title, meta:state.lastResult.meta, src: state.source, partial:state.source==="photo" && !!state.partial, weakRead: state.source === "photo" && !!state.weakRead, allergens: state.offAllergens.slice(), ts: Date.now() });
+    state.history.unshift({ text, verdict, title, meta:state.lastResult.meta, src: state.source, partial:state.source==="photo" && !!state.partial, weakRead: state.source === "photo" && !!state.weakRead, allergens: state.offAllergens.slice(), traces: state.offTraces.slice(), ts: Date.now() });
     state.history = state.history.slice(0, 15);
     persistFamily();
     renderHistory();
@@ -2655,7 +2695,7 @@
     state.partial = !!h.partial;
     state.weakRead = !!h.weakRead;
     state.productName = h.title;
-    state.offAllergens = h.allergens || [];
+    state.offAllergens = h.allergens || []; state.offTraces = h.traces || [];
     runCheck();
   }
   $("#recent").addEventListener("click", (e) => {
@@ -2697,7 +2737,7 @@
     const b = e.target.closest("[data-dex]"); if (!b) return;
     const it = $("#monthReport")._dex[+b.dataset.dex]; if (!it || !it.text) return;
     assist.reset();
-    $("#ingredientText").value = it.text; state.source = "text"; state.productName = it.title; state.offAllergens = []; state.pendingBarcode = null; state.meta = null;
+    $("#ingredientText").value = it.text; state.source = "text"; state.productName = it.title; state.offAllergens = []; state.offTraces = []; state.pendingBarcode = null; state.meta = null;
     runCheck();
   });
   function renderHistory() {

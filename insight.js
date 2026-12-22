@@ -259,7 +259,31 @@ const Insight = (() => {
     bacon: ["培根，鈉與飽和脂肪都高。", "High in sodium and saturated fat."],
     pickled: ["醃漬食品，鈉含量高。", "Pickled foods are high in sodium."],
   };
+  // 補充名稱（lexicon.js 的 OTHER_NAMES）依類別說明
+  const GROUP_INFO = {
+    vitamin: ["維生素或營養添加物。", "A vitamin or added nutrient."], mineral: ["礦物質或加工用的鹽類，不是食鹽。", "A mineral or processing salt, not table salt."],
+    gum: ["增稠劑或膳食纖維，讓口感濃稠；吃多可能脹氣。", "Thickener or fibre; large amounts may cause gas."], emulsifier: ["乳化劑，讓油水混合，也有保濕、防沾的用途。", "Emulsifier that blends oil and water."],
+    acid: ["調整酸度或讓麵糰膨脹的添加物。", "Adjusts acidity or helps dough rise."], preserve: ["延長保存或防止氧化的添加物。", "Preservative or antioxidant."],
+    color: ["色素或表面光亮劑。", "Colouring or glazing agent."], amino: ["胺基酸或機能性成分。", "Amino acid or functional ingredient."],
+    enzyme: ["酵素、菌種或加工助劑。名稱裡的「蛋白」指它分解的對象，不是蛋。", "Enzyme, culture or processing aid."], flavoring: ["香料成分。", "Flavouring."],
+    grain: ["穀類或粉類，含澱粉。", "Grain or flour; contains starch."], bean: ["豆類（不是大豆、花生）。", "Beans other than soy or peanut."], vegetable: ["蔬菜或藻類。", "Vegetable or seaweed."],
+    fruit: ["水果。", "Fruit."], spice: ["香草或辛香料。", "Herb or spice."], liquor: ["含酒精的調味料。", "Seasoning that contains alcohol."], drink: ["茶飲或植物萃取。", "Drink or plant extract."],
+    herb: ["草本或中藥材；正在服藥的人可先問藥師。", "Herbal ingredient; ask a pharmacist if you take medicine."], omega: ["油脂類營養成分。", "Fatty-acid supplement."], meat: ["肉類或肉類萃取。", "Meat or meat extract."], name: ["複合調味料，成分依品牌不同。", "Mixed seasoning; contents vary by brand."],
+  };
+  Object.assign(INFO, {
+    g6pd_herb: ["蠶豆症衛教常列為避免的中藥（黃連、牛黃、金銀花、臘梅花、珍珠末），使用前請先問醫師或藥師。", "Chinese herbs commonly listed as ones to avoid with G6PD deficiency. Ask a doctor or pharmacist first."],
+    vermicelli: ["多數用綠豆或馬鈴薯做，但有些含蠶豆澱粉，蠶豆症請確認原料。", "Usually mung bean or potato, but some contain fava bean starch."],
+    custard: ["卡士達通常用蛋、奶製作，也有只用香料與澱粉的，請看後面括號裡的細項。", "Custard is usually made with egg and milk. Check the detailed list."],
+    batter_mix: ["裹粉、炸粉多半含小麥，也有米製的，請確認細項。", "Batter mixes often contain wheat. Check the details."],
+    shacha: ["沙茶醬、XO 醬常含蝦、魚、花生、芝麻、大豆，各品牌不同。", "Often contains shrimp, fish, peanut, sesame or soy; varies by brand."],
+    worcester: ["伍斯特醬類可能含鯷魚、大豆或小麥。", "May contain anchovy, soy or wheat."],
+    nougat: ["牛軋糖常含花生或堅果、奶粉、蛋白。", "Often contains nuts, milk and egg white."],
+    chitin: ["多半由蝦蟹殼製成，也有真菌來源的，甲殼類過敏者請先確認。", "Often made from shrimp or crab shells; some are fungal."],
+    astaxanthin: ["可能來自藻類或蝦殼，甲殼類過敏者請先確認來源。", "May come from algae or shrimp shells."],
+    animal_fat: ["動物性油脂，飽和脂肪較高。", "Animal fat, high in saturated fat."],
+  });
   function info(token, lang) {
+    if (token.startsWith("k_")) { const g = GROUP_INFO[token.slice(2).split(":")[0]]; return g ? (lang === "zh" ? g[0] : g[1]) : null; }
     const i = INFO[token];
     if (i) return lang === "zh" ? i[0] : i[1];
     if (token.startsWith("x_") && typeof DB_BY_ID !== "undefined") {
