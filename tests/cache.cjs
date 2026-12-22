@@ -24,5 +24,13 @@ vm.runInNewContext(source,
   }
   assert.equal(read("/another-site/"),undefined);
   assert.equal(await read("./?source=home"),"首頁");
+  // 換版時檔名後的版號要和 sw.js 一致，否則瀏覽器會把新舊檔案混用而整頁空白
+  const page = fs.readFileSync(require("path").join(__dirname,"../index.html"),"utf8");
+  const files = [...page.matchAll(/(?:script src|stylesheet" href)="(?!https?:)([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(files.length>10);
+  for(const f of files){
+    assert.equal(f.split("?v=")[1],current.slice(4),f+" 的版號要和 sw.js 相同");
+    assert.ok(source.includes('"'+f.split("?")[0]+'"'),f+" 要在離線快取清單");
+  }
   console.log("快取隔離與離線首頁通過");
 })().catch(e=>{console.error(e);process.exitCode=1});

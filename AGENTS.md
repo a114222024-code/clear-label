@@ -40,7 +40,7 @@ node tests/test_allergens.js     # 1,202 個詞都要抓得到、沒有誤判
 node tests/test_insight.js       # 可能含有、不含、營養標示、過敏卡
 python3 -m http.server 8765      # 開 http://localhost:8765
 ```
-改了 `.js` 後跑 `node --check 檔名`。改了 `sw.js` 快取的檔案清單時，要把 `VERSION` 加一。
+改了 `.js` 後跑 `node --check 檔名`。每次改動 `.js`、`.css` 或快取清單，`sw.js` 的 `VERSION` 要加一，`index.html` 檔名後的 `?v=` 也要同號（cache.cjs 會檢查）。
 
 ## 已知問題 / 可以改進的地方（歡迎檢討）
 - OCR 對網路縮小過的圖（每個字少於約 20 像素）幾乎認不出來；這是傳統引擎的限制，程式會用 `estimateCharPx()` 提醒使用者。
