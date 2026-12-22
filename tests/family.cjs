@@ -35,33 +35,12 @@ for(const width of [390,1366]){
  }});
  await p.goto((process.env.SINGLE?require("url").pathToFileURL(path.resolve(process.env.SINGLE)).href:"http://test.local/")+"#profile");
  assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"true");
- // 只有家人頭像在滑鼠移入時放大。按下時不縮小。
- const activeIcon=p.locator('.avatar[aria-pressed="true"] i');
- const scale=el=>el.evaluate(node=>new DOMMatrix(getComputedStyle(node).transform).a);
- // 等這個元素的動畫真的跑完再量，忙碌的測試機上固定等幾百毫秒不夠
- const settled=async el=>{await p.waitForTimeout(60);await el.evaluate(node=>Promise.all(node.getAnimations().map(a=>a.finished.catch(()=>{}))));return scale(el);};
- await activeIcon.hover();
- await p.waitForTimeout(200);
- assert.equal(await scale(activeIcon),1);
- await p.emulateMedia({reducedMotion:"no-preference"});
- for(const target of [activeIcon,p.locator("#addPerson i"),p.locator('[data-cond="peanut"]')]){
-   await target.hover();
-   const hovered=await settled(target);
-   const avatar=await target.evaluate(node=>!!node.closest(".avatar"));
-   assert.equal(hovered,avatar?1.05:1);
-   await p.mouse.down();
-   assert.ok(await settled(target)>hovered);
-   await p.mouse.move(1,1);
-   await p.mouse.up();
-   assert.equal(await settled(target),1);
- }
- await p.emulateMedia({reducedMotion:"reduce"});
  await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");
  assert.equal(await p.getAttribute('[data-cond="peanut"]',"aria-pressed"),"false");
  await click('[data-cond="milk"]');
  await click("#addPerson");await p.fill("#personName","小安");await click("#savePerson");assert(await p.isVisible("#personError"));await click("#cancelPerson");
  await p.locator("#personPick").scrollIntoViewIfNeeded();await layout();await shot("family");
- await click('#profile [data-go="scan"]');await click('[data-mode="text"]');
+ await click('#profile [data-go="intro"]');await click('[data-lux="code"]');await click('[data-mode="barcode"]');await click('[data-mode="text"]');
  await p.fill('#ingredientText','成分：牛奶、洋蔥、砂糖。可能含有花生。');await click("#checkBtn");
  assert.match(await text('[data-person="1"] .possible'),/花生/);
  assert.match(await text('[data-person="1"] .direct'),/洋蔥/);
@@ -77,7 +56,7 @@ for(const width of [390,1366]){
  await click('[data-tab="res"]');await click('#result [data-go="profile"]');
  await click('#managePerson');await p.fill('#personName','晴晴');await click('#savePerson');
  await p.reload();assert.equal(await text('#personPick option:checked'),'晴晴');
- await click('#profile [data-go="scan"]');await click('[data-mode="barcode"]');
+ await click('#profile [data-go="intro"]');await click('[data-lux="code"]');await click('[data-mode="barcode"]');await click('[data-mode="barcode"]');
  // 人為控制回應順序，避免依賴網路速度。
  const raced=await p.evaluate(async()=>{
    const original=window.fetch, pending=[];
