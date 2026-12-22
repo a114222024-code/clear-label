@@ -101,10 +101,13 @@ const BarcodeTool = (() => {
     return best;
   }
   /* 沿線條方向平均成一條亮度曲線，再銳化、拉對比，畫成乾淨的條碼 */
-  function flatten(c, from, to, sharp) {
-    const W = c.width, y0 = Math.floor(c.height * from), n = Math.max(1, Math.floor(c.height * (to - from))), d = c.getContext("2d").getImageData(0, y0, W, n).data;
-    const p = new Float32Array(W);
+  function profile(c, from, to) {
+    const W = c.width, y0 = Math.floor(c.height * from), n = Math.max(1, Math.floor(c.height * (to - from))), d = c.getContext("2d").getImageData(0, y0, W, n).data, p = new Float32Array(W);
     for (let y = 0; y < n; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; p[x] += d[i + 3] ? (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / n : 255 / n; }
+    return p;
+  }
+  function flatten(c, from, to, sharp) {
+    const W = c.width, p = profile(c, from, to);
     let q = p;
     if (sharp) { q = new Float32Array(W); const R = sharp; for (let x = 0; x < W; x++) { let s = 0, m = 0; for (let j = -R; j <= R; j++) { const v = p[x + j]; if (v !== undefined) { s += v; m++; } } q[x] = p[x] + 2.2 * (p[x] - s / m); } }
     // 每一小段各自拉對比，處理一半亮一半暗
@@ -132,25 +135,31 @@ const BarcodeTool = (() => {
     return (ab - (sa * sb) / n) / Math.sqrt(Math.max(1e-9, (aa - (sa * sa) / n) * (bb - (sb * sb) / n)));
   };
   const soft = (bits, b) => bits.map((v, i) => v * (1 - 2 * b) + ((bits[i - 1] ?? 0) + (bits[i + 1] ?? 0)) * b);
-  const GUARD = soft([1, 0, 1], 0.2), MID = soft([0, 1, 0, 1, 0], 0.2);
+  // 樣板先算好並正規化，比對時只要做內積
+  const unit = (a) => { let m = 0; for (const v of a) m += v / a.length; let n = 0; const o = a.map((v) => { const x = v - m; n += x * x; return x; }); n = Math.sqrt(n) || 1; return Float32Array.from(o, (v) => v / n); };
+  const near = (v, from, tpl) => { let m = 0, q = 0, s = 0; const n = tpl.length; for (let i = 0; i < n; i++) { const x = v[from + i]; m += x; q += x * x; s += x * tpl[i]; } return s / Math.sqrt(Math.max(1e-9, q - (m * m) / n)); };
+  const GUARD = unit(soft([1, 0, 1], 0.2)), MID = unit(soft([0, 1, 0, 1, 0], 0.2));
+  const LT = LC.map((x) => unit(soft(x, 0.15))), GT = GC.map((x) => unit(soft(x, 0.15))), RT = RC.map((x) => unit(soft(x, 0.15)));
+  /* 取樣：起點 x0、格寬 m 時，95 格各自的深淺 */
+  const sample = (dark, x0, m) => { const v = new Float32Array(95); for (let i = 0; i < 95; i++) { const x = x0 + (i + 0.5) * m, a = Math.floor(x), f = x - a; v[i] = (dark[a] ?? 0) * (1 - f) + (dark[a + 1] ?? 0) * f; } return v; };
   function match(c, from, to) {
     const im = flatten(c, from, to, 9), W = im.width, d = im.getContext("2d").getImageData(0, 0, W, 1).data, dark = new Float32Array(W);
     for (let x = 0; x < W; x++) dark[x] = 1 - d[x * 4] / 255;
-    const inner = W / 1.32, take = (x0, m) => { const v = new Float32Array(95); for (let i = 0; i < 95; i++) { const x = x0 + (i + 0.5) * m, a = Math.floor(x), f = x - a; v[i] = (dark[a] ?? 0) * (1 - f) + (dark[a + 1] ?? 0) * f; } return v; };
+    const inner = W / 1.32, at = (x) => dark[Math.round(x)] ?? 0;
     // 先用左、中、右三組固定線找起點與格寬
     const spots = [];
     for (let w = inner * 0.76; w <= inner * 1.08; w += 2.2) { const m = w / 95; for (let x0 = 0; x0 + w < W; x0 += m / 4) {
-      const v = take(x0, m), g = corr(v, GUARD, 0) + corr(v, MID, 45) + corr(v, GUARD, 92); if (g > 1.7) {
-        const quiet = (dark[Math.round(x0 - 3 * m)] ?? 0) + (dark[Math.round(x0 + w + 3 * m)] ?? 0); if (quiet < 0.7) spots.push([g, v]); }
+      if (at(x0 + 0.5 * m) <= at(x0 + 1.5 * m) || at(x0 + 94.5 * m) <= at(x0 + 93.5 * m) || at(x0 - 3 * m) + at(x0 + w + 3 * m) >= 0.7) continue;
+      const v = sample(dark, x0, m), g = near(v, 0, GUARD) + near(v, 45, MID) + near(v, 92, GUARD); if (g > 1.7) spots.push([g, v]);
     } }
     spots.sort((p, q) => q[0] - p[0]);
     let best = null;
     for (const [, v] of spots.slice(0, 260)) {
       let left = "", par = "", right = "";
       for (let i = 0; i < 6; i++) {
-        let b = [-9]; for (let n = 0; n < 10; n++) for (const [k, set] of [["L", LC], ["G", GC]]) { const e = corr(v, soft(set[n], 0.15), 3 + i * 7); if (e > b[0]) b = [e, n, k]; }
-        left += b[1]; par += b[2];
-        b = [-9]; for (let n = 0; n < 10; n++) { const e = corr(v, soft(RC[n], 0.15), 50 + i * 7); if (e > b[0]) b = [e, n]; } right += b[1];
+        let e = -9, n = 0, k = "L"; for (let q = 0; q < 10; q++) { const l = near(v, 3 + i * 7, LT[q]), g = near(v, 3 + i * 7, GT[q]); if (l > e) { e = l; n = q; k = "L"; } if (g > e) { e = g; n = q; k = "G"; } }
+        left += n; par += k;
+        e = -9; for (let q = 0; q < 10; q++) { const r = near(v, 50 + i * 7, RT[q]); if (r > e) { e = r; n = q; } } right += n;
       }
       const first = PARITY.indexOf(par); if (first < 0) continue;
       const code = first + left + right; if (!valid(code)) continue;
@@ -158,6 +167,74 @@ const BarcodeTool = (() => {
       if (!best || e > best.e) best = { code, e };
     }
     return best && best.e > 0.86 ? best.code : null;
+  }
+
+  /* 糊到相鄰線條混在一起：不看單一線條，改成「假設一組號碼 → 模擬它糊掉的樣子 → 跟照片比」，逐碼調整到最像 */
+  const blurred = (bits, s) => {
+    const R = Math.ceil(s * 3), k = []; let t = 0; for (let i = -R; i <= R; i++) { const v = Math.exp(-(i * i) / (2 * s * s)); k.push(v); t += v; }
+    const o = new Float32Array(95); for (let i = 0; i < 95; i++) { let v = 0; for (let j = -R; j <= R; j++) v += (bits[i + j] ?? 0) * k[j + R]; o[i] = v / t; } return o;
+  };
+  const flat = (v) => { const o = new Float32Array(95); for (let i = 0; i < 95; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 10); j <= Math.min(94, i + 10); j++) { s += v[j]; n++; } o[i] = v[i] - s / n; } return unit(o); };
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < 95; i++) s += a[i] * b[i]; return s; };
+  const ALL = Array.from({ length: 95 }, () => null), BASE = (() => { const b = new Array(95).fill(0); [0, 2, 46, 48, 92, 94].forEach((i) => (b[i] = 1)); return b; })();
+  // 模糊、去平均都是線性的：先算好每一碼在每個位置的貢獻，加總就是整條
+  function parts(s) {
+    const hp = (bits) => { const v = blurred(bits, s), o = new Float32Array(95); for (let i = 0; i < 95; i++) { let q = 0, n = 0; for (let j = Math.max(0, i - 10); j <= Math.min(94, i + 10); j++) { q += v[j]; n++; } o[i] = v[i] - q / n; } return o; };
+    const put = (seg, at) => { const b = ALL.map(() => 0); seg.forEach((v, i) => (b[at + i] = v)); return hp(b); };
+    return { base: hp(BASE), left: Array.from({ length: 6 }, (_, i) => [...LC, ...GC].map((x) => put(x, 3 + i * 7))), right: Array.from({ length: 6 }, (_, i) => RC.map((x) => put(x, 50 + i * 7))) };
+  }
+  const SIG = [0.6, 0.8, 1, 1.2]; let PT = null;
+  const cosine = (v, sum) => { let m = 0, q = 0, s = 0; for (let i = 0; i < 95; i++) { m += sum[i]; q += sum[i] * sum[i]; s += sum[i] * v[i]; } return s / Math.sqrt(Math.max(1e-9, q - (m * m) / 95)); };
+  // 從中間往外找：連續空白超過幾格就是條碼的左右邊
+  function edges(c, from, to, modules = 95) {
+    const W = c.width, dark = profile(c, from, to).map((v) => 255 - v), g = W / 1.32 / modules;
+    let base = 255, hi = 0; for (let x = Math.round(W * 0.08); x < W * 0.92; x++) { base = Math.min(base, dark[x]); if (x > W * 0.3 && x < W * 0.7) hi = Math.max(hi, dark[x]); }
+    const cut = base + (hi - base) * 0.32;
+    const edge = (dir) => { let last = W >> 1; for (let x = W >> 1; x >= 0 && x < W && Math.abs(x - last) < g * 6; x += dir) if (dark[x] > cut) last = x; return last; };
+    const L0 = edge(-1), R0 = edge(1), m0 = (R0 - L0) / modules; return m0 < g * 0.7 ? null : { dark, L0, R0, m0 };
+  }
+  /* 8 碼短條碼：13 碼條碼的一小段有時會湊成合法的 8 碼，所以要整條 67 格都對得上才算 */
+  const encode8 = (code) => [1, 0, 1, ...[0, 1, 2, 3].flatMap((i) => LC[+code[i]]), 0, 1, 0, 1, 0, ...[4, 5, 6, 7].flatMap((i) => RC[+code[i]]), 1, 0, 1];
+  function whole(c, code) {
+    if (!valid(code) || code.length > 13) return false;
+    const bits = code.length === 8 ? encode8(code) : encode(code.padStart(13, "0")), n = bits.length, soft3 = [0.05, 0.15, 0.25].map((k) => soft(bits, k));
+    let best = 0;
+    for (const [from, to] of [[0.3, 0.7], [0.12, 0.45], [0.55, 0.88]]) {
+      const E = edges(c, from, to, n); if (!E) continue;
+      for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) for (const turn of [0, 1]) {
+        const x0 = E.L0 + a * E.m0, m = (E.R0 + b * E.m0 - x0) / n, v = []; for (let i = 0; i < n; i++) v.push(E.dark[Math.round(x0 + (i + 0.5) * m)] ?? 0);
+        if (turn) v.reverse(); for (const t of soft3) best = Math.max(best, corr(v, t));
+      }
+    }
+    return best > 0.85;
+  }
+  function fit(c, from, to) {
+    PT ||= SIG.map(parts);
+    const E = edges(c, from, to); if (!E) return null;
+    const { dark, L0, R0, m0 } = E, tries = [];
+    for (let a = -1.5; a <= 1.5; a += 0.3) for (let b = -1.5; b <= 1.5; b += 0.3) { const x0 = L0 + a * m0, m = (R0 + b * m0 - x0) / 95, v = flat(sample(dark, x0, m)); tries.push([cosine(v, PT[1].base), v]); }
+    const found = new Map();
+    for (const [, v] of tries) for (const P of PT) {
+      const pickd = Array(12).fill(0), sum = Float32Array.from(P.base);
+      const add = (a, k) => { for (let i = 0; i < 95; i++) sum[i] += a[i] * k; };
+      for (let i = 0; i < 12; i++) add((i < 6 ? P.left[i] : P.right[i - 6])[0], 1);
+      let e = -1;
+      for (let round = 0; round < 5; round++) {
+        let moved = false;
+        for (let i = 0; i < 12; i++) {
+          const set = i < 6 ? P.left[i] : P.right[i - 6]; add(set[pickd[i]], -1);
+          let b = -9, w = 0; for (let n = 0; n < set.length; n++) { add(set[n], 1); const q = cosine(v, sum); if (q > b) { b = q; w = n; } add(set[n], -1); }
+          if (w !== pickd[i]) moved = true; pickd[i] = w; add(set[w], 1); e = b;
+        }
+        if (!moved) break;
+      }
+      const first = PARITY.indexOf(pickd.slice(0, 6).map((n) => (n > 9 ? "G" : "L")).join("")); if (first < 0) continue;
+      const code = first + pickd.map((n) => n % 10).join(""); if (!valid(code)) continue;
+      if (e > (found.get(code) || 0)) found.set(code, e);
+    }
+    const rank = [...found].sort((a, b) => b[1] - a[1]);
+    // 要非常像，而且明顯贏過其他合理號碼
+    return rank.length && rank[0][1] > 0.95 && (!rank[1] || rank[0][1] - rank[1][1] > 0.03) ? rank[0][0] : null;
   }
 
   function reader(ZX) {
@@ -172,31 +249,53 @@ const BarcodeTool = (() => {
   }
 
   /* 從照片找條碼。alive() 回傳 false 就停止（使用者已換別的照片） */
-  async function find(ZX, img, alive = () => true) {
-    const read = reader(ZX), started = performance.now(), votes = new Map();
-    const pause = () => new Promise((r) => setTimeout(r));
+  async function find(ZX, img, alive = () => true, hint = null) {
+    if (!ZX.MultiFormatReader) return hint;
+    const read = reader(ZX), started = performance.now(), seen = new Map(), crops = [];
+    const pause = () => new Promise((r) => setTimeout(r)), late = () => !alive() || performance.now() - started > 12000;
+    // 採用的條件：跟照片上整條線條吻合，或兩次獨立讀到同一組（短碼容易是長碼的一小段，一定要吻合）
+    const check = (t, c) => {
+      if (!t) return null;
+      const n = (seen.get(t) || 0) + 1; seen.set(t, n);
+      if (c ? whole(c, t) : crops.some((k) => whole(k, t))) return t;
+      return n > 1 && t.length > 8 ? t : null;
+    };
+    check(hint);
     for (const side of [1400, 900]) {
       const k = Math.min(1, side / Math.max(img.width, img.height)), c = canvas(img.width * k, img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const t = read(c); if (t) return t;
+      const t = check(read(c)); if (t) return t;
       await pause(); if (!alive()) return null;
       if (k === 1) break;
     }
     // 縮小看找得快；條碼很小時線條會糊在一起，再用較大的圖找一次
-    const spots = Math.max(img.width, img.height) > 900 ? [...regions(img), ...regions(img, 1700)] : regions(img);
-    for (const r of spots.slice(0, 7)) {
-      if (!alive() || performance.now() - started > 8000) return null;
-      const c = crop(img, r, straighten(img, r)), t = read(c); if (t) return t;
-      const blurry = new Map();
-      for (const [a, b] of [[0.25, 0.75], [0.12, 0.5], [0.5, 0.88]]) { const v = match(c, a, b); if (!v) continue; blurry.set(v, (blurry.get(v) || 0) + 1); if (blurry.get(v) > 1) return v; }
-      // 平均後的曲線可能剛好湊出錯的碼：同一個答案要出現兩次才算數
-      for (const [a, b] of [[0.3, 0.7], [0.1, 0.5], [0.5, 0.9], [0.42, 0.58]]) for (const s of [0, 5, 9, 14]) {
-        const v = read(flatten(c, a, b, s)); if (!v) continue;
-        votes.set(v, (votes.get(v) || 0) + 1); if (votes.get(v) > 1) return v;
+    const fine = Math.max(img.width, img.height) > 900 ? regions(img, 1700) : [], coarse = regions(img), spots = [];
+    for (let i = 0; i < 4; i++) for (const r of [coarse[i], fine[i]]) if (r && !spots.some((q) => Math.hypot(q.x - r.x, q.y - r.y) < r.w * 0.12 && Math.abs(q.w / r.w - 1) < 0.15)) spots.push(r);
+    // 由快到慢：先把每個候選區塊都試過簡單的，再回頭用比較花時間的方法
+    for (const r of spots) {
+      if (late()) return null;
+      const c = crop(img, r, straighten(img, r)); crops.push(c);
+      for (const t of seen.keys()) if (whole(c, t)) return t;
+      const raw = read(c), t = check(raw, c); if (t) return t;
+      // 袋子彎曲時整條對不上：在不同高度、角度各讀一次，有兩次相同才算（短碼不適用）
+      if (raw && raw.length > 8) {
+        const strip = (a, b) => { const k = canvas(c.width, c.height * (b - a)); k.getContext("2d").drawImage(c, 0, -c.height * a); return k; };
+        for (const again of [() => strip(0, 0.36), () => strip(0.32, 0.68), () => strip(0.64, 1), () => crop(img, r, 0.06), () => crop(img, r, -0.06)]) {
+          const u = check(read(again()), c); if (u) return u;
+        }
       }
       await pause();
     }
-    return null;
+    const agree = (fn, bands) => { const v = new Map(); for (const [a, b] of bands) { const t = fn(a, b); if (!t) continue; v.set(t, (v.get(t) || 0) + 1); if (v.get(t) > 1) return t; } return null; };
+    const BANDS = [[0.25, 0.75], [0.12, 0.5], [0.5, 0.88]];
+    for (const c of crops) { if (late()) return null; const t = agree((a, b) => match(c, a, b), BANDS); if (t) return t; await pause(); }
+    for (const c of crops) { if (late()) return null; const t = agree((a, b) => fit(c, a, b), BANDS); if (t) return t; await pause(); }
+    for (const c of crops) for (const [a, b] of [[0.3, 0.7], [0.1, 0.5], [0.5, 0.9]]) for (const s of [0, 5, 9, 14]) {
+      if (late()) return null;
+      const t = check(read(flatten(c, a, b, s)), c); if (t) return t;
+    }
+    // UPC-E 格數不同，兩次讀到同一組才採用
+    return [...seen].find(([t, n]) => n > 1 && !valid(t) && expandUpcE(t))?.[0] || null;
   }
-  return { valid, variants, expandUpcE, accept, find, regions, encode };
+  return { valid, variants, expandUpcE, accept, find, regions, encode, encode8 };
 })();

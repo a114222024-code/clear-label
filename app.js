@@ -57,7 +57,7 @@
       barcodeNote: "條碼會送往商品資料庫查詢。請核對品名與包裝，查不到時改拍成分表。",
       fallbackPhoto: "改拍這個商品的成分表",
       camDenied: "無法使用相機：{msg}。可以改用「拍條碼照片」。", scanning: "把條碼放進框裡，保持穩定…",
-      decoded: "讀到條碼 {code}，查詢中…", noBarcode: "照片裡找不到條碼。讓條碼佔畫面一半以上、對好焦再拍，或直接輸入數字。", readingCode: "正在找條碼…", badCheck: "這組數字的檢查碼不對，可能有一碼打錯。", fromTrace: "商品資料庫標示可能含有", badCode: "請輸入 8 到 14 位數字的條碼。",
+      decoded: "讀到條碼 {code}，查詢中…", noBarcode: "照片裡找不到條碼。讓條碼佔畫面一半以上、對好焦再拍，或直接輸入數字。", secondLook: "有些字不清楚，換個方式再讀一次…", tooBlurry: "這張照片太糊，多數成分讀不出來。請靠近一點、點一下畫面對焦後重拍。", fixedWords: "依字形校正了 {n} 處，請對照包裝：", readingCode: "正在找條碼…", badCheck: "這組數字的檢查碼不對，可能有一碼打錯。", fromTrace: "商品資料庫標示可能含有", badCode: "請輸入 8 到 14 位數字的條碼。",
       srcLocal: "我的商品庫", srcOff: "Open Food Facts", srcUpc: "UPCitemdb", srcSimilar: "名稱相近的商品",
       found: "找到了（{src}），已帶入成分。",
       foundNoIng: "找到「{name}」，但沒有成分資料。拍一次成分表，下次就能直接查到。",
@@ -149,7 +149,7 @@
       barcodeNote: "Barcodes are sent to product databases. Verify the label or take a photo if unavailable.",
       fallbackPhoto: "Snap this product's label instead",
       camDenied: "Camera unavailable: {msg}. Try “Photo of barcode”.", scanning: "Hold the barcode inside the frame…",
-      decoded: "Read {code}. Looking it up…", noBarcode: "No barcode found. Fill half the frame, focus and retry, or type the digits.", readingCode: "Looking for a barcode…", badCheck: "The check digit doesn't match. One digit may be wrong.", fromTrace: "Product database lists traces", badCode: "Enter an 8–14 digit barcode.",
+      decoded: "Read {code}. Looking it up…", noBarcode: "No barcode found. Fill half the frame, focus and retry, or type the digits.", secondLook: "Some words are unclear. Reading once more…", tooBlurry: "This photo is too blurry to read most ingredients. Move closer, tap to focus and retake.", fixedWords: "{n} words corrected by shape. Check the package: ", readingCode: "Looking for a barcode…", badCheck: "The check digit doesn't match. One digit may be wrong.", fromTrace: "Product database lists traces", badCode: "Enter an 8–14 digit barcode.",
       srcLocal: "My products", srcOff: "Open Food Facts", srcUpc: "UPCitemdb", srcSimilar: "Similar product",
       found: "Found ({src}). Ingredients added.",
       foundNoIng: "Found “{name}” but no ingredients. Snap the label once to save it.",
@@ -536,8 +536,7 @@
     if (name !== "result") closeExplain();
     renderScanProfile();
     renderIntroActions();
-    if (name === "scan") Tour.notify("scan");
-    if (name === "result") setTimeout(() => Tour.notify("result"), 600);
+    Tour.sync(name);
     // 第一次進到「選擇」：小查主動帶路（自動化測試時不跳出來）
     if (name === "profile" && !tourDone && !Tour.active && !navigator.webdriver) setTimeout(() => { if (scene === "profile" && !Tour.active) startTour(); }, 700);
     setTimeout(syncTabbar, 0);
@@ -1099,14 +1098,14 @@
   let tourDone = false;
   try { tourDone = localStorage.getItem("cl_tour_done") === "1"; } catch { /* 無痕 */ }
   function startTour() {
-    const T = t().tour, base = { skipLabel: T.skip, nextLabel: T.next, doneLabel: T.done };
+    const step = (scene, key, target, more) => ({ scene, target, text: () => t().tour[key], label: (k) => t().tour[k], ...more });
     goScene("profile");
     Tour.start([
-      { ...base, target: "#profile .tags", text: T.s1, waitFor: "pick" },
-      { ...base, target: "#plate", text: T.s2, waitFor: "spin", round: true },
-      { ...base, target: '#profile [data-go="scan"]', text: T.s3, waitFor: "scan", waitOnly: true },
-      { ...base, target: "#trySample", text: T.s4, waitFor: "result", waitOnly: true },
-      { ...base, target: "#resultBody .verdict", text: T.s5 },
+      step("profile", "s1", "#profile .tags", { waitFor: "pick" }),
+      step("profile", "s2", "#plate", { waitFor: "spin", round: true }),
+      step("profile", "s3", '#profile [data-go="scan"]', { waitOnly: true }),
+      step("scan", "s4", "#trySample", { waitOnly: true }),
+      step("result", "s5", "#resultBody .verdict"),
     ], () => { tourDone = true; try { localStorage.setItem("cl_tour_done", "1"); } catch { /* 無痕 */ } });
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-tour-start]")) startTour(); });
@@ -1329,7 +1328,7 @@
     if(straight){full=straight;sx=sy=0;sw=full.width;sh=full.height;}
     state.printed = null;
     state.charPx = estimateCharPx(full, sx, sy, sw, sh);
-    const target = method === "sharp" ? 52 : $("#ocrLang").value === "eng" ? 32 : 40;
+    const target = method === "sharp" ? 52 : method === "restore" ? 27 : $("#ocrLang").value === "eng" ? 32 : 40;
     const scale = Math.min(2.6, 2560 / Math.max(sw, sh), Math.sqrt(3200000 / (sw * sh)),
       state.charPx ? Math.max(0.65, target / state.charPx) : Math.max(1, 1150 / sw));
     const out = $("#processedCanvas");
@@ -1365,14 +1364,33 @@
 
     // 若背景比文字暗（深色包裝），先反相成白底黑字
     let dark = 0; for (let i = 0; i < n; i++) if (stretched[i] < 128) dark++;
-    const invert = dark > n * 0.55;
+    const lean = polarity(stretched, out.width, out.height), invert = Math.abs(lean) > 0.04 ? lean < 0 : dark > n * 0.55;
     if (invert) { for (let i = 0; i < n; i++) stretched[i] = 255 - stretched[i]; h2.reverse(); }
 
     // 對焦不清楚的照片：先二值化會把糊在一起的筆畫變成雜點，改成銳化後的灰階交給引擎判斷。
     if (method === "local") state.sharpness = edgeSharpness(stretched, out.width, out.height);
+    const glyph = Math.max(12, Math.round((state.charPx || 26) * scale)), clean = $("#enhanceToggle").checked;
+    const even = clean && !state.colorPage ? evenPaper(stretched, out.width, out.height, glyph * 1.6) : null, paper = even || stretched;
+    const flat = even ? notText(even, out.width, out.height, glyph, state.charPx && state.charPx < 14) : null;
     if (method === "sharp") {
-      const strong = unsharp(stretched, out.width, out.height, state.charPx ? (state.charPx * scale) / 17 : 3, 5);
-      for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = strong[i]; d[i * 4 + 3] = 255; }
+      const strong = unsharp(paper, out.width, out.height, state.charPx ? (state.charPx * scale) / 17 : 3, 5);
+      for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = flat?.[i] ? 255 : strong[i]; d[i * 4 + 3] = 255; }
+      ctx.putImageData(img, 0, 0);
+      return out;
+    }
+
+    // 第二種讀法：失焦還原（維納反卷積）後放大；輕微的只做溫和銳化。兩次結果再逐項合併。
+    if (method === "restore") {
+      const clear = wiener(paper, out.width, out.height, state.charPx ? Math.min(3, state.charPx * scale * 0.066) : 1.8, 0.01);
+      for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = flat?.[i] ? 255 : clear[i]; d[i * 4 + 3] = 255; }
+      const small = document.createElement("canvas"); small.width = out.width; small.height = out.height; small.getContext("2d").putImageData(img, 0, 0);
+      const k = Math.min(1.95, 2560 / Math.max(out.width, out.height)); out.width = Math.round(small.width * k); out.height = Math.round(small.height * k);
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(small, 0, 0, out.width, out.height);
+      return out;
+    }
+    if (method === "mild") {
+      const soft = unsharp(paper, out.width, out.height, 3, 2.5);
+      for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = flat?.[i] ? 255 : soft[i]; d[i * 4 + 3] = 255; }
       ctx.putImageData(img, 0, 0);
       return out;
     }
@@ -1391,6 +1409,7 @@
       // Sauvola 區域門檻：每個像素用周圍一塊區域的平均與標準差決定黑白。
       // 照片有反光、陰影、底色不均時，全域門檻會把小字整片洗掉，區域門檻能保留下來。
       sauvola(stretched, out.width, out.height, d);
+      if (flat) for (let i = 0; i < n; i++) if (flat[i]) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255;
       ctx.putImageData(img, 0, 0);
       return out;
     }
@@ -1410,7 +1429,7 @@
     }
     for (let i = 0; i < n; i++) {
       let v = stretched[i];
-      if (threshold >= 0) v = v > threshold ? 255 : 0;
+      if (flat?.[i]) v = 255; else if (threshold >= 0) v = v > threshold ? 255 : 0;
       d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
@@ -1434,6 +1453,89 @@
     };
     return Math.max(axis(1, W, W, H), axis(W, 1, H, W));
   }
+  /* 白底黑字還是黑底白字：文字一定比紙少，所以看每一小區塊的平均偏向亮還是暗，對比越強的區塊票越重。
+     不能只數整張的暗點，桌面或陰影暗就會誤判。回傳正數＝白底黑字。 */
+  function polarity(g, W, H) {
+    const cw = Math.max(4, Math.round(W / 26)), h = new Uint32Array(256); let vote = 0, total = 0;
+    for (let y = 0; y + cw <= H; y += cw) for (let x = 0; x + cw <= W; x += cw) {
+      h.fill(0); let n = 0, s = 0; for (let j = y; j < y + cw; j += 2) for (let i = x; i < x + cw; i += 2) { const v = g[j * W + i]; h[v]++; s += v; n++; }
+      let acc = 0, lo = 0, hi = 255; for (; lo < 255; lo++) { acc += h[lo]; if (acc > n * 0.04) break; } acc = 0; for (; hi > 0; hi--) { acc += h[hi]; if (acc > n * 0.04) break; }
+      const c = hi - lo; if (c < 34) continue;
+      const lean = (s / n - (hi + lo) / 2) / c; vote += lean * c * c; total += c * c * 0.5;
+    }
+    return total ? vote / total : 0;
+  }
+  /* 去底色：分格取較亮的值當作紙的顏色，除掉之後陰影、桌面、有色紙都變成均勻的白 */
+  function evenPaper(g, W, H, cell) {
+    const cw = Math.max(2, Math.ceil(W / cell)), ch = Math.max(2, Math.ceil(H / cell)), top = new Float32Array(cw * ch), h = new Uint32Array(256);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      h.fill(0); let n = 0;
+      for (let j = Math.floor((y * H) / ch); j < Math.floor(((y + 1) * H) / ch); j += 2) for (let i = Math.floor((x * W) / cw); i < Math.floor(((x + 1) * W) / cw); i += 2) { h[g[j * W + i]]++; n++; }
+      let acc = 0, v = 255; for (; v > 0; v--) { acc += h[v]; if (acc >= n * 0.2) break; } top[y * cw + x] = Math.max(40, v);
+    }
+    const out = new Uint8ClampedArray(g.length);
+    for (let y = 0; y < H; y++) {
+      const fy = Math.max(0, Math.min(ch - 1, ((y + 0.5) * ch) / H - 0.5)), y0 = Math.floor(fy), y1 = Math.min(ch - 1, y0 + 1), b = fy - y0;
+      for (let x = 0; x < W; x++) {
+        const fx = Math.max(0, Math.min(cw - 1, ((x + 0.5) * cw) / W - 0.5)), x0 = Math.floor(fx), x1 = Math.min(cw - 1, x0 + 1), a = fx - x0;
+        const paper = (top[y0 * cw + x0] * (1 - a) + top[y0 * cw + x1] * a) * (1 - b) + (top[y1 * cw + x0] * (1 - a) + top[y1 * cw + x1] * a) * b;
+        out[y * W + x] = (g[y * W + x] / paper) * 272;
+      }
+    }
+    return out;
+  }
+  /* 只留文字：先抹掉細雜點，把墨塊一塊一塊標出來，大小像字的才保留；
+     標籤邊框、圖案、桌面紋理不是字的尺寸，之後整片塗白，才不會被讀成一堆亂碼 */
+  function notText(paper, W, H, glyph, tiny) {
+    const R = Math.max(1, Math.round(glyph * 0.05)), N = W * H, t = new Float32Array(N), s0 = new Uint8Array(N), ink = new Uint8Array(N), n = 2 * R + 1;
+    for (let y = 0; y < H; y++) { let s = 0; const r = y * W; for (let i = -R; i <= R; i++) s += paper[r + Math.max(0, i)]; for (let x = 0; x < W; x++) { t[r + x] = s / n; s += paper[r + Math.min(W - 1, x + R + 1)] - paper[r + Math.max(0, x - R)]; } }
+    for (let x = 0; x < W; x++) { let s = 0; for (let i = -R; i <= R; i++) s += t[Math.max(0, i) * W + x]; for (let y = 0; y < H; y++) { const v = s / n; ink[y * W + x] = v; s0[y * W + x] = v < 205 ? 1 : 0; s += t[Math.min(H - 1, y + R + 1) * W + x] - t[Math.max(0, y - R) * W + x]; } }
+    const stack = new Int32Array(N), blobs = [];
+    for (let p = 0; p < N; p++) {
+      if (s0[p] !== 1) continue;
+      let top = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, area = 0, dark = 255; stack[top++] = p; s0[p] = 2;
+      while (top) {
+        const c = stack[--top], x = c % W, y = (c - x) / W; area++; if (ink[c] < dark) dark = ink[c];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x && s0[c - 1] === 1) { s0[c - 1] = 2; stack[top++] = c - 1; } if (x < W - 1 && s0[c + 1] === 1) { s0[c + 1] = 2; stack[top++] = c + 1; }
+        if (y && s0[c - W] === 1) { s0[c - W] = 2; stack[top++] = c - W; } if (y < H - 1 && s0[c + W] === 1) { s0[c + W] = 2; stack[top++] = c + W; }
+      }
+      if (area >= 6 && dark < 178) blobs.push({ x0, x1, y0, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, area });
+    }
+    // 字高估錯時（雜點太多）用墨塊自己的高度修正
+    const hs = blobs.filter((b) => b.h >= 6 && b.h < H * 0.3 && b.w < W * 0.3).map((b) => b.h).sort((p, q) => p - q);
+    if (hs.length < 6) return null;
+    const own = hs[Math.floor(hs.length * 0.8)] * 1.05, g = own > glyph * 1.7 ? own : glyph;
+    if (tiny && g === glyph) return null;   // 真的是極小字：筆畫太細，寧可保留雜點也不能塗掉字
+    const keep = blobs.filter((b) => b.h <= g * 2 && b.w <= Math.max(g * 9, W * 0.35) && Math.max(b.w, b.h) >= g * 0.12 && !(b.w > g * 2.5 && b.h < g * 0.25) && !(b.h > g * 1.4 && b.w < g * 0.14));
+    if (keep.length < 6) return null;
+    const mask = new Uint8Array(N).fill(1), pad = Math.round(g * 0.3);
+    for (const b of keep) for (let y = Math.max(0, b.y0 - pad); y <= Math.min(H - 1, b.y1 + pad); y++) mask.fill(0, y * W + Math.max(0, b.x0 - pad), y * W + Math.min(W - 1, b.x1 + pad) + 1);
+    return mask;
+  }
+  /* 維納反卷積：失焦近似高斯模糊，在頻率域把被壓低的細節放大回來，noise 控制雜訊放大的上限 */
+  function fft(re, im, n, inv) {
+    for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const h = len >> 1, a = ((inv ? 2 : -2) * Math.PI) / len, C = new Float32Array(h), S = new Float32Array(h); for (let k = 0; k < h; k++) { C[k] = Math.cos(a * k); S[k] = Math.sin(a * k); }
+      for (let i = 0; i < n; i += len) for (let k = 0; k < h; k++) { const p = i + k, q = p + h, x = re[q] * C[k] - im[q] * S[k], y = re[q] * S[k] + im[q] * C[k]; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; }
+    }
+  }
+  function wiener(g, W, H, sigma, noise) {
+    const pow = (v) => { let n = 1; while (n < v) n <<= 1; return n; }, pad = 24, PW = pow(W + pad * 2), PH = pow(H + pad * 2);
+    const re = new Float32Array(PW * PH), im = new Float32Array(PW * PH), edge = (v, n) => { v -= pad; if (v < 0) v = -v; if (v >= n) v = 2 * n - 2 - v; return Math.max(0, Math.min(n - 1, v)); };
+    for (let y = 0; y < PH; y++) { const r = edge(y, H) * W; for (let x = 0; x < PW; x++) re[y * PW + x] = g[r + edge(x, W)]; }
+    const rows = (inv) => { for (let y = 0; y < PH; y++) fft(re.subarray(y * PW, (y + 1) * PW), im.subarray(y * PW, (y + 1) * PW), PW, inv); };
+    const cols = (inv) => { const a = new Float32Array(PH), b = new Float32Array(PH); for (let x = 0; x < PW; x++) { for (let y = 0; y < PH; y++) { a[y] = re[y * PW + x]; b[y] = im[y * PW + x]; } fft(a, b, PH, inv); for (let y = 0; y < PH; y++) { re[y * PW + x] = a[y]; im[y * PW + x] = b[y]; } } };
+    rows(false); cols(false);
+    const c = -2 * Math.PI * Math.PI * sigma * sigma, N = PW * PH;
+    for (let y = 0; y < PH; y++) { const fy = Math.min(y, PH - y) / PH; for (let x = 0; x < PW; x++) { const fx = Math.min(x, PW - x) / PW, G = Math.exp(c * (fx * fx + fy * fy)), k = G / (G * G + noise) / N * (1 + noise); re[y * PW + x] *= k; im[y * PW + x] *= k; } }
+    cols(true); rows(true);
+    const out = new Uint8ClampedArray(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) out[y * W + x] = re[(y + pad) * PW + x + pad];
+    return out;
+  }
+  /* 把校正過的字列出來，讓使用者對照包裝 */
+  const fixNote = () => (state.fixes?.length ? " " + fmt(t().fixedWords, { n: state.fixes.length }) + state.fixes.slice(0, 8).map((f) => `${f.from}→${f.to}`).join("、") : "");
   /* 反銳化遮罩：原圖加上「原圖 − 模糊圖」，用三次方框模糊近似高斯 */
   function unsharp(g, W, H, sigma, amount) {
     let a = Float32Array.from(g), b = new Float32Array(g.length);
@@ -1465,7 +1567,7 @@
     acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.01) { hi = v; break; } }
     const mid = (lo + hi) / 2;
     let dark = 0; for (let i = 0; i < n; i++) if (gray[i] < mid) dark++;
-    const inkIsDark = dark < n / 2;
+    const lean = polarity(gray, W, H), inkIsDark = Math.abs(lean) > 0.04 ? lean > 0 : dark < n / 2;
     if(language.value==="chi_tra" && hi-lo>115 && k===1 && $("#enhanceToggle").checked){
       const bits=new Uint8Array(n);
       // 依上下邊緣的局部底色調整門檻，減輕側光影響。
@@ -1517,7 +1619,10 @@
     }
     if (hs.length < 6) return null;
     hs.sort((a, b) => a - b);
-    return Math.round(hs[Math.floor(hs.length * 0.8)] / k);
+    const all = hs[Math.floor(hs.length * 0.8)], big = hs[Math.floor(hs.length * 0.97)] * 0.35, real = hs.filter((h) => h >= big);
+    // 糊又有雜訊時，小雜點比字還多，會把字高估得太低：改看大塊的
+    const solid = real[Math.floor(real.length * 0.8)];
+    return Math.round((all / k < 14 && real.length < hs.length * 0.6 && solid > all * 1.8 ? solid : all) / k);
   }
   const TINY_PX = 18;
 
@@ -1665,7 +1770,10 @@
     if (!r.text || readScore(r) < 4 || latinShare(r.text) > 0.7) return true;
     return (r.confidence != null && r.confidence < 77) || (r.lines || []).some((l) => l.confidence != null && l.confidence < 65);
   }
+  // 中文引擎讀日文包裝時，這幾個日文漢字還是會讀對，是最可靠的線索
+  const JAPANESE_HINT = /原材料|[塩剤麦]/;
   async function reReadPlan(canvas, first) {
+    if (JAPANESE_HINT.test(first.text || "")) return { lang: "jpn", rotation: 0 };
     if (latinShare(first.text || "") > 0.7 && readScore(first) >= 4) return { lang: "eng", rotation: 0 };
     const { data } = await (await getWorker("osd")).detect(canvas);
     const deg = Math.round(data.orientation_degrees || 0), turn = [90, 180, 270].includes(deg) && data.orientation_confidence >= (readScore(first) < 4 ? 0.1 : 0.9);
@@ -1716,7 +1824,7 @@
     $(".check-row").hidden = $(".textfield").hidden = true;
     $("#ingredientText").value = "";
     state.partial=false;
-    $("#reviewText").hidden = true;
+    $("#reviewText").hidden = true; state.fixes = [];
     $("#filmCheck").hidden=true;$("#filmTerms").replaceChildren();
     invalidateResult();
     const job = ++revision;
@@ -1771,7 +1879,7 @@
       // 使用者自己框選、旋轉或指定其他語言時不介入；重讀結果一律提醒核對。
       let retried = false;
       const firstPick = language.value === "chi_tra";
-      if (!state.printed && !photo.crop && !photo.rotation && firstPick && performance.now() - startedAt < 15000 && poorRead(best)) {
+      if (!state.printed && !photo.crop && !photo.rotation && firstPick && performance.now() - startedAt < 20000 && (poorRead(best) || JAPANESE_HINT.test(best.text))) {
         const plan = await waitFor(reReadPlan(canvas, best).catch(() => null));
         if (job !== revision) return;
         if (plan) {
@@ -1788,25 +1896,43 @@
           else if (plan.rotation) { photo.rotation = 0; photo.autoTurn = false; drawPhoto(); }
         }
       }
+      // 字形校正（glyph.js）；還有讀不懂的項目，就換一種前處理再讀一次，逐項合併
+      let fixes = [];
+      if (!state.printed && best.text && $("#enhanceToggle").checked) {
+        const one = GlyphFix.correct(best.text); fixes = one.changes; best = { ...best, text: one.text };
+        const spent = performance.now() - startedAt;
+        if ((blurry || GlyphFix.unclear(one.text)) && !state.colorPage && spent < 16000) {
+          setProgress(0.9, t().secondLook);
+          const limit = new Promise((done) => setTimeout(done, Math.min(15000, 38000 - spent), "late"));
+          const other = await waitFor(Promise.race([recognize(preprocess(blurry ? "restore" : "mild"), primary, false, false), limit])).then((r) => {
+            if (r !== "late") return r;
+            const w = workers.get(primary); workers.delete(primary); w?.then((x) => x.terminate()).catch(() => {}); return null;
+          }).catch((err) => { if (err.message === "cancel") throw err; return null; });
+          if (job !== revision) return;
+          if (other?.text) { const two = GlyphFix.correct(other.text), text = GlyphFix.merge(one.text, two.text); fixes = [...one.changes, ...two.changes].filter((f) => text.includes(f.to)); best = { ...best, text }; }
+        }
+      }
+      state.fixes = [...new Map(fixes.map((f) => [f.from, f])).values()];
       if (!best.text) { setProgress(1, state.charPx && state.charPx < TINY_PX ? t().tinyText : t().ocrEmpty, true); renderSteps(2); return; }
 
       renderSteps(3, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
       $("#ingredientText").value = best.text;
       state.source = "photo";
       const tiny = !state.printed && !!state.charPx && state.charPx < TINY_PX;
-      setProgress(1, tiny ? t().tinyText : t().ocrDone, tiny);
+      const lost = !tiny && !state.printed && GlyphFix.lost(best.text);
+      setProgress(1, tiny ? t().tinyText : lost ? t().tooBlurry : t().ocrDone, tiny || lost);
       renderSteps(4, fmt(t().detected, { lang: langLabel(primary), rot: rotatedNow ? t().rotated : "" }));
       if (scene === "scan" && state.mode === "photo") {
         // OCR 中無法解讀的完整片段可能就是漏掉的目標；保留原文並請使用者核對。
         const parts=best.text.split(/[、,，;；。:\n]/).map(v=>v.trim()).filter(v=>/[一-鿿]/.test(v));
         const incomplete=parts.length>=3 && parts.some(v=>! /^(成分|原料|過敏原|配料|內容物)$/.test(v) && !Lexicon.tokenize(v).tokens.length);
-        state.weakRead = tiny || retried || blurry || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
+        state.weakRead = tiny || retried || blurry || state.fixes.length > 0 || (state.colorPage && primary.startsWith("chi_")) || (!state.printed && (incomplete || (best.confidence != null && best.confidence < 65)));
         if (best.lines?.some(l=>l.confidence!=null && l.confidence<65)) state.weakRead=true;
         if (state.weakRead) assist.offer(best);
         if (state.weakRead && tiny) setProgress(1,t().tinyText,true);
         const review = $("#reviewText");
         review.hidden = false;
-        review.textContent = state.weakRead ? t().weakRead : t().review;
+        review.textContent = (state.weakRead ? t().weakRead : t().review) + fixNote();
         
       }
     } catch (err) {
@@ -1829,6 +1955,9 @@
   /* 日文：傳統引擎常把片假名認成相似漢字（バタ一→バター、ショ一卜二ング→ショートニング），只在緊鄰片假名時還原 */
   const KANA_LIKE = { "一": "ー", "卜": "ト", "二": "ニ", "夕": "タ", "口": "ロ", "力": "カ", "工": "エ", "八": "ハ", "千": "チ", "才": "オ" };
   function fixKana(s) {
+    s = s.replace(/リ[ッツソンシ][プフブ](?=クリ|スティ|ステ)/g, "リップ");   // 護唇膏不是鮮奶油
+    // 引擎固定會把這兩個過敏原拆壞，直接對回來
+    if (/原材料|小[麦麥菱]粉|食塩|剤|[ぁ-んァ-ヶ]{2}/.test(s)) s = s.replace(/[\/〃ノハ]?[{(｛]?[蔔]?夕\s*[一ー\-ˉˍ_‵`]+/g, "バター").replace(/[7７フア]\s*[一ー\-ˉˍ_]\s*[壬モ]\s*[〉)）>〕ン]\s*[FＦド]/g, "アーモンド");
     if ((s.match(/[ぁ-んァ-ヶ]/g) || []).length < 4) return s;
     s = s.replace(/[ \t]*[ヽ`ˋ][ \t]*/g, "、").replace(/(?<=[ァ-ヶ一卜二夕口]) (?=[ァ-ヶ一卜二夕口])/g, "");
     const c = [...s], kana = (x) => /[ァ-ヶー]/.test(x || ""), han = (x) => /[一-鿿]/.test(x || "") && !(x in KANA_LIKE);
@@ -1894,13 +2023,13 @@
       bmp = await createImageBitmap(file);
       if (request !== revision) return;
       bStatus(t().readingCode);
-      // 先用原本的方式讀；讀不到再找線條區塊、轉正與去模糊（barcode.js）
+      // 先用原本的方式讀，再由 barcode.js 確認；讀不到就找線條區塊、轉正與去模糊
       const c = document.createElement("canvas"), s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
       c.width = bmp.width * s; c.height = bmp.height * s;
       c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
       let code = await reader.decodeFromImageUrl(c.toDataURL("image/jpeg", 0.92)).then((r) => BarcodeTool.accept(r.getText()), () => null);
       if (request !== revision) return;
-      code ||= await BarcodeTool.find(ZXing, bmp, () => request === revision);
+      code = await BarcodeTool.find(ZXing, bmp, () => request === revision, code);
       if (request !== revision) return;
       if (!code) throw new Error("no barcode");
       lookupBarcode(code);
@@ -2094,7 +2223,7 @@
   function resetProduct() {
     photo.request++; $("#checkBtn").disabled = false;
     assist.reset();
-    state.lastCode = null;
+    state.lastCode = null; state.fixes = [];
     state.meta=null;
     $("#filmCheck").hidden=true; $("#filmTerms").replaceChildren();
     revision++; state.partial=false; photo.quality=null; photo.src?.close?.(); photo.src = null; state.weakRead = false; state.recheck = null;
@@ -2780,12 +2909,13 @@
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = T[el.dataset.i18nPh]));
     $("#langBtn").textContent = state.lang === "zh" ? "EN" : "中文";
     renderProfile(); renderSamples(); renderHistory(); updateScanBtn();
-    if (state.mode === "photo" && photo.src && !ocrBusy) { renderSteps(4); $("#reviewText").textContent = !$("#filmCheck").hidden ? T.filmReview : state.weakRead ? T.weakRead : T.review; }
+    if (state.mode === "photo" && photo.src && !ocrBusy) { renderSteps(4); $("#reviewText").textContent = !$("#filmCheck").hidden ? T.filmReview : (state.weakRead ? T.weakRead : T.review) + fixNote(); }
     if (state.lastResult) runCheck({ silent: true });
     else setBlob();
     if ($("#cardDlg").open) renderCard();
     $("#decode").textContent = T.decodeWord;
     updateHud();
+    Tour.refresh();
   }
   $("#langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh"; store.set("cl_lang", state.lang); applyLang();

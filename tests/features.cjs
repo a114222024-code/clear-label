@@ -130,10 +130,25 @@ const URL = process.env.APP_URL || "http://localhost:8765/";
         T.encode(code).forEach((v, i) => { if (v) g.fillRect(27 + i * 3, 10, 3, 150); });
         const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 1200; c.height = 900; x.fillStyle = "#b9c4bd"; x.fillRect(0, 0, 1200, 900); x.filter = "blur(1.8px)"; x.translate(620, 420); x.rotate(0.4); x.drawImage(s, -170, -85); return c;
       };
+      const liar = { ...ZX, BarcodeFormat: {}, MultiFormatReader: class { decode() { return { getText: () => "94989137" }; } }, BinaryBitmap: class {}, HybridBinarizer: class {}, GlobalHistogramBinarizer: class {}, HTMLCanvasElementLuminanceSource: class {} };
+      const plain = document.createElement("canvas"); plain.width = 600; plain.height = 400; { const q = plain.getContext("2d"); q.fillStyle = "#fff"; q.fillRect(0, 0, 600, 400); q.fillStyle = "#222"; q.font = "26px sans-serif"; q.fillText("成分：麵粉、砂糖、奶油", 60, 200); }
+      const short = await T.find(liar, plain);
       const blank = document.createElement("canvas"); blank.width = 900; blank.height = 700; const g = blank.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 700); g.fillStyle = "#222"; g.font = "28px sans-serif";
       for (let i = 0; i < 16; i++) g.fillText("成分：小麥粉、砂糖、棕櫚油 illlliil |||||| 1234567", 30, 50 + i * 40);
-      return { ok: T.valid("4710088802712"), bad: T.valid("4710088802713"), upce: T.variants("04252614"), read: await T.find(ZX, draw("4710088802712")), blank: await T.find(ZX, blank) };
+      return { ok: T.valid("4710088802712"), bad: T.valid("4710088802713"), upce: T.variants("04252614"), read: await T.find(ZX, draw("4710088802712")), blank: await T.find(ZX, blank), short };
     });
+    // 字形校正（glyph.js）：改對長得像的錯字；認得的、正常的文字都不動
+    const g = await p.evaluate(() => ({
+      fix: GlyphFix.correct("成分:麵扮、砂囍、大豆卵磷隱、醬滷、食鹽").text,
+      keep: GlyphFix.correct("成分:花生醬、胡椒粉、黑芝麻糊、牛奶、雞蛋、甜橙、蘿蔔糕、二號砂\n保存期限、有效日期、製造日期、原產地、公司地址、消費者服務").changes,
+      merged: GlyphFix.merge("成分:麵粉、鐾鑫、砂糖、食鹽", "成分:麵粉、花生醬、砂糖、食鹽"),
+      never: GlyphFix.merge("成分:麵粉、花生醬、砂糖", "成分:麵粉、鐾鑫鑒、砂糖"),
+    }));
+    assert.equal(g.fix, "成分:麵粉、砂糖、大豆卵磷脂、醬油、食鹽");
+    assert.deepEqual(g.keep, [], "正常文字不能被改");
+    assert.match(g.merged, /花生醬/, "第二次讀到的要補回來"); assert.match(g.never, /花生醬/, "已讀到的過敏原不能被亂碼蓋掉");
+    // 13 碼條碼不可被當成 8 碼：短碼要整條吻合
+    assert.equal(r.short, null, "引擎只回報片段時不能採用");
     assert.ok(r.ok && !r.bad, "檢查碼");
     assert.ok(r.upce.includes("042100005264"), "UPC-E 還原成 UPC-A");
     assert.equal(r.read, "4710088802712", "模糊又斜的條碼要讀得到");
