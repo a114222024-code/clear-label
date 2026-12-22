@@ -18,6 +18,7 @@ const URL = process.env.APP_URL || "http://localhost:8765/";
     // 標示健檢：警語有列小麥、牛奶
     assert.match(await p.textContent("#resultBody .label-check"), /警語有列出/);
     // 證據
+    await p.click("#resultBody .hit-fold > summary");
     await p.click("#resultBody .evidence summary");
     assert.match(await p.textContent("#resultBody .evidence"), /全脂奶粉/);
     // 配方改了：加了大豆卵磷脂，警語沒改

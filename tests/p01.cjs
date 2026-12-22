@@ -44,6 +44,7 @@ const assert=require("node:assert/strict"), path=require("node:path");
  ]){
    await p.fill("#ingredientText",input);
    await p.click("#checkBtn");
+   await p.evaluate(()=>{const f=document.querySelector(".hit-fold");if(f)f.open=true;});
    const hit=p.locator(input.includes("燕麥")?".hit[data-key=gluten]":".hit[data-key=hyperlipidemia]");
    assert.equal(await p.getAttribute(".verdict","data-state"),level,input);
    assert.equal((await hit.innerText()).includes("仍可能含少量反式脂肪"),note,input);
@@ -56,6 +57,7 @@ const assert=require("node:assert/strict"), path=require("node:path");
      await p.click("[data-close-explain]");
      if(input===base+"0 g"){
        await p.click("#langBtn");
+ await p.evaluate(()=>{const f=document.querySelector(".hit-fold");if(f)f.open=true;});
        assert.match(await hit.innerText(),/shortening may still contain/);
        await p.click("#langBtn");
      }
