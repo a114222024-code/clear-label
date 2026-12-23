@@ -314,7 +314,7 @@ const CONDITIONS = {
   milk: {
     group: "allergen",
     danger: ["milk", "lactose_free_milk", "skim_milk", "condensed_milk", "whey", "casein", "lactose", "butter", "cream", "cheese", "milk_fat"],
-    caution: ["custard", "nougat"],
+    caution: ["custard", "nougat", "pesto"],
   },
   egg: { group: "allergen", danger: ["egg", "albumen"], caution: ["lecithin", "custard", "nougat"] },
   gluten: { group: "allergen", danger: ["wheat", "gluten", "barley_malt", "rye"], caution: ["oat", "soy_sauce", "vegetable_protein", "bean_paste", "batter_mix", "worcester"] },
@@ -329,7 +329,7 @@ const CONDITIONS = {
   tree_nut: {
     group: "allergen",
     danger: ["almond", "walnut", "cashew", "hazelnut", "pistachio", "almond_milk", "nut"],
-    caution: ["pistachio_oil", "nougat"],
+    caution: ["pistachio_oil", "nougat", "pesto"],
   },
   sesame: { group: "allergen", danger: ["sesame", "sesame_oil"], caution: ["shacha"] },
   bee: { group: "allergen", danger: ["honey", "propolis", "royal_jelly"], caution: [] },
@@ -373,7 +373,7 @@ const MORE_NAMES = {
   palm_oil: "棕櫚硬脂|棕櫚液油|棕櫚仁硬脂|棕櫚油精|精製棕櫚油|精製棕櫚仁油|palm olein|palm stearin|palm kernel",
   animal_fat: "牛油|牛脂|羊脂|羊油|鴨油|鵝油|雞油|beef tallow|tallow|beef fat|duck fat|chicken fat|牛脂肪",
   vegetable_oil: "玄米油|米糠油|棉籽油|苦茶油|茶籽油|紅花籽油|玉米胚芽油|調合油|中鏈三酸甘油酯|mct oil",
-  starch: "太白粉|葛粉|日本太白粉|勾芡粉|蓮藕粉|綠豆澱粉|豌豆澱粉|小麥來源澱粉|醋酸澱粉|氧化澱粉|羥丙基澱粉|羥丙基磷酸二澱粉|乙醯化己二酸二澱粉|乙醯化磷酸二澱粉|磷酸二澱粉|辛烯基丁二酸鈉澱粉|預糊化澱粉|加工デンプン|でんぷん|デンプン|コーンスターチ",
+  starch: "酸化製澱粉|甘薯澱粉|地瓜澱粉|太白粉|葛粉|日本太白粉|勾芡粉|蓮藕粉|綠豆澱粉|豌豆澱粉|小麥來源澱粉|醋酸澱粉|氧化澱粉|羥丙基澱粉|羥丙基磷酸二澱粉|乙醯化己二酸二澱粉|乙醯化磷酸二澱粉|磷酸二澱粉|辛烯基丁二酸鈉澱粉|預糊化澱粉|加工デンプン|でんぷん|デンプン|コーンスターチ",
   salt: "鹽麴|鹽巴|低鈉鹽|塩こうじ",
   sodium: "麩酸鈉|琥珀酸二鈉|5'-次黃嘌呤核苷磷酸二鈉|5'-鳥嘌呤核苷磷酸二鈉|5'-核糖核苷酸二鈉|5'-核糖核苷磷酸二鈉|disodium inosinate|disodium guanylate|disodium 5'-ribonucleotides",
   sweetener: "赤藻醣醇|木醣醇|山梨醇|d-山梨醇|d-山梨醇液|異麥芽酮糖醇|乳糖醇|麥芽糖醇漿|甘露醇|糖精|糖精鈉|紐甜|愛德萬甜|甜菊糖苷|甜菊醣苷|甜菊糖|羅漢果糖苷|羅漢果萃取|羅漢果萃取物|羅漢果糖|阿洛酮糖|塔格糖|醋磺內酯鉀|steviol glycosides|allulose|acesulfame potassium|acesulfame k|saccharin|sodium saccharin|sucralose|neotame|isomalt|lactitol|monk fruit|還元水飴|サッカリンNa|ステビア",
@@ -408,6 +408,65 @@ const OTHER_NAMES = {
   name: "滷包|滷汁|滷味|高溫|蒲燒醬|布丁粉|調味粉|蔬菜調味粉|海鮮醬",
 };
 for (const [k, v] of Object.entries(MORE_NAMES)) ALIASES[k] = [...(ALIASES[k] || []), ...v.split("|")];
+
+/* v14.17 超商常買商品的原料寫法（依全家「食在購安心」公開原料整理，驗收用的另一半商品不參與）
+ *   STORE_NAMES：會影響判斷；STORE_OTHER：與過敏原、三高無關，但不認得就會被誤切（蛋胺酸≠蛋、三氯蔗糖≠糖）。 */
+const STORE_NAMES = {
+  condensed_milk: "加糖煉乳|加糖脫脂煉乳|全脂煉乳",
+  milk_fat: "無水乳脂肪|乳脂粉",
+  salt: "藻鹽|喜馬拉雅鹽|沙漠湖鹽",
+  whey: "去蛋白乳清|去鹽乳清粉|去鹽去蛋白乳清|脫鹽乳清",
+  milk: "酪乳|酪乳粉|酪乳油|全脂牛奶|乳蛋白質|乳清滲透物|生乳|生鮮乳|生牛乳|生羊乳|鮮乳油|優酪乳粉|白醬|奶油白醬|奶蓋|奶霜",
+  cheese: "起司紅醬|起司醬|起司餡|莫札瑞拉|馬茲瑞拉|馬自拉",
+  custard: "克林姆|克林姆餡|克林姆醬",
+  egg: "全雞蛋粉|雞蛋黃粉|玉子燒|厚蛋燒|溏心蛋|滷蛋|茶葉蛋|水煮蛋|白煮蛋|蛋皮|蛋絲|蛋酥|殺菌液蛋|液蛋|蛋液|千島醬|凱薩醬|塔塔醬|蛋糕粉",
+  albumen: "雞蛋白粉|卵白粉",
+  wheat: "餅乾|碎餅|餅乾碎|餅乾粉|餅乾脆粒|可可餅乾|威化餅|脆餅|麵糰混合粉|麵糰預拌粉|丹麥派司|湯種|麵種|麵種粉|老麵|杜蘭沙粒粉|杜蘭粗粒粉|彎管麵|貝殼麵|筆管麵|小麥來源|餅皮|派皮|塔皮|可頌|丹麥皮|鬆餅粉|蛋糕粉|漢堡皮|起酥皮",
+  gluten: "小麥麩蛋白|小麥水解蛋白|小麥蛋白質水解物|小麥蛋白水解物|水解小麥麵筋",
+  soy: "大豆水解蛋白|黃豆水解蛋白|大豆蛋白質水解物|大豆蛋白水解物|黃豆纖維|精離黃豆蛋白|分離黃豆蛋白|素雞|素肚|豆棗",
+  soy_sauce: "照燒醬|燒肉醬|蒲燒醬|和風醬|烏龍麵醬汁|滷包汁",
+  bean_paste: "辣瓣醬|韓式辣醬|韓式辣椒醬|苦椒醬|拌飯醬",
+  vegetable_protein: "水解蛋白|蛋白質水解物|蛋白水解物|植物蛋白水解物",
+  pesto: "青醬|羅勒青醬|pesto",
+  fish: "鱈魚卵|圓花鰹|大眼鯛|金線魚|九母魚|正鰹|魚類蛋白質水解物|魚抽出物|黑輪|甜不辣|天婦羅片|關東煮",
+  shrimp: "赤尾青|赤尾青蝦|蝦殼粉",
+  sweetener: "d-木糖醇|還原水飴|三氯蔗糖",
+  x_coriander: "胡荽|胡荽子|胡荽粉",
+  tapioca_starch: "木薯|木薯粉",
+  cinnamon: "油桂|油桂粉|玉桂|玉桂粉",
+  palm_oil: "棕櫚脂|軟棕油|棕梠油|棕梠仁油|未氫化棕櫚油|棕油|硬質棕油|軟質棕油|食用軟質棕油|棕櫚核仁油|棕仁油",
+  vegetable_oil: "牛油樹油|牛油樹脂|分餾牛油樹油|乳木果油|食用油|加工油脂|調製油脂|伊利伯脂|伊利柏脂|娑羅雙樹脂|印度鳳果脂|油菜籽油|精製油菜籽油|乳化油|脂肪抹醬",
+  animal_fat: "動物油|動物油脂",
+  lard: "豬脂",
+  sodium: "乳酸硬酯酸鈉|多磷酸鈉|聚磷酸鈉|偏磷酸鈉|焦磷酸鈉|酸性焦磷酸鈉|磷酸二氫鈉|磷酸氫二鈉|碳酸鈉|天門冬酸鈉|l-天門冬酸鈉|海藻酸鈉|硬脂醯乳酸鈉|甘草酸鈉|羧甲基纖維素納",
+  caramel_color: "醬色|普通焦糖|亞硫酸-銨鹽焦糖|銨鹽焦糖",
+  sugar: "葡萄糖果糖液糖|雙目糖|玉米糖漿固形物|調整糖|d-木糖|木糖|甘蔗液糖|甘蔗糖液|焦糖糖漿|麥芽膏",
+  x_pork: "豬腸衣|豬血糕|豬抽出物|豬肉抽出物|豬血漿蛋白|豬五花|豬排|豬腳|豬耳朵|肉燥",
+  x_beef: "牛抽出物|牛肉抽出物|牛骨抽出物",
+  x_chicken: "雞抽出物|雞肉抽出物|雞里肌",
+  x_capsicum: "雞心椒|彩椒|油性椒抽出物",
+};
+const STORE_OTHER = {
+  herb: "五加皮|枇杷葉|桔梗",
+  preserve: "矽樹脂|聚氧化乙烯|離子交換樹脂|矽藻土|消泡劑|乙烯二胺四醋酸二鈉鈣|植酸|食品製造用劑",
+  amino: "蛋胺酸|dl-蛋胺酸|甲硫胺酸|dl-甲硫胺酸|丙胺酸|dl-丙胺酸|氨基乙酸|氨基酸",
+  enzyme: "木聚醣酶|脂酶|磷脂酶|纖維酵素|蔗糖轉化酶|轉化酶|甘露聚酸酶|植物性凝乳酵素|麩醯胺轉胺酶|消化蛋白|酵母消化蛋白|乳桿菌|植物乳桿菌|植物乳酸桿菌|嗜酸乳桿菌|副乾酪乳桿菌|聚木糖酵素|聚木醣酵素|木聚糖酵素|糖化酵素|澱粉液化酵素|澱粉水解酵素|脂肪分解酵素|半纖維素酵素|葡萄糖氧化酵素|凝乳酵素|轉麩醯胺酸酶|酵素製劑",
+  gum: "塔拉膠|羅望子膠|諾華膠|阿拉伯樹膠|洋車前子|洋車前子纖維|膠質微結晶纖維素|木聚醣|聚木醣|聚糊精|聚葡萄糖|普魯蘭膠|異麥芽寡醣|異麥芽寡醣漿|麥芽寡糖|寡醣|海藻酸丙二醇|微結晶狀α-纖維素|膠基|口香糖膠|黃原膠|果粒",
+  emulsifier: "複合乳化劑|乳化安定劑|山梨醇酐三硬脂酸酯|三乙酸甘油酯|脂酸蔗糖酯|交酯化篦麻酸聚合甘油酯|油菜籽卵磷脂|聚山梨醇酐脂肪酸酯|聚山梨醇酐脂肪酸酯六十|聚山梨醇酐脂肪酸酯八十|脂肪酸山梨醇酊酯|脂肪酸蔗糖脂|脂肪酸甘油脂|琥珀酸甘油酯|單及雙脂肪酸甘油二乙醯酒石酸酯|交酯化蓖麻酸聚合甘油酯|葵花卵磷脂|葵花籽卵磷脂",
+  mineral: "礦物質|還原鐵|貝殼鈣|氧化鈣|未燒成鈣|本多酸鈣|多磷酸鉀|碳酸氫鉀|碳酸氫氨|磷脂酸銨|碳酸|磷酸鈣|偏磷酸鉀|磷酸二氫鉀|磷酸氫二鉀|鉀明礬|食用鉀明礬|滑石粉|碘化鉀|碘酸鉀",
+  acid: "葡萄糖酸–δ–內酯|葡萄糖酸 –δ–內酯|葡萄糖酸-δ內酯|烘焙改良劑|品質改良用劑",
+  color: "花青素|複合型花青素|紅甜菜色素|梔子紫|黃梔子|紫甘藍色素|植物胡蘿蔔素|色素|複方色素|婀娜多|婀娜多色素|胭脂樹|胭脂樹萃取物|胭脂樹紅|黃梔子色素|蟲漆酸|桃紅素",
+  spice: "桂枝|俄力岡|披薩草|巴西利|朝天椒|大茴|小茴|多香果|苦豆|馬芹子|肉荳蔻|小荳蔻|南薑|檸檬草|甘草素|調味油|調味醬|香辣粉|小辣粉|山奈|三奈|草果|眾香|眾香子|馬郁蘭|洋香菜|香芹|砂仁|白芷|甜辣醬|紅醬|香莢蘭|香莢蘭醛",
+  vegetable: "西芹|綠生菜|廣東a菜|櫛瓜|蕃薯|紅花櫻藻|酸黃瓜|蔬菜|筍尾|筍絲|芥菜|樹薯|四季豆|黃瓜|蘿蔓|蘿美|美生菜|紫高麗|紫高麗菜|豆芽|豆芽菜|結球萵苣|綜合蔬果汁|綜合蔬菜汁",
+  fruit: "莓果|莓果泥|黑莓果泥|濃縮黑莓果泥|巴西莓|巴西莓果|巴西莓果泥|濃縮巴西莓果泥|覆盆苺|圓柚|橘柚|桃濃縮汁|椰果|覆盆莓|甘蔗|綜合果汁|綜合莓果|綜合莓|綜合蔬果|濃縮蔬果|濃縮蔬菜|紅山楸|紅山楸梅|接骨木果|紅花",
+  drink: "博士茶|薰芬茶|雙茶|鐵觀音|鐵觀音茶|木柵鐵觀音茶|青茶|包種茶|四季春|四季春茶|金萱|金萱茶|高山烏龍|焙茶|茶枝|茶多酚|茶抽出物|瓜拿納",
+  grain: "穀類|白飯|麻糬|洋芋|米餅",
+  meat: "血清球蛋白|血漿蛋白|米血|米血糕|鴨血|米腸",
+  // 只說明「怎麼處理」的字，單獨出現時不是成分
+  process: "抽出物|萃取物|抽取物",
+};
+for (const [k, v] of Object.entries(STORE_NAMES)) ALIASES[k] = [...(ALIASES[k] || []), ...v.split("|")];
+for (const [k, v] of Object.entries(STORE_OTHER)) OTHER_NAMES[k] = OTHER_NAMES[k] ? OTHER_NAMES[k] + "|" + v : v;
 
 /* ------------------------------------------------------------------------
  * 合併擴充過敏原資料庫（allergens.js）：每一項變成標準詞 x_<id> 與一個可選的條件
@@ -570,7 +629,26 @@ const Lexicon = (() => {
         i += 1;
       }
     }
+    widen(low, out, text);
     return { text, tokens: out };
+  }
+
+  /* 「脫水青蔥」「胡蘿蔔抽出物」：前後只剩處理方式或形狀的字，就算同一項成分，顯示完整名稱。
+   * 只有延伸後剛好是整個詞才算；不改變判斷，也不碰「含、不含」這類會影響語意的字。 */
+  const PRE = /(?:^|[^一-鿿ぁ-んァ-ヶa-z0-9])((?:脫水|乾燥|冷凍|凍結|新鮮|濃縮|精製|精煉|精離|複方|食用|天然|無水|全粒|粗粒|細粒|細磨|即溶|低脂|高鈣|發酵|釀造|分離|殺菌|蒸餾|活性|硬質|軟質|完全|混合|混和|調合|臺灣|台灣|烤|烘焙|甜|紅|白|黑|烏|大|碘|湖|岩|海|錫蘭|阿薩姆|大吉嶺|伯爵)+)$/;
+  const SUF = /^((?:濃縮|風味|調味|複方|發酵|細)?(?:抽出物|抽出液|抽出粉|抽取物|萃取物|萃取液|萃取粉|萃取汁|萃液|萃|原汁|汁|液|漿|粉|粒|片|絲|丁|末|碎|碎片|泥|糊|塊|仁|葉|籽|皮|肉|乾|醬|餡|膏|精|油|果粒|屑|纖維|色素|香粉|製品|製劑|料)){1,2}(?=$|[^一-鿿ぁ-んァ-ヶa-z0-9])/;
+  function widen(low, out, text) {
+    let last = 0;
+    for (let k = 0; k < out.length;) {
+      const { start, end } = out[k]; let n = k; while (n < out.length && out[n].start === start) n++;
+      const p = low.slice(Math.max(last, start - 9), start).match(PRE), q = low.slice(end, end + 9).match(SUF);
+      const cjk = /[一-鿿]/, a = p ? start - p[1].length : start, b = q ? end + q[0].length : end;
+      if ((p || q) && cjk.test(low[start]) && !(n < out.length && out[n].start < b)) {
+        const free = (i) => i < 0 || i >= low.length || !/[一-鿿ぁ-んァ-ヶa-z0-9]/.test(low[i]);
+        if ((free(a - 1) || a === last && k) && (free(b) || n < out.length && out[n].start === b)) for (let j = k; j < n; j++) { out[j].start = a; out[j].end = b; out[j].text = text.slice(a, b).replace(/[ \t]*\r?\n[ \t]*/g, ""); }
+      }
+      last = out[n - 1].end; k = n;
+    }
   }
 
   /* 模糊比對：OCR 常把字認錯一兩個，用編輯距離找「長得很像」的詞 */
@@ -592,6 +670,14 @@ const Lexicon = (() => {
   const NUTRITION_HEAD = /(營養標示|營養成分|營養資訊|nutrition facts|nutrition information|nutritional information|栄養成分表示|栄養成分|영양정보|영양성분)/i;
   // 很常見、但剛好跟某個成分只差一個字的詞
   const FUZZY_STOP = new Set(["調味料", "調味劑", "香辛料", "蛋白質", "碳水化合物", "營養素", "原材料", "原料名", "製造商", "保存方法", "有效日期"]);
+  /* 「濃縮汁」和「濃縮乳」只差一個字，但差的正是關鍵字：去掉通用字後，剩下的字至少要對得上一個 */
+  const GENERIC = /濃縮|調味|發酵|綜合|複方|水解|精製|食用|天然|風味|脫脂|全脂|低脂|無鹽|冷凍|脂肪|蛋白|纖維|萃取|果汁|果仁|紅素|色素|青素|聚醣|澱粉|製品|植物|還原|果泥|巴西|貝殼/g;
+  function sameCore(seen, name) {
+    const core = name.replace(GENERIC, (m) => "＊".repeat(m.length));
+    if (!core.includes("＊") || /^＊+$/.test(core)) return true;
+    return [...core].some((c) => c !== "＊" && seen.includes(c));
+  }
+
   function fuzzyFind(rawText, wantedTokens, exactTokens) {
     // 已經精確比對到的字段先遮掉，只對「沒認出來」的剩餘文字做模糊比對
     const { text: normText, tokens } = tokenize(rawText);
@@ -629,6 +715,7 @@ const Lexicon = (() => {
         for (const sp of spans) {
           if (sp === p || FUZZY_STOP.has(sp) || /\d/.test(sp)) continue;
           if (Math.abs(sp.length-p.length) > (p.length >= 8 ? 2 : 1)) continue;
+          if (!latin && !sameCore(sp, p)) continue;
           const d = levenshtein(sp, p);
           if (d === 1 || (p.length >= 8 && d === 2)) {
             found.push({ token: tok, text: sp, guess: p });

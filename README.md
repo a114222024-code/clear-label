@@ -36,8 +36,9 @@ clear-label-web/
 ├── tests/            node tests/test_allergens.js、node tests/test_insight.js
 └── python/
     ├── train_model.py               訓練三種傳統模型、比較、匯出 model.js
-    ├── preprocessed_ingredients.csv 訓練資料（標準詞）
-    ├── raw_ingredients.csv          原始成分文字
+    ├── store_products.csv           訓練與驗收資料（420 項超商商品：標準成分＋營養標示，來源見產品文件）
+    ├── preprocessed_ingredients.csv 舊版 80 筆資料（只用來對照）
+    ├── raw_ingredients.csv          舊版原始成分文字
     └── requirements.txt
 ```
 
@@ -67,15 +68,16 @@ clear-label-web/
 | 旅行過敏卡 | 依使用者的選擇產生中、英、日、韓文的過敏卡（三高轉成「少鹽、無糖、少油」的請求），可複製、分享、全螢幕給店員看 | 範本與詞庫對照 |
 | 可安裝、可離線 | Service Worker 快取 App 本體；辨識程式與字型用過一次也會快取 | 網頁標準 |
 
-模型評估（`python train_model.py` 輸出，資料 80 筆）：
+模型評估（`python train_model.py` 輸出）。資料是 420 項超商商品，標籤由營養標示計算；336 項訓練、84 項驗收：
 
-| 模型 | 測試集準確率 | 測試集 Macro-F1 | 5 折交叉驗證 Macro-F1 |
+| 模型 | 5 折交叉驗證 Macro-F1 | 驗收組準確率 | 驗收組 Macro-F1 |
 |---|---|---|---|
-| LogisticRegression（上線用） | 75% | 0.69 | 0.68 |
-| LinearSVC | 80% | 0.72 | 0.66 |
-| MultinomialNB | 85% | 0.63 | 0.45 |
+| LogisticRegression（上線用） | 0.70 | 83.3% | 0.79 |
+| LinearSVC | 0.69 | 83.3% | 0.73 |
+| MultinomialNB | 0.52 | 82.1% | 0.56 |
+| 舊版（80 筆自訂標籤） | — | 53.6% | 0.43 |
 
-> 原本的模型「中度風險」類別召回率是 0（一筆都沒抓到）。加上 `class_weight="balanced"` 後準確率略降，但三個類別都抓得到，Macro-F1 從 0.55 提升到 0.68。資料只有 80 筆，報告中建議說明這是小樣本的參考值。
+> 單純貝氏準確率接近，但抓不到低風險商品，所以看 Macro-F1。低風險只有 20 項，這一級較不可靠。結果只作參考，不影響過敏原警告。
 
 ## 視覺風格：過敏原成分比對區
 

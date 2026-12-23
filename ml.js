@@ -59,5 +59,8 @@ const RiskModel = (() => {
     return { label: M.labels[best], proba, known: vec.size, contrib: contrib.slice(0, 6) };
   }
 
-  return { predict, analyze, ready: !!M, meta: M ? { metrics: M.metrics, n: M.n_samples, labels: M.labels } : null };
+  /* 訓練時只看「有哪些標準成分」：去掉重複，也不看過敏原延伸（x_）與一般名稱（k_） */
+  const doc = (tokens) => [...new Set(tokens)].filter((t) => t && !/^[xk]_/.test(t)).join(" ");
+
+  return { predict, analyze, doc, ready: !!M, meta: M ? { metrics: M.metrics, n: M.n_samples, labels: M.labels } : null };
 })();

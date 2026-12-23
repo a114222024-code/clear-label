@@ -38,9 +38,18 @@ const GlyphFix = (() => {
     const p = shape(a), q = shape(b); let s = 0; for (let i = 0; i < p.length; i++) s += p[i] * q[i];
     pairs.set(k, s); return s;
   }
+  /* 超商商品常見的複合寫法（v14.17，依公開原料統計） */
+  const MIX = (a, b) => a.split("|").flatMap((x) => b.split("|").map((y) => x + y));
+  const COMBO = [
+    ...MIX("蘋果|葡萄|白葡萄|紅葡萄|鳳梨|柳橙|檸檬|葡萄柚|芒果|草莓|藍莓|水蜜桃|百香果|芭樂|木瓜|番茄|蕃茄|胡蘿蔔|荔枝|蔓越莓|黑醋栗", "濃縮汁|濃縮果汁|汁"),
+    ...MIX("精製|氫化|完全氫化", "棕櫚油|棕櫚仁油|棕櫚核仁油|椰子油|大豆油|芥花油|油菜籽油|葵花油|豬油|牛油"),
+    ...MIX("脫水", "青蔥|高麗菜|紅蘿蔔|胡蘿蔔|酸菜|香菇|海帶芽|玉米|青江菜|蔬菜|豬肉片|牛肉片|雞肉片|豆皮"),
+    ...MIX("酵母|洋蔥|香菇|豬肉|雞肉|牛肉|豬|牛|雞|辣椒|紅椒|大蒜|綠茶|紅茶|咖啡|胡蘿蔔|番茄|海帶|柴魚|昆布", "抽出物|萃取物|抽出粉|萃取液|粉"),
+    ..."次黃嘌呤核苷磷酸二鈉|鳥嘌呤核苷磷酸二鈉|核糖核苷磷酸二鈉|抗壞血酸|天門冬酸鈉|風味調味料|醬油調味粉|豬肉風味粉|牛肉風味粉|雞肉風味粉|複方抗氧化劑|複方調味粉|複方香料粉|混合濃縮生育醇|大豆水解蛋白|水解植物蛋白|小麥水解蛋白|乳酸硬脂酸鈉|海藻酸丙二醇|琥珀酸甘油酯|脂肪酸聚合甘油酯|豆麥醬油|黃鰭鮪魚|正鰹|聚木糖酵素|脂肪分解酵素|澱粉水解酵素|澱粉液化酵素|半纖維素酵素|發酵小麥粉".split("|"),
+  ];
   function load() {
     names = new Map();
-    for (const n of new Set([...Lexicon.names(), ...WHOLE])) if (n.length > 1 && n.length < 15 && [...n].every((c) => CJK.test(c))) { if (!names.has(n.length)) names.set(n.length, []); names.get(n.length).push(n); }
+    for (const n of new Set([...Lexicon.names(), ...WHOLE, ...COMBO])) if (n.length > 1 && n.length < 15 && [...n].every((c) => CJK.test(c))) { if (!names.has(n.length)) names.set(n.length, []); names.get(n.length).push(n); }
   }
   /* 這一段最像哪個成分名稱；要夠像，而且要明顯贏過第二名 */
   function nearest(seg, fixed = []) {
@@ -56,6 +65,8 @@ const GlyphFix = (() => {
     return rank.slice(0, 2);
   }
   const HEAD = /^(?:.{0,2}(?:成分|原料|原科|原材料名|配料|內容物))[:：.]*/;
+  /* 這些字開頭的是新的一段，不和上一行接起來 */
+  const NEWLINE = /^(?:.{0,2}(?:成分|原料|原材料|配料|內容物)|品名|本產品|本品|過敏|致敏|淨重|重量|容量|內容量|營養|保存|有效|製造|產地|原產|注意|每[一份百]|含有)/;
   function accept(seg, [a, b]) {
     if (!a) return null;
     const lead = a.score - (b ? b.score : 0), n = seg.length;
@@ -64,8 +75,13 @@ const GlyphFix = (() => {
   }
   function correct(text) {
     if (!names) load();
-    const changes = [];
-    const lines = text.split("\n").map((line) => {
+    const changes = [], cuts = [];
+    // 「濃／縮汁」這種被換行切開的詞先接起來看（校正不改變字數，最後照原位置斷回去）
+    let flat = "";
+    text.split("\n").forEach((line, i, all) => {
+      if (i && CJK.test(all[i - 1].slice(-1)) && CJK.test(line[0] || "") && /[、，,(（]/.test(all[i - 1]) && !NEWLINE.test(line)) { cuts.push(flat.length); flat += line; } else flat += (i ? "\n" : "") + line;
+    });
+    const lines = flat.split("\n").map((line) => {
       if ((line.match(/[、，,]/g) || []).length < 1) return line;
       return line.replace(/[㐀-鿿ぁ-んァ-ヶー]{2,18}/g, (part) => {
         const head = (part.match(HEAD) || [""])[0], body = part.slice(head.length);
@@ -81,7 +97,9 @@ const GlyphFix = (() => {
         changes.push({ from: body, to }); return head + to;
       });
     });
-    return { text: lines.join("\n"), changes };
+    let out = lines.join("\n");
+    if (out.length === flat.length) for (const c of cuts.reverse()) out = out.slice(0, c) + "\n" + out.slice(c); else out = text;
+    return { text: out, changes: out === text ? [] : changes };
   }
   /* 兩次辨識合併：把成分一項一項對齊，同一項挑「詞庫認得比較完整」的那次；某次整項漏掉的也補回來 */
   const quality = (s) => { const x = s.replace(/[^\p{L}\p{N}]/gu, ""); if (!x) return 0; const t = Lexicon.tokenize(s); return Math.min(1, t.tokens.reduce((n, k) => n + t.text.slice(k.start, k.end).replace(/[^\p{L}\p{N}]/gu, "").length, 0) / x.length); };

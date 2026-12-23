@@ -121,5 +121,25 @@ ok(!Lexicon.fuzzyFind("含麩質及其製品、豆製品",["milk"],[]).length,"�
   ok(!wrong.length, `判讀案例 ${cases.length} 條` + wrong.map(([raw, key, want]) => `\n   ${key} 應 ${want} 得 ${judge(raw, key)}：${raw}`).join(""));
 }
 
+// v14.17 修飾詞延伸：顯示完整名稱，但不吃掉「含、不含」，也不把相鄰成分黏在一起
+{
+  const names = (raw) => Lexicon.tokenize(raw).tokens.map((t) => t.text).join("|");
+  ok(/脫水青蔥/.test(names("脫水青蔥、鹽")) && /胡蘿蔔抽出物/.test(names("胡蘿蔔抽出物")), "處理方式與形狀算同一項成分");
+  ok(!/含/.test(names("含牛奶、不含花生")) && ctxOf("不含牛奶粉、糖", "牛奶粉") !== "", "含、不含不併入成分名稱");
+  ok(names("芝麻醬油、糖").includes("醬油") || names("芝麻醬油、糖").includes("芝麻醬"), "相鄰成分不被整串吃掉");
+  ok(Lexicon.fuzzyFind("芝痲醬、美乃茲", ["sesame", "x_egg_more"], []).length === 2, "真正的錯字仍會提示");
+}
+
+// v14.17 風險模型：網頁推論要和訓練程式一致；重複與延伸詞不影響結果
+{
+  eval(["model.js", "ml.js"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + ";global.RiskModel=RiskModel;");
+  const rows = fs.readFileSync(path.join(root, "python/store_products.csv"), "utf8").trim().split("\n").slice(1).map((l) => l.split(","));
+  const LIM = { food: [[5, 22.5], [1.5, 5], [3, 17.5], [120, 600]], drink: [[2.5, 11.25], [0.75, 2.5], [1.5, 8.75], [120, 300]] };
+  const real = (r) => { const v = r.slice(4, 8).map(Number), L = LIM[r[3]]; return v.some((x, i) => x > L[i][1]) ? "high_risk" : v.every((x, i) => x <= L[i][0]) ? "safe" : "moderate_risk"; };
+  const test = rows.filter((r) => r[2] === "test"), hit = test.filter((r) => RiskModel.predict(r[8].trim()).label === real(r)).length;
+  ok(rows.length === 420 && Math.abs(hit / test.length - RiskModel.meta.metrics.LogisticRegression.accuracy) < 0.001, `風險模型驗收組 ${hit}/${test.length}，與 Python 結果相同`);
+  ok(RiskModel.doc(["sugar", "x_fish_more", "k_gum:果膠", "sugar", "milk"]) === "sugar milk", "模型只看標準成分");
+}
+
 console.log(fail ? `\n${fail} 項失敗` : "\n全部通過");
 process.exit(fail ? 1 : 0);
