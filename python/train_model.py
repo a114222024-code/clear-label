@@ -1,17 +1,19 @@
 """
-安心成分 CLEAR LABEL — 傳統機器學習模型訓練與匯出
+安心成分 CLEAR LABEL — 傳統機器學習模型訓練與匯出（v14.17）
 ================================================
-流程：TF-IDF（1~2 gram）→ 比較三種傳統分類器 → 以 Logistic Regression 作為上線模型
-→ 把詞彙表、IDF、權重匯出成 ../model.js，讓網頁在瀏覽器裡直接做推論。
+資料：store_products.csv，420 項便利商店實際販售的商品（公開的原料與營養標示）
+標籤：由營養標示計算，不靠人工判斷（英國食品標準局的紅綠燈門檻，飲料用飲料門檻）
+      任一項（糖、飽和脂肪、脂肪、鈉）偏高 → high_risk；四項都低 → safe；其餘 → moderate_risk
+流程：只看「成分有哪些」→ TF-IDF → 比較三種傳統分類器 → 上線模型用 Logistic Regression
+      → 匯出詞彙表、IDF、權重到 ../model.js，網頁直接在瀏覽器推論。
 
-全程只使用傳統機器學習（線性模型 / 單純貝氏），沒有任何神經網路或深度學習。
+全程只使用傳統機器學習（線性模型／單純貝氏），沒有任何神經網路或深度學習。
 
 執行方式：
-    pip install pandas numpy scikit-learn
+    pip install -r requirements.txt
     python train_model.py
 """
 import json
-import pickle
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +21,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
@@ -27,117 +29,78 @@ from sklearn.svm import LinearSVC
 HERE = Path(__file__).resolve().parent
 LABEL_NAMES = ["safe", "moderate_risk", "high_risk"]
 
-# 網頁端會用同樣的規則重現 TF-IDF，所以這裡的參數要和 index.html 的 JS 一致：
-#   - 預設 token_pattern：(?u)\b\w\w+\b（底線算字元，所以 palm_oil 是一個詞）
-#   - lowercase=True、smooth_idf=True、norm="l2"、sublinear_tf=False
-VEC_PARAMS = dict(ngram_range=(1, 2))
-# 資料只有 80 筆且 moderate_risk 很少，用 class_weight="balanced" 補償類別不平衡
-LR_PARAMS = dict(max_iter=2000, C=3.0, class_weight="balanced", random_state=42)
+# 每 100 公克（毫升）的門檻：(低於等於算低, 高於算高)。鈉由食鹽 0.3 g／1.5 g 換算，單位毫克
+LIMITS = {
+    "food": {"sugar": (5, 22.5), "satfat": (1.5, 5), "fat": (3, 17.5), "sodium": (120, 600)},
+    "drink": {"sugar": (2.5, 11.25), "satfat": (0.75, 2.5), "fat": (1.5, 8.75), "sodium": (120, 300)},
+}
+# 網頁端（ml.js）用同樣規則重現：預設 token_pattern、小寫、smooth_idf、L2 正規化
+VEC_PARAMS = dict(ngram_range=(1, 1))
+LR_PARAMS = dict(max_iter=3000, C=3.0, class_weight="balanced", random_state=42)
 
 
-def extract_top_features(vectorizer, model, top_n=8):
-    names = np.array(vectorizer.get_feature_names_out())
-    if not hasattr(model, "coef_"):
-        return {}
-    out = {}
-    for idx, label in enumerate(LABEL_NAMES):
-        w = model.coef_[idx]
-        top = np.argsort(w)[::-1][:top_n]
-        out[label] = [{"token": str(names[i]), "weight": round(float(w[i]), 4)} for i in top]
-    return out
+def label_of(row):
+    """依營養標示算出 0（低）、1（中）、2（高）"""
+    limits = LIMITS[row["kind"]]
+    if any(row[k] > high for k, (_, high) in limits.items()):
+        return 2
+    return 0 if all(row[k] <= low for k, (low, _) in limits.items()) else 1
+
+
+def scores(y_true, pred):
+    """準確率與 Macro-F1（三個等級同樣重要）"""
+    return accuracy_score(y_true, pred), f1_score(y_true, pred, average="macro", zero_division=0)
 
 
 def main():
-    df = pd.read_csv(HERE / "preprocessed_ingredients.csv")
-    X = df["cleaned_tokens"].fillna("")
-    y = df["label_code"]
+    df = pd.read_csv(HERE / "store_products.csv", dtype={"item_no": str}).fillna({"tokens": ""})
+    df["label"] = df.apply(label_of, axis=1)
+    train, test = df[df.split == "train"], df[df.split == "test"]
+    print(f"訓練 {len(train)} 項 {np.bincount(train.label)}｜驗收 {len(test)} 項 {np.bincount(test.label)}（低／中／高）")
 
-    # ---------- 1. 留出測試集，比較三種傳統模型 ----------
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.25, random_state=42, stratify=y
-    )
+    # ---------- 1. 比較三種傳統模型：訓練組內 5 折交叉驗證，再用沒看過的驗收組測一次 ----------
     candidates = {
         "LogisticRegression": LogisticRegression(**LR_PARAMS),
         "LinearSVC": LinearSVC(class_weight="balanced", random_state=42),
         "MultinomialNB": MultinomialNB(),
     }
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    model_results = {}
-    print("模型比較（測試集 25% ＋ 5-fold 交叉驗證）")
+    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    metrics, fitted = {}, {}
     for name, clf in candidates.items():
-        vec = TfidfVectorizer(**VEC_PARAMS)
-        clf.fit(vec.fit_transform(X_train), y_train)
-        pred = clf.predict(vec.transform(X_test))
-        cv_f1 = cross_val_score(
-            make_pipeline(TfidfVectorizer(**VEC_PARAMS), clf), X, y, cv=cv, scoring="f1_macro"
-        )
-        model_results[name] = {
-            "accuracy": float(accuracy_score(y_test, pred)),
-            "macro_f1": float(f1_score(y_test, pred, average="macro", zero_division=0)),
-            "cv_macro_f1": float(cv_f1.mean()),
-            "confusion_matrix": confusion_matrix(y_test, pred).tolist(),
-            "classification_report": classification_report(
-                y_test, pred, target_names=LABEL_NAMES, zero_division=0
-            ),
-            "top_features": extract_top_features(vec, clf),
-        }
-        r = model_results[name]
-        print(f"  [{name:18s}] Acc {r['accuracy']:.2%} | Macro-F1 {r['macro_f1']:.3f} | CV Macro-F1 {r['cv_macro_f1']:.3f}")
+        pipe = make_pipeline(TfidfVectorizer(**VEC_PARAMS), clf)
+        cv_acc, cv_f1 = scores(train.label, cross_val_predict(pipe, train.tokens, train.label, cv=folds))
+        pipe.fit(train.tokens, train.label)
+        acc, f1 = scores(test.label, pipe.predict(test.tokens))
+        fitted[name] = pipe
+        metrics[name] = {"accuracy": round(acc, 4), "macro_f1": round(f1, 4), "cv_accuracy": round(cv_acc, 4), "cv_macro_f1": round(cv_f1, 4)}
+        print(f"  [{name:18s}] 交叉驗證 準確率 {cv_acc:.1%} Macro-F1 {cv_f1:.3f} | 驗收組 準確率 {acc:.1%} Macro-F1 {f1:.3f}")
 
-    print("\nLogisticRegression 測試集報告：")
-    print(model_results["LogisticRegression"]["classification_report"])
+    # ---------- 2. 對照：舊版模型（80 筆自訂標籤）在同一批驗收商品上的成績 ----------
+    old = pd.read_csv(HERE / "preprocessed_ingredients.csv")
+    old_pipe = make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), LogisticRegression(max_iter=2000, C=3.0, class_weight="balanced", random_state=42))
+    old_acc, old_f1 = scores(test.label, old_pipe.fit(old.cleaned_tokens.fillna(""), old.label_code).predict(test.tokens))
+    print(f"  [舊版 80 筆            ] 驗收組 準確率 {old_acc:.1%} Macro-F1 {old_f1:.3f}")
 
-    # ---------- 2. 用全部資料訓練上線模型 ----------
-    vectorizer = TfidfVectorizer(**VEC_PARAMS)
-    X_all = vectorizer.fit_transform(X)
-    final_clf = LogisticRegression(**LR_PARAMS).fit(X_all, y)
-
-    with open(HERE / "model_artifacts.pkl", "wb") as f:
-        pickle.dump(
-            {
-                "vectorizer": vectorizer,
-                "classifier": final_clf,
-                "model_results": model_results,
-            },
-            f,
-        )
-
-    # ---------- 3. 匯出給網頁用的 model.js ----------
-    vocab = {k: int(v) for k, v in vectorizer.vocabulary_.items()}
+    # ---------- 3. 匯出上線模型 ----------
+    vectorizer, model = fitted["LogisticRegression"].steps[0][1], fitted["LogisticRegression"].steps[1][1]
+    pred = model.predict(vectorizer.transform(test.tokens))
+    print(classification_report(test.label, pred, target_names=LABEL_NAMES, zero_division=0))
+    print(confusion_matrix(test.label, pred))
     export = {
         "labels": LABEL_NAMES,
-        "classes": [int(c) for c in final_clf.classes_],
-        "vocab": vocab,
+        "classes": [int(c) for c in model.classes_],
+        "vocab": {k: int(v) for k, v in vectorizer.vocabulary_.items()},
         "idf": [round(float(v), 6) for v in vectorizer.idf_],
-        "coef": [[round(float(v), 6) for v in row] for row in final_clf.coef_],
-        "intercept": [round(float(v), 6) for v in final_clf.intercept_],
-        "metrics": {
-            name: {
-                "accuracy": round(r["accuracy"], 4),
-                "macro_f1": round(r["macro_f1"], 4),
-                "cv_macro_f1": round(r["cv_macro_f1"], 4),
-            }
-            for name, r in model_results.items()
-        },
-        "n_samples": int(len(df)),
+        "coef": [[round(float(v), 6) for v in row] for row in model.coef_],
+        "intercept": [round(float(v), 6) for v in model.intercept_],
+        "metrics": metrics,
+        "n_samples": int(len(train)),
     }
-    out_path = HERE.parent / "model.js"
-    out_path.write_text(
-        "// 由 python/train_model.py 自動產生，請勿手動修改\n"
-        "window.CLEAR_MODEL = " + json.dumps(export, ensure_ascii=False) + ";\n",
+    (HERE.parent / "model.js").write_text(
+        "// 由 python/train_model.py 自動產生，請勿手動修改\nwindow.CLEAR_MODEL = " + json.dumps(export, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )
-
-    # 匯出幾筆 Python 的預測機率，讓 test_parity.js 檢查網頁推論是否和 sklearn 一致
-    probe = list(X[:10]) + ["sugar palm_oil salt", "water green_tea", "milk butter egg"]
-    (HERE / "parity_cases.json").write_text(
-        json.dumps(
-            [{"text": t, "proba": final_clf.predict_proba(vectorizer.transform([t]))[0].tolist()} for t in probe],
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    print(f"已輸出 {out_path.name}（詞彙 {len(vocab)} 個）與 model_artifacts.pkl")
+    print(f"已輸出 model.js（詞彙 {len(export['vocab'])} 個）")
 
 
 if __name__ == "__main__":

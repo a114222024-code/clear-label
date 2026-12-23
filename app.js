@@ -86,7 +86,7 @@
       textBlock: "成分標示", recognized: "共認出 {n} 種成分", legDanger: "建議避免", legCaution: "需要留意", legOther: "已認出的成分",
       hitsBlock: "逐項說明", sevDanger: "避免", sevCaution: "留意", guessPrefix: "疑似", fromDb: "商品資料庫標示含此過敏原",
       customReason: "你自訂要避開的成分。",
-      mlTitle: "食品模型參考（不適用於非食品）", mlDesc: "用 {n} 筆標註資料訓練的邏輯斯迴歸模型，只看成分組成，不看你的個人設定。",
+      mlTitle: "食品模型參考（不適用於非食品）", mlDesc: "用 {n} 項超商商品的營養標示訓練的邏輯斯迴歸模型，只看有哪些成分，不看你的個人設定。",
       mlLabels: { safe: "低風險", moderate_risk: "中度", high_risk: "高風險" }, mlWhy: "影響判斷最多的成分：", mlUp: "↑ 風險", mlDown: "↓ 風險",
       mlFoot: "模型 5 折交叉驗證 Macro-F1 {f1}。資料量小，僅供參考。", mlUnknown: "認得的成分太少，模型無法判斷。",
       historyDesc: "只存在這台裝置的瀏覽器裡。", clearAll: "全部清除", historyEmpty: "還沒有紀錄。", again: "再看一次", remove: "刪除",
@@ -178,7 +178,7 @@
       textBlock: "Ingredient list", recognized: "{n} ingredients recognized", legDanger: "Avoid", legCaution: "Watch", legOther: "Recognized",
       hitsBlock: "Details", sevDanger: "Avoid", sevCaution: "Watch", guessPrefix: "Possibly", fromDb: "Listed as an allergen in the product database",
       customReason: "An ingredient you asked to avoid.",
-      mlTitle: "Food model only · not for non-food products", mlDesc: "Logistic regression trained on {n} labeled products. It looks only at the ingredients, not your profile.",
+      mlTitle: "Food model only · not for non-food products", mlDesc: "Logistic regression trained on the nutrition labels of {n} convenience-store products. It looks only at the ingredients, not your profile.",
       mlLabels: { safe: "Low", moderate_risk: "Moderate", high_risk: "High" }, mlWhy: "Ingredients that mattered most:", mlUp: "↑ risk", mlDown: "↓ risk",
       mlFoot: "5-fold cross-validated macro-F1 {f1}. Small dataset; for reference only.", mlUnknown: "Too few known ingredients for the model to judge.",
       historyDesc: "Stored only in this browser.", clearAll: "Clear all", historyEmpty: "No checks yet.", again: "View again", remove: "Delete",
@@ -2250,11 +2250,11 @@
     const negR = Insight.negRanges(text), maybeR = Insight.maybeRanges(text);
     for (const tk of tokens) tk.ctx = Insight.inRanges(tk.start, negR) ? "neg" : Insight.inRanges(tk.start, maybeR) ? "maybe" : "";
     // 僅把直接列出的烤酥油分開判讀，其他氫化油仍使用原規則。
-    const zeroShortening = tokens.some(tk => !tk.ctx && tk.token === "trans_fat" && tk.text === "烤酥油")
+    const zeroShortening = tokens.some(tk => !tk.ctx && tk.token === "trans_fat" && /^(?:食用|精製)?烤酥油$/.test(tk.text))
       && Insight.zeroTransFat(rawText);
     if (zeroShortening) {
       for (const tk of tokens) {
-        if (tk.ctx || tk.token !== "trans_fat" || tk.text !== "烤酥油") continue;
+        if (tk.ctx || tk.token !== "trans_fat" || !/^(?:食用|精製)?烤酥油$/.test(tk.text)) continue;
         tk.originalToken = tk.token;
         tk.token = "shortening_zero";
       }
@@ -2368,7 +2368,7 @@
     // 認不出成分時絕對不能說「安全」：沒有命中又品質差，就是「無法判斷」
     const verdict = !nSel ? "none" : hits.some((h) => h.sev === "danger") ? "danger" : hits.length ? "caution" : quality.poor || dietSkipped ? "unknown" : "safe";
     hits.sort((a, b) => (a.sev === b.sev ? (a.onlyMaybe === b.onlyMaybe ? 0 : a.onlyMaybe ? 1 : -1) : a.sev === "danger" ? -1 : 1));
-    const ml = !care && profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token).join(" ")) : null;
+    const ml = !care && profile===state.profile && !quality.poor && tokens.length ? RiskModel.predict(RiskModel.doc(tokens.filter((x) => x.ctx === "").map((x) => x.originalToken || x.token))) : null;
     const maybeTexts = [...maybe.values()], negTexts = [...negated.values()];
     return { text, tokens, present, maybe, negated, maybeTexts, negTexts, hits, verdict, ml, tokenSev, tokenConds, customSpans, excludedTerms, nutrition, dietSkipped, daily: care || state.source === 'photo' && quality.poor ? [] : LabelData.daily(rawText), maybeR, quality };
   }

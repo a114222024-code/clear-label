@@ -1,0 +1,421 @@
+item_no,name,split,kind,sugar,satfat,fat,sodium,tokens
+3110017,麥香紅茶375ml,train,drink,9.07,0,0,13.87,water sugar barley_malt flavor sodium baking_soda ascorbic_acid
+3120173,麥香綠茶375ml,test,drink,6.51,0,0,6.93,water sugar barley_malt extract green_tea jasmine_tea ascorbic_acid sodium flavor baking_soda
+3140436,麥香奶茶375ml,train,drink,8.69,0.21,0.21,17.07,water sugar milk skim_milk flavor baking_soda ascorbic_acid sodium barley_malt extract
+3140218,麥香阿薩姆奶茶,test,drink,7,0.5,0.6,12,condensed_milk milk sugar water baking_soda flavor barley_malt extract
+2912105,純喫茶紅茶650ml,train,drink,7.02,0,0,14.15,water sugar barley_malt ascorbic_acid sodium flavor baking_soda
+2912119,純喫茶綠茶650ml,test,drink,4.8,0,0,8.92,water sugar green_tea jasmine_tea ascorbic_acid baking_soda
+2912355,純喫茶檸檬紅茶650ml,train,drink,8.18,0,0,7.08,water sugar lemon citric_acid ascorbic_acid flavor
+3120214,茶裏王日式綠茶,test,drink,0,0,0,12,water green_tea extract salt flavor ascorbic_acid sodium baking_soda
+3110203,茶裏王英式紅茶,train,drink,4.2,0,0,6,extract sugar water ascorbic_acid sodium baking_soda flavor
+3120264,原萃日式綠茶,test,drink,0,0,0,8.97,green_tea water baking_soda ascorbic_acid sodium
+3130075,原萃鐵觀音,train,drink,0,0,0,8.97,water ascorbic_acid sodium baking_soda
+3110049,御茶園特上檸檬茶,test,drink,8.22,0,0,13.09,water sugar lemon green_tea citric_acid sodium flavor starch palm_oil
+3120800,御茶園特撰日式綠茶,train,drink,0,0,0,10,water ascorbic_acid baking_soda
+2910367,義美錫蘭紅茶,test,drink,6.4,0,0,7,water sugar
+3140109,立頓萃香奶綠,train,drink,3.59,0.6,0.79,23.93,water sugar milk trans_fat coconut_oil casein sodium green_tea lactic_acid baking_soda ascorbic_acid sweetener sucralose flavor
+1398655,原萃鍋煮風味麥茶,test,drink,0,0,0,13,water barley_malt baking_soda ascorbic_acid sodium
+2930416,貝納頌經典拿鐵,train,drink,7.79,2,2.9,50,water extract milk sugar lecithin flavor caramel_color baking_soda
+2930816,左岸咖啡館拿鐵咖啡,test,drink,9.08,2.29,3.08,75,extract milk sugar water lactic_acid sodium baking_soda flavor
+2932563,純萃喝重乳拿鐵,train,drink,8.91,2.11,3.42,49.09,barley_malt butter milk sugar water citric_acid baking_soda lactic_acid sodium flavor
+2930343,貝納頌經典曼特寧,test,drink,7.59,1.41,2.1,48.97,water extract sugar lecithin milk flavor baking_soda
+3310304,香濃咖啡拿鐵,train,drink,5.32,0.52,0.91,63.61,water sugar milk butter dextrin flavor salt lactose baking_soda citric_acid sodium cellulose_gum xanthan_gum
+0110474,大熱濃靜岡抹茶拿鐵,test,food,8.27,0.75,1.16,35.25,milk water
+3310059,伯朗咖啡,train,drink,7.08,0.42,0.58,40,sugar soy_lecithin skim_milk milk water extract baking_soda
+3310481,咖啡廣場330ml,test,drink,9.1,0.1,0.2,48,water sugar milk salt starch casein baking_soda flavor
+3310990,韋恩特濃咖啡,train,drink,5.31,0.31,0.5,30.94,green_tea maltodextrin milk sugar water carrageenan casein sodium flavor baking_soda
+2940081,統一陽光無加糖高纖豆漿,train,drink,0.8,0.3,1.9,22,salt soy water
+2940227,統一陽光黃金豆豆漿,test,drink,4.8,0.4,2.1,27,salt sugar soy water
+2940168,光泉無加糖鮮豆漿,train,drink,0.7,0.3,1.8,11,water soy
+2940031,光泉鮮豆漿,test,drink,5.2,0.3,2,18,sugar soy water
+2940295,光泉黑芝麻鮮豆漿,train,drink,5.5,0.4,2,13,water sugar sesame soy carrageenan dextrose
+2940522,義美古早傳統低糖豆奶,test,drink,2.45,0.28,1.75,8.25,soy water sugar
+2710016,林鳳營全脂鮮乳936ml,train,drink,4.79,2.42,3.71,45,milk
+2720122,瑞穗全脂鮮奶290ml,test,drink,4.79,2.59,3.69,42.07,milk
+2710066,光泉全脂鮮乳1857ml,train,drink,4.81,2.49,3.72,44.91,milk
+2821308,瑞穗蘋果牛奶,test,drink,11.4,1.4,2,63,salt milk water sugar flavor cellulose_gum sodium vegetable_oil citric_acid tocopherols
+2820239,光泉木瓜牛乳,train,drink,7.7,1.1,1.8,75,water milk sugar flavor salt cellulose_gum baking_soda sodium
+2820811,光泉麥芽牛乳,test,drink,7.21,0.79,2,67.93,salt water milk sugar butter barley_malt caramel_color sodium baking_soda flavor
+2820334,光泉果汁牛乳,train,drink,8.9,1.31,1.9,36.9,milk water sugar butter sodium flavor sunflower_oil tocopherols
+2860041,養樂多,test,drink,13.6,0,0,20,sugar skim_milk water flavor
+2860532,統一多多活菌發酵乳原味,train,drink,12.94,0,0,35.88,yeast_extract cheese lactic_acid water sugar skim_milk milk flavor
+2860037,活益比菲多發酵乳原味,test,drink,12.91,0,0,10.62,water dextrose milk sugar lactic_acid flavor extract
+2850094,光泉原味優酪乳,train,drink,6.9,1.6,2.5,51,water milk sugar whey lactic_acid
+1048565,林鳳營藍莓特濃重乳優格,test,food,11.38,2.23,3.23,56.92,whey milk sugar water lactic_acid maltodextrin
+2620360,大粒果實葡萄蘆薈優格,train,food,14.4,1.6,2.6,44,lactic_acid sugar gelatin milk water citric_acid aloe_vera flavor maltodextrin
+2620283,福樂頂級希臘式優格,test,food,6.52,2.52,3.78,51.11,milk milk_fat whey water sugar
+0800778,光泉紫米燕麥糙米漿,train,drink,5.89,0.29,1.31,18.13,water sugar peanut oat brown_rice xanthan_gum citric_acid tocopherols
+3320197,可口可樂PET,train,drink,10.6,0,0,6,sugar water flavor phosphoric_acid caramel_color caffeine
+3321561,可樂ZERO,test,drink,0,0,0,9,water citric_acid sodium sweetener sucralose caramel_color phosphoric_acid flavor caffeine
+3321707,百事可樂,train,drink,11.4,0,0,4,water sugar flavor caramel_color phosphoric_acid caffeine
+3320206,雪碧汽水,test,drink,8.6,0,0,10,sugar water citric_acid flavor sweetener sucralose sodium
+3320179,黑松沙士,train,drink,10,0,0,4,sugar sparkling water citric_acid flavor
+3320333,芬達汽水橘子口味,test,drink,8,0,0,2,sugar water flavor citric_acid vegetable_oil sweetener sucralose
+3320747,維大力汽水,train,drink,8.21,0,0,7.88,sugar water citric_acid sodium ascorbic_acid flavor
+3420068,舒跑運動飲料,test,drink,6.71,0,0,42.03,sodium dextrose sugar water flavor vegetable_oil citric_acid ascorbic_acid salt
+3420072,寶礦力水得,train,drink,6.1,0,0,48.97,water sugar fruit_juice_concentrate sodium citric_acid ascorbic_acid flavor msg
+3410289,FIN深海補給飲料,test,drink,4.14,0,0,37.93,water sugar sodium flavor ascorbic_acid citric_acid vegetable_oil
+2921851,波蜜一日蔬果100％紫色蔬果汁,train,drink,10.6,0,0,20,celery carrot water cucumber lemon
+2920350,果汁時刻鮮摘柳橙綜合果汁,test,drink,10.1,0,0,20,water
+2920255,義美酸梅湯,train,drink,12.2,0,0,6.5,water extract hibiscus sugar licorice
+3220212,C&C檸檬風味氣泡飲,test,drink,9.72,0,0,21.2,sparkling sugar lemon water dextrin citric_acid sodium flavor ascorbic_acid
+0612008,鮪魚飯糰,train,food,0.83,0.83,4.13,184.4,fish extract carrot white_rice onion sesame_oil soy_sauce sugar vinegar soy citric_acid seaweed sodium lactose salt soybean_oil egg sweetener starch xanthan_gum water rapeseed_oil
+1234683,經典肉鬆飯糰,test,food,2.21,1.15,5.1,244.23,seaweed water sesame salt scallion ginger soybean_oil lard soy_sauce wheat egg xanthan_gum sweetener dextrin sodium starch palm_oil white_rice soy citric_acid sugar licorice cinnamon coconut_oil yeast rapeseed_oil vinegar
+1269470,兩粒飯糰,train,food,0.7,0.7,4.1,331,fish sugar
+0558422,鹽蔥燒肉飯糰,test,food,0,0.56,2.96,332.41,seaweed water salt sesame black_pepper wheat chili soy extract chicken yeast maltodextrin starch animal_fat vegetable_protein dextrin citric_acid sugar soy_sauce vinegar sesame_oil rapeseed_oil scallion ginger garlic onion soybean_oil white_rice sodium egg baking_soda
+0615010,雞肉飯飯糰,train,food,1.01,0.46,3.3,277.06,white_rice palm_oil chili sodium chicken lecithin lactose egg seaweed maltodextrin soy_sauce water salt soy citric_acid sugar vinegar lard rapeseed_oil yeast_extract dextrose sweetener licorice sesame_oil soybean_oil starch
+1108529,明太子龍蝦風味沙拉飯糰,test,food,0.94,0.94,4.25,326.42,seaweed soy citric_acid sugar chili salt flavor egg water fish soybean_oil baking_soda black_pepper vinegar starch glutinous_rice dextrose white_rice whey dextrin sodium extract crab yeast sweetener rapeseed_oil
+0909839,碳烤燒肉飯飯糰,train,food,2.04,0.83,2.69,312.96,water white_rice soy_sauce sugar salt garlic starch xanthan_gum wheat soybean_oil extract rapeseed_oil vinegar caramel_color flavor tocopherols cinnamon seaweed soy citric_acid baking_soda sodium egg
+1195097,北海道秋鮭親子飯糰,test,food,0,0.76,4.67,267.62,water seaweed vinegar sugar soy citric_acid fish lactose sodium salt soybean_oil egg xanthan_gum sweetener white_rice dextrose dextrin starch baking_soda extract lactic_acid soy_sauce wheat glutinous_rice vegetable_protein msg rapeseed_oil
+1231249,經典火腿玉米蛋三明治,train,food,1.88,3.48,12.75,562.32,sugar soybean_oil trans_fat soy_lecithin gluten wheat salt vegetable_oil albumen dextrin rapeseed_oil dextrose starch yeast extract sodium egg cured_ham vegetable_protein soy vinegar sweetener cheese milk xanthan_gum water
+1234506,雞蛋沙拉三明治,test,food,2.79,2.21,11.86,495.35,soybean_oil egg sugar vinegar starch salt xanthan_gum rapeseed_oil trans_fat soy_lecithin gluten water lactic_acid sodium vegetable_oil milk albumen maltodextrin dextrose yeast wheat citric_acid whey carrot
+1444240,經典總匯三明治,train,food,2.98,3.65,8.94,479.81,soybean_oil wheat water trans_fat starch gluten vegetable_oil soy_lecithin yeast milk rapeseed_oil albumen extract dextrose sunflower_oil cinnamon chili ginger onion egg citric_acid fish carrot salt sweetener cheese xanthan_gum sodium lactose sugar black_pepper cured_ham caramel_color dextrin vinegar
+1444254,鮪魚起司溏心蛋三明治,test,food,4.6,3.2,12.3,450,wheat trans_fat gluten vegetable_oil soy_lecithin yeast milk rapeseed_oil albumen sunflower_oil extract dextrose starch egg citric_acid fish carrot salt water cheese soybean_oil vinegar xanthan_gum sweetener sugar black_pepper caramel_color dextrin sodium
+0791147,火腿起司蛋三明治,train,food,5.86,6,14.86,511.43,cured_ham sodium_nitrite sugar salt trans_fat soy_lecithin gluten starch ascorbic_acid lactic_acid sodium vegetable_oil milk albumen dextrin rapeseed_oil yeast yeast_extract wheat white_rice butter palm_oil carrageenan citric_acid casein egg soybean_oil xanthan_gum sweetener water cheese vinegar phosphoric_acid lactose fish gelatin black_pepper chili cream baking_soda
+1444090,肉鬆火腿三明治,test,food,6.51,2.41,12.89,468.67,starch albumen sugar salt dextrin cured_ham wheat water trans_fat gluten vegetable_oil soy_lecithin yeast milk rapeseed_oil sunflower_oil yeast_extract dextrose coconut_oil egg xanthan_gum sweetener extract soybean_oil lard licorice cinnamon soy_sauce vinegar sodium citric_acid
+1275819,香腸腿排雙拼便當,train,food,2.1,1.6,5.99,269.06,wheat egg soybean_oil starch fava_bean soy_sauce water salt soy citric_acid seaweed sugar cinnamon licorice ginger vinegar scallion carrot chili garlic white_rice black_pepper lactose dextrose dextrin extract flavor sweetener sodium rapeseed_oil sunflower_oil
+1452772,懷舊滷雙拼便當,train,food,2.1,0.9,3.3,267.03,soy citric_acid seaweed sugar wheat vinegar vegetable_protein maltodextrin sodium chicken caramel_color licorice extract ginger yeast garlic dextrin carrageenan whey sunflower_oil dextrose lactose sodium_nitrite animal_fat starch xanthan_gum black_pepper cinnamon sweetener white_rice carrot onion soybean_oil chili water salt soy_sauce egg rapeseed_oil
+0789570,大滿足麻醬涼麵,test,food,1.4,1.09,8.0,236.1,wheat water starch gluten albumen salt egg sodium soybean_oil soy_lecithin dextrin lactic_acid maltodextrin soy_sauce sugar glutinous_rice extract yeast vegetable_protein soy sesame sesame_oil peanut carrot cucumber garlic xanthan_gum rapeseed_oil
+0842928,經典肉醬義大利麵,train,food,3.29,0.81,1.71,255.24,water wheat soybean_oil salt citric_acid sugar vinegar black_pepper cinnamon chili ginger onion garlic carrot beef animal_fat dextrin starch yeast vegetable_protein soy thyme rosemary gelatin
+1054095,奶油培根義大利麵,test,food,2.01,2.51,7.09,295.98,salt soybean_oil sugar wheat gelatin onion milk milk_fat cheese water dextrin vegetable_protein yeast palm_oil rosemary garlic chili black_pepper starch bacon cream butter casein carrageenan lecithin citric_acid sodium soy animal_fat egg
+0842900,青醬蛤蜊義大利麵,train,food,0.88,1.19,5.03,228.5,water wheat soybean_oil salt milk palm_oil butter lecithin sugar garlic starch rapeseed_oil flavor black_pepper white_rice cashew vegetable_oil dextrin vegetable_protein yeast animal_fat soy chili onion rosemary sodium egg
+1537312,紅燒雙寶牛肉麵,test,food,0.7,1.01,3.2,338.03,water wheat beef scallion gelatin starch gluten salt animal_fat chili soy vegetable_oil sugar soybean_oil sesame_oil albumen seaweed phosphoric_acid sodium rapeseed_oil citric_acid lactic_acid white_rice soy_sauce maltodextrin garlic ginger palm_oil cinnamon onion carrot vinegar black_pepper yeast_extract caramel_color egg
+1397936,經典爆汁熱狗,train,food,3.88,7.53,22.35,611.76,water sugar salt gelatin soy whey albumen soy_sauce maltodextrin sodium dextrin caramel_color soybean_oil sweetener
+1059681,維也納雞肉熱狗,test,food,2,2.71,15.65,503.53,chicken phosphoric_acid sodium maltodextrin
+0395858,大鮮肉包,train,food,7.58,2.08,7.0,270.83,wheat water sugar lard scallion onion soy soy_sauce sesame_oil sesame soybean_oil yeast egg tapioca_starch salt starch caramel_color rice_wine maltodextrin yeast_extract flavor phosphoric_acid sodium palm_oil black_pepper garlic ginger vegetable_oil chicken animal_fat sweetener soy_lecithin extract coconut_oil
+1521496,甘梅地瓜薯條,test,food,14.83,3.17,7.17,268.33,batter_mix tapioca_starch wheat palm_oil sugar salt dextrose sweetener licorice sucralose
+1197285,招牌韓式嫩雞胸,train,food,1.92,0.17,1,538.58,chicken water sugar garlic glutinous_rice vinegar soy_sauce salt chili sodium citric_acid sodium_nitrite maltodextrin
+1032099,法式香草嫩雞胸,test,food,0,0.6,1.5,571,chicken sugar salt spice garlic black_pepper rosemary chili maltodextrin yeast_extract starch sweetener sodium baking_soda citric_acid carrageenan sodium_nitrite
+1538231,益活雞嫩雞胸-甘味湖鹽,train,food,0,0.5,1.5,448,chicken pickled starch soy salt water garlic maltodextrin soybean_oil yeast_extract celery sugar sweetener lactic_acid sodium carrageenan
+0824526,凱薩沙拉,test,food,2.5,0.17,0.67,33.33,carrot wheat water sugar garlic soybean_oil sodium yeast sweetener
+1408664,溏心蛋洋芋沙拉,train,food,3.39,0.96,5.57,268.7,carrot water sugar salt wheat soybean_oil egg vinegar tocopherols xanthan_gum chili extract sunflower_oil garlic sodium
+0533737,茶葉蛋白,test,food,1.14,0,0.14,497.14,egg water soy_sauce barley_malt vanilla flavor sugar salt chicken msg maltodextrin yeast_extract sodium animal_fat rosemary extract soy dextrose citric_acid xanthan_gum soy_lecithin wheat dextrin fish caramel_color rice_wine cinnamon
+1118017,馬鈴薯玉米濃湯,train,food,3.1,0.71,2.81,235.16,water onion black_pepper milk wheat gelatin sugar salt soybean_oil soy extract carrot starch maltodextrin phosphoric_acid sodium whey albumen egg gluten citric_acid flavor dextrose lactose cream carrageenan palm_oil butter garlic soy_lecithin sodium_nitrite sunflower_oil
+0226857,菠蘿麵包,train,food,14.39,6.82,13.27,202.8,wheat tapioca_starch dextrin ascorbic_acid salt sunflower_oil water egg sugar trans_fat butter milk yeast cream condensed_milk starch xanthan_gum gluten rapeseed_oil lactic_acid sodium soy_lecithin
+1870021,紅豆麵包,test,food,16.7,1.6,2.7,200,lactose sugar seaweed maltodextrin water sodium citric_acid wheat butter egg milk trans_fat rapeseed_oil dextrose starch yeast salt gluten sesame ascorbic_acid dextrin lecithin
+1870162,克林姆麵包,train,food,6.67,3.23,5.94,233.33,wheat water sugar trans_fat egg vegetable_oil soy yeast salt rapeseed_oil dextrose maltodextrin starch gluten milk custard seaweed cream milk_fat carrageenan sodium flavor ascorbic_acid dextrin
+1870194,奶酥麵包,test,food,17.68,8.66,19.02,225,wheat water trans_fat sugar milk egg condensed_milk starch lactose flavor gluten vegetable_oil soy salt yeast butter ascorbic_acid dextrin sodium
+1870071,海苔肉鬆沙拉麵包,train,food,12.96,5.19,22.41,420.37,wheat water seaweed sesame sugar soybean_oil soy_sauce salt egg vinegar sodium citric_acid xanthan_gum trans_fat vegetable_oil soy milk gluten lactic_acid starch ascorbic_acid dextrin
+1870130,熱狗麵包,test,food,11.09,3.09,7.64,318.18,wheat water sugar trans_fat egg vegetable_oil soy yeast milk salt gluten dextrose maltodextrin ascorbic_acid sodium lactic_acid
+0076456,鹽麴蔥花麵包,train,food,8.8,5.7,12.2,435,wheat tapioca_starch dextrin ascorbic_acid salt sunflower_oil water scallion sugar egg lard trans_fat milk yeast black_pepper sodium
+0590890,椰香葡萄麵包,test,food,18.7,9.2,14.6,304,wheat tapioca_starch dextrin ascorbic_acid salt sunflower_oil water sugar egg trans_fat milk yeast sodium rapeseed_oil lactic_acid soy_lecithin
+1406567,牛角麵包,train,food,9.62,12.25,22,426.25,wheat tapioca_starch dextrin ascorbic_acid salt sunflower_oil sugar trans_fat butter water egg milk cream yeast starch lactose flavor sodium
+1971520,板巧克力夾心土司,test,food,15.34,3.56,9.04,365.75,wheat water hazelnut lactose sugar soybean_oil palm_oil cocoa cocoa_butter soy_lecithin vanilla trans_fat salt gluten milk yeast starch sodium ascorbic_acid dextrin
+1830055,起司火腿麵包,train,food,9.12,2.12,7.88,400,wheat water cured_ham starch soy salt sugar sodium citric_acid vinegar sweetener maltodextrin dextrose carrageenan black_pepper vegetable_oil flavor sodium_nitrite chili cheese cream butter soybean_oil whey phosphoric_acid trans_fat yeast tocopherols lactic_acid calcium_carbonate sunflower_oil ascorbic_acid soy_lecithin egg
+0632498,榛果濃可可滿餡,test,food,18.11,9,21.22,247.78,wheat soybean_oil sugar cocoa palm_oil lactose cocoa_butter soy_lecithin hazelnut water trans_fat butter egg vegetable_oil soy milk yeast gluten rapeseed_oil dextrose maltodextrin starch salt almond cream sodium lactic_acid ascorbic_acid dextrin
+1189785,經典蜂蜜蛋糕,train,food,28.62,3.62,14.14,241.38,egg sugar wheat trans_fat water honey maltodextrin sodium flavor
+1593083,濃醇巧克力蛋糕,test,food,26.91,22.55,33.27,110.91,cocoa sugar trans_fat palm_oil vegetable_oil soy lactose cocoa_butter egg flavor wheat white_rice dextrin sodium tapioca_starch maltodextrin citric_acid
+1537744,法式千層蛋糕,train,food,17,13.43,19.14,148.86,vegetable_oil cream egg milk wheat sugar starch sodium casein whey maltodextrin trans_fat vanilla rapeseed_oil soy_lecithin ascorbic_acid
+2610018,統一雞蛋布丁,test,food,16,2.7,3,60,water sugar milk coconut_oil starch salt egg flavor caramel_color carrageenan dextrose
+2610036,義美鮮奶雞蛋布丁,train,food,17.6,2.8,5.6,49,milk sugar egg water flavor
+2610040,中華花生豆花,test,food,11.33,0.33,1,8,water soy sugar peanut flavor white_rice sesame_oil caramel_color calcium_carbonate
+2610054,三福黑糖嫩豆花,train,food,7,0,1.4,4,soy water sugar tapioca_starch starch flavor sweetener
+4340081,統一肉燥風味麵,train,food,1.76,11.06,24.47,1830.59,scallion black_pepper starch salt msg soy_sauce sugar maltodextrin sesame_oil palm_oil wheat garlic fish vegetable_protein soy yeast_extract onion rapeseed_oil flavor lard water yeast sodium soy_lecithin sweetener
+4350115,肉燥麵,test,food,2.12,11.06,24.35,1920,wheat palm_oil salt sugar sesame_oil soy_sauce black_pepper scallion garlic fish maltodextrin vegetable_protein soy flavor msg rapeseed_oil yeast_extract onion yeast lard water sweetener soy_lecithin sodium
+4330020,滿漢大餐蔥燒牛肉麵,train,food,0.78,6.82,15.21,1140.1,wheat palm_oil starch sodium water vegetable_oil soybean_oil soy_lecithin salt gluten albumen rapeseed_oil msg dextrose beef maltodextrin soy_sauce caramel_color sugar yeast yeast_extract sunflower_oil scallion flavor lactose black_pepper garlic fish ginger bean_paste chili soy white_rice animal_fat shacha sesame shrimp tapioca_starch rice_wine tocopherols citric_acid cinnamon
+4330107,滿漢大餐麻辣鍋牛肉麵,test,food,1.08,7.21,15.59,1100,wheat palm_oil starch sodium water vegetable_oil soybean_oil soy_lecithin salt gluten albumen rapeseed_oil msg sugar flavor beef maltodextrin soy_sauce dextrose yeast yeast_extract sunflower_oil fish caramel_color scallion chili garlic xanthan_gum bean_paste soy white_rice ginger tapioca_starch glutinous_rice tocopherols
+4331258,滿漢大餐珍味牛肉麵,train,food,1.28,8.07,16.9,1250.27,wheat palm_oil starch sodium water vegetable_oil soybean_oil soy_lecithin salt gluten albumen rapeseed_oil dextrose msg flavor beef maltodextrin soy_sauce caramel_color sugar scallion fish black_pepper garlic ginger yeast yeast_extract sunflower_oil animal_fat coconut_oil chili bean_paste soy white_rice rice_wine tapioca_starch tocopherols
+4350179,科學麵,test,food,3,11,22.25,1800,ginger scallion black_pepper garlic maltodextrin dextrose wheat palm_oil salt sugar soy_sauce sesame_oil water rapeseed_oil sodium flavor msg sweetener soy_lecithin
+4340059,炸醬麵,train,food,0.78,10.67,22.67,2050,bean_paste soy wheat water salt tapioca_starch lard soy_sauce msg onion carrot sugar glutinous_rice vinegar chili palm_oil sesame_oil garlic scallion vegetable_oil soybean_oil soy_lecithin licorice caramel_color flavor sodium cellulose_gum
+4330066,一度贊紅燒牛肉麵,test,food,1,6.3,13.5,1123,five_spice cinnamon garlic water salt chili soybean_oil sesame_oil animal_fat carrot dextrose black_pepper maltodextrin palm_oil wheat tapioca_starch soy_sauce lard sugar beef ginger shacha scallion sesame shrimp bean_paste soy sunflower_oil sodium caramel_color cellulose_gum msg citric_acid flavor
+4331062,大乾麵紅油擔擔,train,food,2.27,12.0,25.91,1240.91,scallion maltodextrin sugar chili water salt soy_sauce tapioca_starch wheat palm_oil sesame_oil garlic soybean_oil vinegar black_pepper carrot dextrose dextrin vegetable_protein lactose soy msg rapeseed_oil sodium lard onion caramel_color flavor gelatin yeast_extract casein xanthan_gum phosphoric_acid bean_paste peanut citric_acid cellulose_gum
+4330298,麻辣燙風味麵,test,food,5.7,11.4,24.1,2118,palm_oil wheat tapioca_starch salt soy_sauce sesame_oil chili sugar dextrose maltodextrin dextrin black_pepper licorice vegetable_protein soy msg yeast_extract rapeseed_oil flavor bean_paste water ginger sunflower_oil soybean_oil sodium cellulose_gum phosphoric_acid caramel_color
+4330189,台酒花雕酸菜牛肉麵,train,food,1.6,7.7,15.6,1207,wheat palm_oil tapioca_starch salt soy_sauce sesame_oil dextrose yeast sodium caramel_color trans_fat scallion maltodextrin carrot vegetable_protein soy msg yeast_extract dextrin rapeseed_oil sugar garlic citric_acid animal_fat bean_paste water chili lard black_pepper beef white_rice five_spice cinnamon phosphoric_acid xanthan_gum flavor baking_soda
+4350133,蔥燒牛肉麵,test,food,2.56,9.78,21.56,2180,ginger fish garlic black_pepper chili scallion carrot dextrose beef maltodextrin salt soy_sauce rapeseed_oil yeast_extract sugar animal_fat starch msg wheat palm_oil sesame_oil bean_paste soy water white_rice lard shacha sesame shrimp cinnamon soybean_oil flavor sodium caramel_color sweetener soy_lecithin citric_acid
+4420744,雞蓉玉米濃湯,train,food,35,1.88,4.38,2475,milk sugar vegetable_oil palm_oil casein lactic_acid sodium flavor salt dextrose milk_fat skim_milk lactose chicken msg maltodextrin tocopherols soybean_oil animal_fat vegetable_protein soy yeast_extract carrot black_pepper starch calcium_carbonate dextrin
+4340154,調合米粉肉燥風味,test,food,2.97,3.59,9.06,1790.62,flavor sugar onion dextrose rapeseed_oil yeast_extract trans_fat palm_oil sodium msg salt vegetable_protein wheat soy maltodextrin white_rice starch soy_sauce black_pepper scallion fish soybean_oil lard vegetable_oil coconut_oil cellulose_gum water soy_lecithin lactose
+4350165,素食炸醬麵,train,food,0.56,11.56,23.78,1992.22,bean_paste soy wheat water salt palm_oil tapioca_starch soy_sauce sesame_oil chili flavor licorice carrot dextrose maltodextrin ginger black_pepper sodium msg cellulose_gum
+3810209,樂事經典原味洋芋片,train,food,0,18.12,36.25,587.5,salt flavor msg sodium palm_oil
+3810227,樂事海苔口味洋芋片,test,food,3.75,17.5,35,584.38,palm_oil seaweed maltodextrin salt msg garlic chili flavor sodium sugar milk
+3830403,乖乖玉米脆條-五香口味,train,food,5,10.77,26.15,719.23,sugar palm_oil soy_sauce water soy wheat shrimp salt dextrin lactose rapeseed_oil peanut black_pepper vegetable_protein dextrose flavor coconut_oil calcium_carbonate tocopherols soybean_oil vegetable_oil soy_lecithin caramel_color msg sodium citric_acid sweetener licorice
+3830526,乖乖奶油椰子,test,food,28.08,6.54,9.23,219.23,whey milk butter sugar salt coconut_oil calcium_carbonate
+1638293,可樂果原味好結果組合袋,train,food,2.5,11.67,26.25,554.17,starch wheat tapioca_starch palm_oil salt sugar maltodextrin garlic baking_soda msg flavor sodium
+3830035,滿天星原味,test,food,2.5,7.5,16.5,685,starch wheat salt coconut_oil palm_oil dextrose vegetable_protein soy maltodextrin soy_sauce garlic chili spice rapeseed_oil soybean_oil flavor msg sweetener licorice sodium
+3811291,卡迪那牛排卡大包,train,food,3.45,16.21,34.83,403.45,palm_oil dextrose salt vegetable_protein soy maltodextrin sugar soy_sauce garlic black_pepper msg flavor yeast_extract vegetable_oil sodium phosphoric_acid white_rice sunflower_oil sweetener sucralose
+3831372,多力多滋爆蒜鮮蝦口味玉米片,test,food,4.17,12.5,25,625,palm_oil sugar msg shrimp garlic soy_sauce salt chili flavor sodium black_pepper wheat sweetener sucralose lactose
+3832641,多力多滋黃金起司玉米片,train,food,5,13.33,26.67,737.5,cheese milk palm_oil maltodextrin salt yeast_extract garlic flavor msg sodium lactic_acid citric_acid caramel_color tocopherols sugar soy_sauce chili starch dextrose soybean_oil
+3820660,樂連連原味洋芋片,test,food,4.67,16.33,32.67,470,palm_oil sugar tapioca_starch salt dextrose soy_lecithin msg
+3810368,波樂香烤肋排味洋芋片,train,food,2.19,17.5,35,490.62,starch sugar msg salt soy_sauce flavor yeast_extract garlic spice ginger cinnamon citric_acid sweetener sodium caramel_color palm_oil
+3811473,蚵仔煎洋芋片派對包,test,food,3.2,16.4,352,660,palm_oil sugar maltodextrin soy_sauce salt sodium vinegar starch caramel_color lactose ginger cinnamon citric_acid seaweed chili shacha scallion sesame garlic shrimp black_pepper five_spice dextrose sweetener sucralose
+0197022,卡辣姆久平切洋芋片,train,food,3.16,16.32,35.0,689.47,spice garlic black_pepper chili maltodextrin starch sugar palm_oil dextrose soy salt flavor msg citric_acid sodium phosphoric_acid caramel_color celery milk sweetener licorice
+3960284,孔雀餅乾,test,food,16.02,12.17,19.88,400.59,palm_oil coconut_oil wheat sugar egg salt baking_soda calcium_carbonate tocopherols flavor
+3940094,孔雀捲心餅,train,food,32.38,18.1,29.84,257.14,salt palm_oil dextrose egg wheat milk sugar vegetable_oil coconut_oil trans_fat caramel_color baking_soda flavor
+3910011,奧利奧香草夾心餅乾,test,food,38.33,10,20.67,520,salt cocoa sugar starch trans_fat palm_oil wheat soy_lecithin baking_soda flavor
+3930142,蘇打餅,train,food,1.43,7.14,18.86,180,wheat palm_oil barley_malt yeast salt baking_soda
+3930247,厚醬起司蘇打餅,test,food,22.73,9.09,18.18,545.45,wheat sugar palm_oil milk phosphoric_acid sodium cheese msg whey starch barley_malt dextrose yeast salt soy_lecithin baking_soda calcium_carbonate
+3832596,奇多家常起司味玉米片,train,food,2.86,17.62,35.24,638.1,milk flavor msg sodium maltodextrin salt cheese yeast_extract garlic lactic_acid citric_acid caramel_color tocopherols palm_oil
+3860222,旺仔小饅頭,test,food,28.68,0.53,0.79,60.53,salt soy_lecithin lactose sugar honey skim_milk wheat egg starch flavor
+3850384,有田海苔小卷,train,food,3.2,0.16,0.4,656,glutinous_rice soy_sauce soy water salt wheat dextrose sugar seaweed starch tapioca_starch dextrin sodium msg vegetable_protein chili
+3910320,日清奶油三明治,test,food,20,13.33,23.33,533.33,salt barley_malt dextrose yeast vegetable_oil coconut_oil palm_oil sugar soy_lecithin wheat baking_soda sodium butter
+3960020,小熊餅巧克力口味,train,food,35.95,20.27,25.68,251.35,cocoa trans_fat palm_oil rapeseed_oil sugar lactose skim_milk soy_lecithin flavor wheat starch tocopherols egg calcium_carbonate dextrose salt caramel_color baking_soda
+3970045,小泡芙-巧克力,test,food,18.77,20.53,38.77,124.56,vegetable_oil rapeseed_oil egg milk sugar palm_oil wheat soy_lecithin whey flavor
+3930988,自然顏蔬菜蘇打餅,train,food,2,10,25.33,220,wheat butter palm_oil scallion salt yeast yeast_extract sunflower_oil baking_soda baking_powder starch
+3722741,新牛奶糖隨手包,train,food,55.2,10.4,14.8,84,salt butter sugar milk soy_lecithin fragrance flavor condensed_milk
+3730691,嗨啾夾心軟糖-葡萄,test,food,60.57,8,8.57,5.71,sugar trans_fat palm_oil gelatin fruit_juice_concentrate extract carrot citric_acid flavor lactic_acid
+3722296,哈瑞寶金熊Q軟糖,train,food,45.6,0,0,30,sugar gelatin fruit_juice_concentrate lemon extract dextrose citric_acid flavor
+3640709,大77乳加巧克力,test,food,36.43,11.43,25.36,57.14,sugar cocoa soy_lecithin peanut palm_oil milk whey butter flavor
+3620064,金莎巧克力三粒入,train,food,40,14.4,42.4,64,salt lecithin soy cocoa wheat palm_oil sugar milk milk_fat skim_milk cocoa_butter hazelnut whey flavor baking_soda
+3610099,士力架花生巧克力,test,food,51,7.8,23.2,248,soy_lecithin albumen salt milk_fat whey skim_milk sugar peanut cocoa_butter lactose sunflower_oil palm_oil milk flavor
+3610158,繽紛樂巧克力,train,food,41.4,17.21,37.21,106.98,milk milk_fat cocoa skim_milk sugar lecithin soy cocoa_butter palm_oil wheat hazelnut salt flavor baking_soda
+3610194,雀巢奇巧酥脆威化巧克力,test,food,47,14.25,25.75,70,sugar wheat skim_milk cocoa_butter cocoa vegetable_oil palm_oil milk_fat lecithin baking_soda
+3611031,德芙絲滑牛奶巧克力,train,food,55.81,18.6,32.56,67.44,sugar cocoa_butter skim_milk cocoa milk_fat lactose palm_oil soy_lecithin flavor
+3620050,MM花生巧克力,test,food,51.52,10.14,25.96,52.74,milk sugar skim_milk cocoa_butter lactose milk_fat peanut soy_lecithin salt flavor starch palm_oil dextrin
+3640204,大波露巧克力,train,food,49.75,32,32.75,87.5,lecithin milk trans_fat palm_oil sugar cocoa flavor
+3640595,健達倍多巧克力,test,food,53.33,22.38,35.24,123.81,lecithin soy milk_fat skim_milk milk cocoa_butter cocoa sugar palm_oil flavor
+3651457,明治片裝牛奶巧克力,train,food,48.6,22,34.4,45.2,sugar cocoa milk cocoa_butter soy_lecithin flavor
+3652049,義美杏仁巧克力球,test,food,23.6,14,43.6,28.8,almond soy_lecithin cocoa lactose cocoa_butter sugar milk flavor
+1566080,Pocky百奇巧克力棒,train,food,29.6,12.8,21.2,238,wheat sugar vegetable_oil sunflower_oil palm_oil milk trans_fat barley_malt cocoa_butter yeast butter salt soy_lecithin flavor
+3610035,特趣焦糖餅乾巧克力,test,food,48.73,13.09,24.0,145.45,soy_lecithin water wheat salt milk_fat whey skim_milk milk sugar cocoa cocoa_butter lactose starch sodium palm_oil vanilla flavor
+2310064,紅豆牛奶冰棒,train,food,12.23,5.14,6.51,35.43,coconut_oil butter milk sugar water cellulose_gum carrageenan flavor
+2310250,曠世奇派巧克力大雪糕,test,food,19.56,11.11,18,30,wheat sugar trans_fat palm_oil rapeseed_oil soybean_oil soy_lecithin vegetable_oil coconut_oil butter salt lactose cocoa milk skim_milk whey cocoa_butter flavor water caramel_color vanilla citric_acid extract lactic_acid cellulose_gum carrageenan sweetener
+2310828,百吉巧克力脆皮大雪糕,train,food,20.38,10.38,11.41,91.03,water coconut_oil sugar cocoa skim_milk cocoa_butter soy_lecithin flavor whey peanut starch dextrose carrageenan xanthan_gum milk cream palm_oil soybean_oil maltodextrin tocopherols vanilla caramel_color
+2330018,特級冰淇淋甜筒,test,food,17.56,6.86,13.37,60.47,salt soy_lecithin peanut wheat sugar trans_fat vegetable_oil palm_oil soybean_oil skim_milk coconut_oil whey cocoa butter milk water condensed_milk cocoa_butter vanilla flavor lactose starch dextrose extract baking_soda caramel_color sunflower_oil maltodextrin tocopherols xanthan_gum rapeseed_oil cellulose_gum carrageenan
+2320061,黃杯香草,train,food,16.71,6.94,8.47,56.71,water sugar coconut_oil skim_milk whey salt carrageenan sodium cellulose_gum extract dextrin
+1438879,萬歲牌椒鹽風味堅果,test,food,6.33,8,53.33,196.67,almond cashew palm_oil lactose white_rice sunflower_oil maltodextrin honey sugar salt yeast_extract black_pepper garlic barley_malt msg flavor phosphoric_acid sodium sweetener sucralose xanthan_gum
+1561662,紅棗綜合堅果,train,food,20.4,4.4,34.8,28,walnut cashew
+2310014,義美紅豆粉粿牛奶冰棒,test,food,14.29,5.03,6.29,46.86,coconut_oil butter milk sugar water carrageenan cellulose_gum flavor starch
+3110067,麥香紅茶300ml,train,drink,9,0,0,14,water sugar barley_malt ascorbic_acid sodium baking_soda flavor
+3120232,茶裏王台式綠茶,train,drink,4.2,0,0,12,water sugar jasmine_tea green_tea extract flavor ascorbic_acid sodium baking_soda
+0762833,原萃冷萃春笠青茶　,train,drink,0,0,0,11.11,water ascorbic_acid sodium baking_soda
+3110485,原萃錫蘭無糖紅茶,train,drink,0,0,0,13.1,water ascorbic_acid sodium baking_soda
+1415009,大醇豆無加糖黑豆漿,train,drink,0.51,0.4,2.08,14.93,water soy
+2946164,光泉無加糖濃黑豆漿,train,drink,1.01,0.51,2.61,16,water soy
+1125957,PREM極奢紅蘊琥珀奶茶,train,drink,5.91,0.8,1.11,36,water milk sugar
+1549711,比菲多慢燒烤奶茶乳飲品,train,drink,7.6,0.4,0.69,74.91,water extract milk sugar trans_fat coconut_oil whey casein sodium lactic_acid flavor baking_soda carrageenan
+1591859,重乳橙香可可奶茶,train,drink,8.59,1.01,1.49,37.87,water milk sugar cocoa flavor sunflower_oil
+2960017,飲冰室茶集綠奶茶,train,drink,7.8,1.7,1.7,13,jasmine_tea sugar water maltodextrin milk trans_fat palm_oil casein sodium calcium_carbonate salt coconut_oil ascorbic_acid flavor
+2960249,鮮攪草莓奶茶,train,drink,9.41,1.41,1.81,26.13,milk maltodextrin trans_fat palm_oil whey casein sodium sugar milk_fat water flavor
+2960744,飲冰室茶集烏龍奶茶,train,drink,7.2,1.6,1.6,6,milk water sugar trans_fat coconut_oil casein sodium flavor
+3140195,阿薩姆奶茶,train,drink,7.41,0.29,0.41,10.88,water sugar milk trans_fat palm_oil casein sodium flavor salt lactic_acid
+3140818,立頓英式奶茶,train,drink,3.21,0.82,0.82,26.17,water sugar milk trans_fat coconut_oil casein sodium skim_milk maltodextrin lactic_acid flavor baking_soda ascorbic_acid sweetener sucralose
+1574899,草莓奶茶,train,food,54,14,15.5,140,sugar milk trans_fat palm_oil casein sodium lactic_acid flavor maltodextrin citric_acid salt
+0042974,鮮乳坊生乳優格,train,food,3.4,2.2,3.8,36,lactic_acid milk sugar cheese
+0591391,鮮乳坊起司銀絲卷,train,food,10.12,0.75,1.88,100,wheat water cheese milk lactic_acid calcium_chloride salt milk_fat starch sugar flavor citric_acid sodium vegetable_oil ascorbic_acid chili sunflower_oil yeast palm_oil coconut_oil egg albumen butter sweetener soybean_oil soy_lecithin vanilla caramel_color tocopherols lecithin
+1413102,義美巧克力鮮乳消化餅冰淇淋,train,food,19.14,13.14,19.29,134,water wheat sugar vegetable_oil palm_oil coconut_oil trans_fat milk cocoa cream cocoa_butter whey lactose salt flavor soy_lecithin sodium dextrose barley_malt citric_acid baking_soda cellulose_gum carrageenan
+0414690,A2β酪蛋白鮮乳200ml,train,drink,4.6,2.6,4,40,milk
+0600504,義美全脂鮮乳2L,train,drink,4.88,2.64,3.72,40,milk
+1200460,萬丹鮮乳290ml,train,drink,4.92,2.5,3.79,45,milk
+2710052,乳香世家全脂鮮乳936ml,train,drink,4.81,2.5,3.69,44.87,milk
+2710666,鮮乳坊許慶良鮮乳936ml,train,drink,4.62,2.61,4.02,40.17,milk
+2720095,鮮乳坊嘉明鮮乳,train,drink,4.62,2.62,3.81,40,milk
+2740112,光泉低脂鮮乳936ml,train,drink,4.9,0.8,1.41,36.86,milk
+2820170,光泉杯裝全脂鮮乳,train,drink,4.82,2.49,3.71,44.9,honey sugar milk barley_malt dextrose calcium_carbonate salt sodium
+0819260,媽媽煮藝-原味雞肉可樂餅,train,food,7.2,2.7,18.3,260.9,water soybean_oil wheat dextrose trans_fat palm_oil coconut_oil white_rice yeast salt starch chicken vegetable_oil dextrin sugar egg vanilla flavor soy cocoa extract yeast_extract onion soy_lecithin casein sodium msg
+0178515,可口可樂330ml,train,drink,10.61,0,0,6.06,water sugar flavor phosphoric_acid caramel_color caffeine
+1156663,百事可樂無糖生可樂,train,drink,0,0,0,18,water caramel_color flavor phosphoric_acid citric_acid sodium sweetener caffeine potassium_sorbate sucralose sodium_benzoate vegetable_oil
+3320101,可口可樂汽水435ml,train,drink,10.6,0,0,5.98,water sugar caramel_color phosphoric_acid flavor caffeine
+1118803,可樂果燒番麥口味65G,train,food,3.08,11.69,25.54,578.46,starch wheat tapioca_starch baking_soda palm_oil sugar shacha fish sesame peanut salt scallion shrimp garlic msg licorice black_pepper ginger cinnamon chili sodium phosphoric_acid vegetable_protein maltodextrin bean_paste soy soy_sauce sesame_oil caramel_color flavor dextrin vegetable_oil white_rice sunflower_oil sweetener sucralose
+3723224,味覺糖普超條糖-可樂味,train,food,64.6,5.8,6.6,12,sugar trans_fat palm_oil gelatin dextrose sweetener coconut_oil milk lactose flavor citric_acid caramel_color
+3830017,可樂果原味,train,food,2.5,11.67,26.25,554.17,starch wheat tapioca_starch baking_soda palm_oil salt sugar maltodextrin garlic msg flavor sodium
+3832346,可樂果驚大包,train,food,2.27,11.82,25.0,631.82,starch wheat tapioca_starch baking_soda palm_oil salt dextrose garlic maltodextrin msg
+1236621,FMC西芹綜合蔬果汁,train,drink,8.19,0,0.11,5.81,water celery lemon sugar honey
+2920023,鮮榨蘋果汁,train,drink,11.7,0,0.19,3.02,
+2970555,一日水果100%蘋果汁,train,drink,9.6,0,0,9.6,water
+0415791,葡萄果汁QQ軟糖,train,food,56.11,0,0,15.37,sugar barley_malt soy fruit_juice_concentrate gelatin flavor citric_acid starch trans_fat vegetable_oil palm_oil coconut_oil
+0954525,淡麗清酒蒸蛤蜊烤飯糰,train,food,0,0.8,2.6,349,water white_rice scallion soy_sauce sugar vinegar salt soybean_oil butter rice_wine sodium maltodextrin fish garlic wheat seaweed glutinous_rice citric_acid licorice cinnamon chili sesame caramel_color yeast_extract extract gluten animal_fat gelatin starch egg
+1080915,芝麻香鬆飯糰,train,food,8.65,0.87,5.77,202.88,sesame coconut_oil yeast soy_sauce white_rice soybean_oil soy vinegar sugar dextrose dextrin yeast_extract citric_acid seaweed wheat xanthan_gum flavor ascorbic_acid sesame_oil salt water rapeseed_oil sodium
+1194887,熟成紅鮭飯糰,train,food,0,0.52,2.16,455.67,seaweed water salt vegetable_oil sodium white_rice soy citric_acid sugar dextrose starch yeast_extract dextrin chili fish vinegar rapeseed_oil
+1330605,鮭魚奶油醬油飯糰,train,food,0.6,0.8,2,285,seaweed water salt milk sugar wheat vinegar fish soybean_oil soy_sauce cream milk_fat soy_lecithin vegetable_oil sunflower_oil palm_oil coconut_oil soy lactose xanthan_gum butter flavor dextrose sodium gluten egg extract yeast white_rice dextrin caramel_color rapeseed_oil
+1517736,鹽蔥生鮭飯糰,train,food,0,0.39,1.94,308.74,white_rice scallion onion garlic soybean_oil msg sodium xanthan_gum sweetener soy citric_acid seaweed sugar black_pepper chili starch dextrin vinegar salt extract fish flavor animal_fat wheat gluten water rapeseed_oil egg
+1558326,經典傳統飯糰,train,food,2.1,1.99,7.18,250.28,rapeseed_oil lactic_acid gluten lecithin starch scallion chili white_rice glutinous_rice soybean_oil egg soy_sauce yeast sodium wheat lactose fish extract animal_fat sugar vinegar trans_fat vegetable_oil milk salt palm_oil lard albumen sunflower_oil dextrose licorice cinnamon dextrin black_pepper water
+1585806,大口日式塔塔醬蝦排飯糰,train,food,2.61,2.29,10.69,293.09,water white_rice egg milk soybean_oil vinegar sugar salt starch palm_oil butter citric_acid sodium lecithin seaweed gelatin baking_soda wheat lactose fish dextrin chili black_pepper onion xanthan_gum sweetener glutinous_rice cheese cream lemon rapeseed_oil gluten extract animal_fat garlic shrimp lard albumen flavor yeast coconut_oil msg soy
+1605294,大口沙茶香腸燒肉雙拼飯糰,train,food,0,1.29,4.21,342.06,water white_rice egg carrot garlic salt wheat soy sugar extract yeast rapeseed_oil soybean_oil soy_sauce fish sesame scallion chili shrimp palm_oil starch licorice glutinous_rice seaweed milk animal_fat sunflower_oil ginger caramel_color flavor cinnamon black_pepper vinegar dextrin sweetener sodium cumin dextrose lactose sodium_nitrite citric_acid baking_soda
+1622977,巴東牛肉飯糰,train,food,0.57,1.14,2.76,265.71,chili salt coconut_milk water rapeseed_oil soy_sauce butter vegetable_oil soy wheat dextrose seaweed white_rice ginger onion scallion garlic soybean_oil sugar vinegar citric_acid lemon maltodextrin yeast sunflower_oil sodium starch xanthan_gum flavor beef egg
+1636714,大口濃醇咖哩起司漢堡排飯糰,train,food,1.08,1.8,6.49,291.75,wheat water coconut_oil salt soy yeast palm_oil lard rapeseed_oil starch soybean_oil sugar black_pepper cinnamon chili garlic sesame licorice glutinous_rice soy_sauce carrot onion caramel_color dextrose sodium phosphoric_acid vinegar animal_fat beef egg milk butter lecithin seaweed white_rice gelatin baking_soda dextrin lactose fish lactic_acid extract citric_acid
+1646852,明太子鮭魚卵飯糰,train,food,0,0.59,2.94,386.27,water vinegar sugar chili sodium msg dextrose starch dextrin white_rice yeast_extract soy citric_acid seaweed xanthan_gum fish soy_sauce lactose salt rapeseed_oil egg
+1166892,紐奧良風味烤雞鮮蔬三明治,train,food,4.67,1.87,7.01,585.05,chicken sugar chili garlic black_pepper thyme wheat cinnamon salt sunflower_oil phosphoric_acid sodium ginger vinegar soybean_oil trans_fat yeast starch gluten vegetable_oil milk rapeseed_oil soy_lecithin albumen yeast_extract dextrose water egg xanthan_gum sweetener citric_acid carrageenan seaweed extract dextrin rosemary
+1540494,好多菜三明治,train,food,4.88,1.83,7.32,235.37,wheat water soy sugar palm_oil yeast salt dextrin trans_fat sunflower_oil sodium soybean_oil xanthan_gum vinegar starch flavor dextrose citric_acid rapeseed_oil cinnamon
+1592728,古早味香鬆起司三明治,train,food,8.71,3.71,14.0,485.71,wheat water sugar starch trans_fat gluten salt vegetable_oil yeast maltodextrin rapeseed_oil lactic_acid sodium soy_lecithin ascorbic_acid skim_milk albumen dextrose soy soybean_oil calcium_carbonate soy_sauce egg cucumber vinegar xanthan_gum sweetener sesame yeast_extract cheese milk coconut_oil
+1604793,香蕉可可三明治,train,food,10.14,6.09,11.16,291.3,trans_fat dextrin soy_lecithin gluten milk water vegetable_oil albumen rapeseed_oil dextrose starch yeast yeast_extract sodium wheat sugar cocoa palm_oil sunflower_oil calcium_carbonate xanthan_gum baking_soda citric_acid soybean_oil vanilla flavor cocoa_butter lactose butter salt seaweed cream egg
+0894707,三明治造型魚板,train,food,5.2,6.8,10.2,478,fish water soybean_oil sugar salt tapioca_starch soy_lecithin palm_oil carrot onion vegetable_protein soy egg flavor msg phosphoric_acid sodium starch
+1636623,椒鹽炸雙饗便當,train,food,0,1.5,7.19,346.11,soybean_oil msg wheat water salt starch soy citric_acid seaweed sugar sodium yeast animal_fat vinegar cinnamon orange_peel maltodextrin extract garlic lactose egg gluten vegetable_protein soy_sauce fava_bean carrot onion chili scallion white_rice lactic_acid black_pepper ginger albumen baking_soda fish caramel_color rapeseed_oil
+1354780,果漾草莓麵包,train,food,16.67,1.62,4.55,260.61,wheat water sugar starch citric_acid flavor sodium trans_fat egg vegetable_oil soy salt gluten milk yeast rapeseed_oil dextrose maltodextrin ascorbic_acid dextrin lactic_acid
+1585983,滿滿奶霜紅豆麵包,train,food,18.55,3.49,6.39,281.93,wheat lactose sugar seaweed maltodextrin water sodium citric_acid vegetable_oil soy egg trans_fat milk gluten salt yeast rapeseed_oil dextrose starch ascorbic_acid dextrin sunflower_oil lactic_acid
+1622290,菠蘿奶酥麵包,train,food,19.3,9.9,21.3,340,wheat trans_fat soy water sugar starch milk egg citric_acid baking_soda yeast condensed_milk salt butter xanthan_gum rapeseed_oil lactic_acid sodium soy_lecithin calcium_carbonate ascorbic_acid flavor
+1637192,海鹽巧克力麻吉麵包,train,food,9.33,3.56,8.89,257.78,wheat water sugar starch calcium_carbonate glutinous_rice soybean_oil cocoa palm_oil lactose cocoa_butter soy_lecithin cream cheese milk salt lactic_acid xanthan_gum walnut trans_fat egg vegetable_oil soy yeast gluten dextrose sodium ascorbic_acid
+1871445,起酥肉鬆麵包,train,food,10.32,8.74,16.11,366.32,wheat water sugar trans_fat egg vegetable_oil soy yeast milk salt rapeseed_oil dextrose maltodextrin gluten sesame lard soy_sauce flavor licorice cinnamon lactic_acid sodium ascorbic_acid
+3731310,麵包超人水果棒棒糖,train,food,98.75,0,0,0,wheat sugar water
+1333671,金黃起司熱狗,train,food,1.88,8.59,20.59,562.35,lard water chicken sodium maltodextrin flavor sodium_nitrite citric_acid palm_oil rapeseed_oil tocopherols cheese salt carrageenan
+1500850,金門高粱酒熱狗,train,food,2.94,6.35,17.53,556.47,water chicken lard sodium phosphoric_acid flavor citric_acid sodium_nitrite
+1119863,嫩烤香料雞胸排蔬滿盒,train,food,0.49,0.49,2.6,230.06,chicken wheat starch salt baking_soda seaweed sugar soy_sauce soy albumen gluten sodium citric_acid glutinous_rice xanthan_gum extract maltodextrin yeast_extract lactose black_pepper chili soybean_oil egg water carrot garlic gelatin rosemary
+1400711,山賊燒風味烤雞胸棒,train,food,2.43,0.86,6.14,344.86,seaweed sugar rapeseed_oil water salt starch chicken carrageenan sodium baking_soda sodium_nitrite pickled caramel_color
+1631100,義式經典嫩雞胸,train,food,1.3,0.6,3,481,chicken soybean_oil sugar salt albumen soy gluten starch garlic vanilla rosemary black_pepper dextrin chili baking_soda sodium citric_acid vinegar dextrose phosphoric_acid sodium_nitrite carrageenan
+1567068,真食雞胸-黑胡椒風味,train,food,1.53,0.79,6.58,374.11,chicken water rapeseed_oil seaweed sugar salt tapioca_starch black_pepper sodium carrageenan baking_soda sodium_nitrite
+1436118,歐式田園沙拉,train,food,3.3,0,0.2,14.3,carrot
+1566971,海藻野菜沙拉,train,food,1.33,0,0.31,84.38,carrot onion
+0156755,輕沙拉,train,food,15,4,30,520,soybean_oil sugar egg water vinegar salt maltodextrin xanthan_gum starch seaweed msg sodium vegetable_oil citric_acid ascorbic_acid tocopherols
+0975298,三福濃厚生乳布丁,train,food,10.72,6.4,10.56,33.6,milk water cream sugar coconut_oil gelatin cheese lactose butter flavor sodium cellulose_gum carrageenan dextrose
+2310705,百吉布丁大雪糕,train,food,16.7,3.2,3.2,63,water sugar skim_milk coconut_oil whey carrageenan sodium caramel_color tocopherols milk flavor maltodextrin cheese sweetener maple_syrup dextrose egg vanilla
+0943045,雙目糖蜂蜜蛋糕,train,food,28.5,2.9,14.6,332,egg sugar wheat honey salt soy soybean_oil seaweed water flavor sodium
+1301496,CONFEX蛋糕-牛奶味,train,food,26,1.78,9,68.89,egg wheat trans_fat vegetable_oil soy_lecithin flavor tocopherols milk sugar water whey xanthan_gum salt sweetener
+1409406,經典虎皮蛋糕,train,food,23.2,10,27.87,294.67,egg sugar water wheat trans_fat soy soybean_oil starch salt sodium tapioca_starch maltodextrin flavor
+1548492,綿乳草莓杯子蛋糕,train,food,34.76,1.9,10.95,338.1,egg sugar wheat water soybean_oil starch sodium milk salt lemon citric_acid flavor xanthan_gum lecithin rapeseed_oil soy_lecithin ascorbic_acid baking_soda
+1593174,巧克力QQ蛋糕捲,train,food,19.06,7.76,16.24,88.24,water egg vegetable_oil sugar trans_fat palm_oil cocoa soy soybean_oil skim_milk cocoa_butter soy_lecithin vanilla flavor butter dextrose cream wheat starch albumen xanthan_gum salt milk sodium casein whey maltodextrin
+1621858,莓莓乳酪慕斯蛋糕,train,food,19.12,10,17.25,82.5,tapioca_starch trans_fat dextrose casein sugar egg maltodextrin starch gelatin water lactic_acid butter milk wheat soy_lecithin milk_fat carrageenan xanthan_gum citric_acid sodium baking_soda palm_oil salt
+1636641,杏仁巧克力蛋糕杯,train,food,17.67,18.17,33.17,148.33,vegetable_oil soy egg cocoa sugar palm_oil soy_lecithin trans_fat soybean_oil wheat water almond tapioca_starch starch sodium dextrin white_rice salt citric_acid baking_soda maltodextrin
+0969104,蜂蜜蛋糕酥餅,train,food,35.67,10.33,24.33,246.67,egg sugar wheat milk water skim_milk palm_oil whey soy_lecithin sodium carrageenan soy soybean_oil honey butter salt flavor
+4332240,滿漢大餐蔥燒豬肉麵,train,food,0.78,6.58,15.18,921.76,water scallion lard bean_paste chili soy salt white_rice soy_sauce wheat rice_wine tapioca_starch garlic ginger sugar cinnamon palm_oil shacha rapeseed_oil fish sesame shrimp sesame_oil flavor caramel_color msg sodium maltodextrin vegetable_protein yeast yeast_extract sunflower_oil dextrose black_pepper starch vegetable_oil soybean_oil soy_lecithin gluten albumen onion tocopherols
+1045444,樂事炙鹽香蒜洋芋片,train,food,1.07,17.5,35.0,453.57,palm_oil maltodextrin salt whey sugar black_pepper milk yeast yeast_extract msg sodium dextrose milk_fat garlic flavor animal_fat cheese citric_acid lactic_acid
+1586993,乖乖玉米脆條-香濃巧克力,train,food,25.38,8.46,18.46,134.62,palm_oil sugar cocoa_butter cocoa butter soy_lecithin flavor milk salt coconut_oil maltodextrin almond lactose caramel_color tocopherols soybean_oil sweetener starch
+0807239,樂連連奶焗香蔥口味洋芋片,train,food,10.33,16.67,33,533.33,palm_oil tapioca_starch sugar whey flavor salt milk msg maltodextrin starch sodium soy_lecithin
+1398328,波樂純味無添加鹽洋芋片,train,food,0.75,18.42,36.47,11.28,palm_oil
+1513023,秘製雞汁口味洋芋片,train,food,1.43,17.5,35.0,550,palm_oil flavor sugar salt maltodextrin soy_sauce msg dextrose citric_acid caramel_color sodium sweetener ascorbic_acid milk
+3810481,湖池屋洋芋片海苔鹽口味,train,food,0,16.15,35.13,523.08,seaweed palm_oil chili salt flavor msg phosphoric_acid sodium
+3811596,卡迪那海鹽波浪洋芋片,train,food,2,20,43.14,337.14,palm_oil sugar salt wheat
+3820610,樂連連海苔壽司洋芋片,train,food,11.33,16,32,586.67,palm_oil sugar tapioca_starch seaweed maltodextrin flavor soy_sauce garlic salt chili soybean_oil caramel_color sodium soy_lecithin milk msg
+1076314,巧克力捲,train,food,12.93,3.79,9.48,127.59,wheat water sugar trans_fat cocoa milk baking_soda flavor yeast ascorbic_acid salt tapioca_starch sodium sunflower_oil
+1316493,巧克力麻糬QQ可頌,train,food,23.41,11.06,21.76,397.65,wheat water cocoa sugar palm_oil soy_lecithin trans_fat soy starch dextrose sodium carrageenan custard casein whey maltodextrin cream cheese milk milk_fat butter salt lactic_acid glutinous_rice yeast citric_acid egg
+1586048,巧克力派司,train,food,23.47,17.73,28.53,320,wheat water trans_fat sugar egg milk yeast salt gluten calcium_carbonate lactic_acid sodium starch flavor cocoa palm_oil soy_lecithin
+0619505,牧場直送4.0巧克力牛奶雪糕,train,food,17.65,9.88,11.06,37.65,water milk sugar coconut_oil cocoa carrageenan caramel_color
+1449222,比利時黑巧克力雪糕,train,food,24.64,16.67,26.23,50.87,cream milk sugar water cocoa soy_lecithin egg cocoa_butter butter coconut_oil skim_milk vanilla flavor
+2310264,曠世奇派玫瑰鹽巧克力大雪糕,train,food,22.53,11.21,18.35,68.13,water salt milk sugar condensed_milk butter vegetable_oil palm_oil coconut_oil rapeseed_oil cocoa trans_fat skim_milk wheat soybean_oil soy_lecithin whey lactose cheese lactic_acid milk_fat starch citric_acid carrageenan flavor caramel_color vanilla sunflower_oil maltodextrin tocopherols xanthan_gum extract baking_soda cellulose_gum
+2350626,巧克力迷你杯,train,food,22,11,19,41,coconut_oil vegetable_oil soy_lecithin cocoa_butter cocoa cream milk water egg sugar vanilla flavor
+2820607,光泉優質蛋白巧克力牛奶,train,drink,7.4,0.3,0.9,63,water milk sugar cocoa whey
+0135650,瑞士三角牛奶巧克力,train,food,56.8,16,28,48,sugar milk cocoa_butter cocoa honey butter almond soy_lecithin egg
+0533905,巧克力威化餅168g,train,food,22.86,7.86,18.04,156.96,wheat sugar vegetable_oil palm_oil whey maltodextrin cocoa starch soy_lecithin salt flavor baking_soda
+0806679,士力架杏仁巧克力,train,food,54.91,8.02,20.64,220.44,milk sugar cocoa_butter skim_milk lactose milk_fat soy_lecithin almond palm_oil salt trans_fat egg flavor
+0914795,77乳加星球巧克力-榛果牛奶,train,food,34.47,19.21,35.53,131.58,sugar milk cocoa_butter palm_oil wheat coconut_oil trans_fat hazelnut lactose cocoa vegetable_oil sunflower_oil soy_lecithin tocopherols butter salt baking_soda flavor citric_acid sodium
+1090326,迷你巧克力夾心餅乾-香草口味,train,food,38.24,10.29,21.08,534.31,wheat sugar trans_fat palm_oil baking_soda starch salt soy_lecithin flavor cocoa
+1183507,好時巴西莓藍莓夾餡黑巧克力,train,food,59.33,11.33,18.0,123.33,sugar cocoa cocoa_butter maltodextrin sodium milk_fat soy_lecithin rapeseed_oil lemon baking_soda citric_acid salt flavor ascorbic_acid vanilla
+1273776,蛋酒風味夾心巧克力棒,train,food,55.11,13.11,21.11,20,sugar cocoa cocoa_butter milk_fat soy_lecithin salt flavor condensed_milk milk palm_oil skim_milk whey
+1273899,巧克力風味布朗尼脆片,train,food,30,28.18,36.36,205.0,coconut_oil egg sugar cocoa tapioca_starch cashew almond salt
+1475401,可可巧酥-巧克力風味,train,food,32.8,11.8,23.4,152,wheat sugar trans_fat palm_oil milk lactose whey cocoa_butter soy_lecithin flavor cocoa vegetable_oil soybean_oil egg maltodextrin salt
+1555100,CACAO86%黑巧克力,train,food,14,28,46,4,cocoa sugar cocoa_butter soy_lecithin flavor
+1589587,酥脆棒棒腿造型夾心巧克力,train,food,45,16,31,224,milk sugar cocoa_butter cocoa vanilla flavor vegetable_oil sunflower_oil palm_oil whey hazelnut wheat water cinnamon salt baking_soda
+1589632,開心果脆粒牛奶巧克力,train,food,46,19,35,84,sugar cocoa_butter pistachio milk cocoa skim_milk nut hazelnut peanut vanilla extract
+1589705,天使髮絲開心果夾心牛奶巧克力,train,food,45,16,33,40,milk sugar cocoa_butter whey cocoa skim_milk vanilla flavor pistachio trans_fat sunflower_oil vegetable_oil palm_oil salt wheat tocopherols
+1589787,可可脆層牛奶巧克力棒,train,food,47.14,19.14,29.71,145.71,sugar milk vegetable_oil palm_oil wheat cocoa_butter skim_milk whey lactose cocoa soy_lecithin starch dextrose flavor salt baking_soda sodium citric_acid
+1589800,經典大師巧克力醬黑巧克力棒,train,food,44.33,21.67,36.67,30,sugar cocoa_butter milk_fat soy_lecithin salt vegetable_oil palm_oil trans_fat milk flavor
+1589846,臻粹榛子巧克力3顆裝,train,food,39,16,39,100,milk sugar cocoa_butter lactose soy_lecithin flavor hazelnut vegetable_oil palm_oil cocoa whey salt baking_soda wheat water egg albumen
+1590003,開心果醬餅乾夾餡巧克力,train,food,49.14,19.43,28.57,214.29,milk soy_lecithin salt vanilla flavor pistachio vegetable_oil sugar coconut_oil palm_oil whey dextrose lactose wheat butter cocoa_butter skim_milk cocoa milk_fat
+1591495,Villars榛果牛奶巧克力,train,food,47,19,37,112,sugar cocoa_butter milk cocoa hazelnut skim_milk whey lecithin barley_malt vanilla flavor
+1593233,BonBon巧克力口味可可球,train,food,39.33,18.67,36.0,106.67,sugar vegetable_oil trans_fat palm_oil skim_milk peanut cocoa wheat salt milk baking_soda soy_lecithin flavor
+1623264,麥芽脆心巧克力麋鹿限定版,train,food,52.07,17.59,31.03,151.72,sugar salt palm_oil cocoa_butter skim_milk barley_malt whey vegetable_oil lactose milk_fat wheat milk soy_lecithin gluten calcium_carbonate baking_soda
+3611077,明治條裝黑巧克力,train,food,41.46,24.39,36.59,9.76,sugar cocoa vegetable_oil palm_oil sunflower_oil milk soy_lecithin flavor cocoa_butter
+3611172,德芙榛果葡萄巧克力,train,food,50.93,15.12,30.7,53.95,milk sugar cocoa_butter skim_milk milk_fat lactose vegetable_oil palm_oil sunflower_oil soy_lecithin flavor almond hazelnut
+3620082,麥提莎牛奶巧克力,train,food,55.25,14,22.75,110,soy_lecithin sugar milk cocoa_butter barley_malt cocoa palm_oil vegetable_oil gluten salt lime lemon sodium vanilla flavor
+3620832,麥提莎麥芽脆心黑巧克力,train,food,50,15.14,24.59,97.3,sugar barley_malt skim_milk vegetable_oil palm_oil sunflower_oil cocoa_butter maltodextrin milk_fat lactose milk cocoa soy_lecithin wheat gluten salt baking_soda flavor
+3640559,滋露草莓巧克力,train,food,33.33,9.52,21.9,85.71,soy_lecithin dextrose condensed_milk lactose sugar cocoa palm_oil milk skim_milk flavor citric_acid
+3646050,健達快樂河馬巧克力,train,food,44.93,17.39,38.65,106.28,sugar cocoa cocoa_butter lecithin soy flavor palm_oil wheat milk skim_milk hazelnut vegetable_oil whey sunflower_oil baking_soda salt
+3950378,格力高百奇牛奶餅乾巧克力棒,train,food,37.75,19,22.75,144,wheat sugar vegetable_oil trans_fat palm_oil rapeseed_oil milk lactose cocoa soy_lecithin salt starch yeast flavor baking_soda
+3960907,義美杏仁巧克力酥片2入,train,food,23.14,16.29,21.14,231.43,vegetable_oil palm_oil lactose whey cocoa milk sugar wheat almond soy_lecithin flavor baking_soda
+0578012,瑞士熱巧克力,train,food,44,8.5,12,156.5,milk sugar palm_oil sodium cocoa salt
+0135955,減甜香草夾心餅乾,train,food,28.33,10.33,21,516.67,wheat trans_fat palm_oil sugar maltodextrin cocoa dextrose starch baking_soda salt soy_lecithin flavor
+0763102,蠟筆小新巧克比可可風味餅乾,train,food,31.2,17.2,33.2,180,sugar vegetable_oil palm_oil coconut_oil white_rice water salt whey condensed_milk cocoa caramel_color sunflower_oil milk lactose seaweed soy_lecithin flavor
+1017368,PEPERO草莓脆粒餅乾棒,train,food,32.19,16.56,24.06,260.62,trans_fat vegetable_oil palm_oil sunflower_oil soy_lecithin sugar lactose milk whey maltodextrin wheat citric_acid salt flavor baking_soda almond peanut water condensed_milk milk_fat coconut_oil starch barley_malt casein sodium extract yeast phosphoric_acid
+1561608,蠟筆小新蘋果糖葫蘆風味餅乾,train,food,35.56,16.67,32.22,168.89,sugar vegetable_oil palm_oil condensed_milk milk lactose coconut_oil water salt whey sweetener citric_acid sodium cocoa sunflower_oil flavor
+0150254,艾洛瑪拿鐵,train,drink,5.12,0.52,0.92,31.8,water baking_soda milk maltodextrin sodium carrageenan xanthan_gum cellulose_gum sugar dextrin
+0811494,DyDo日式黑咖啡,train,drink,0,0,0,13.31,water baking_soda
+1414899,上島珈琲店黑糖牛奶咖啡,train,drink,7.4,0.92,1.52,59,water milk sugar cream dextrin citric_acid sodium flavor cellulose_gum xanthan_gum rapeseed_oil baking_soda lecithin
+1439011,UCC紅茶時間無糖紅茶,train,drink,0,0,0,3.3,water flavor ascorbic_acid
+1566480,伯朗藝伎黑咖啡,train,drink,0,0,0,18,water extract baking_soda
+2930339,貝納頌鑑賞級極品咖啡,train,drink,6.6,1.2,1.8,58,extract sugar lecithin dextrin milk water carrageenan baking_soda
+3310077,伯朗曼特寧咖啡,train,drink,6.5,0.42,0.79,49.17,water extract soy_lecithin milk sugar baking_soda
+3310372,咖啡廣場調合式冰咖啡,train,drink,7.2,0.4,0.5,30,milk sugar water flavor baking_soda lactic_acid sodium
+3311796,WONDA金的微糖咖啡,train,drink,2.2,0.22,0.49,41.21,water sugar milk extract dextrin ascorbic_acid baking_soda casein sodium sweetener sucralose
+1561335,小泡芙香焙咖啡,train,food,21.03,19.49,39.49,145.13,vegetable_oil palm_oil trans_fat rapeseed_oil egg sugar wheat whey milk lactose soy_lecithin flavor
+4911002,雀巢香滑原味咖啡,train,food,5.03,1.35,1.35,10.97,sugar milk trans_fat palm_oil sodium casein flavor salt citric_acid
+0446475,Poifull綜合水果軟糖,train,food,55.09,0.19,0.38,13.02,sugar barley_malt soy sweetener gelatin flavor citric_acid fruit_juice_concentrate lemon dextrin starch vegetable_oil palm_oil trans_fat rapeseed_oil
+0987865,MaxQ乳酸菌軟糖,train,food,51.2,4.4,4.4,12,sugar sweetener trans_fat palm_oil gelatin citric_acid soy_lecithin lactic_acid sucralose
+1075245,味覺糖特濃牛奶味軟糖,train,food,64,6.2,8.2,120,sugar whey condensed_milk milk trans_fat palm_oil gelatin coconut_oil milk_fat salt flavor
+1555291,比菲多冰糖機能軟糖（綜合水果）,train,food,72.5,0,0,50,sugar water gelatin milk lactic_acid maltodextrin dextrin seaweed citric_acid sodium flavor ascorbic_acid tocopherols starch extract
+1641711,甘樂無盡鐵板汽水風味軟糖,train,food,59.67,0,0,31.67,sugar gelatin calcium_carbonate starch citric_acid dextrin flavor caramel_color
+3711120,喉立爽爽喉軟糖,train,food,57.23,4,4,9.23,sugar coconut_oil extract ginger honey mint flavor caramel_color gelatin
+3723406,哈瑞寶鈕扣Q軟糖水果風味,train,food,45.56,0,0,31.11,sugar gelatin dextrose lemon carrot citric_acid flavor
+3730978,嗨啾酸酸青蘋果軟糖,train,food,59,9,10,10,sugar trans_fat palm_oil gelatin fruit_juice_concentrate extract citric_acid rapeseed_oil flavor
+0866108,仲夏野莓冰淇淋迷你杯,train,food,23.81,9.52,15.48,41.67,water egg lemon cream sugar milk
+1112439,品脫開心果冰淇淋,train,food,21.54,9.85,18.15,111.23,cream milk sugar water pistachio vegetable_oil sunflower_oil coconut_oil salt lecithin egg almond
+1552902,加賀棒焙茶歐蕾冰淇淋迷你杯,train,food,20.51,10.0,15.41,40.0,cream milk water sugar egg extract dextrin
+2350321,香草迷你杯冰淇淋,train,food,18,9,15,58,cream milk water sugar egg vanilla flavor
+2350494,夏威夷果仁迷你杯冰淇淋,train,food,17,10,21,85,sugar nut coconut_oil sunflower_oil water cream milk egg butter salt
+2350680,明治香草超級冰淇淋,train,food,19.82,7.48,13.89,51.04,water vegetable_oil palm_oil trans_fat milk sugar skim_milk egg flavor salt soy_lecithin
+2351559,草莓冰淇淋雪糕,train,food,21.25,13.75,22.5,41.25,cream milk water sugar egg cocoa_butter cocoa butter coconut_oil soy_lecithin skim_milk vanilla flavor
+0213848,Niseko牛奶巧酥雪糕,train,food,15.53,6.35,13.65,120,water sugar trans_fat wheat palm_oil cocoa milk salt baking_soda soy_lecithin flavor skim_milk coconut_oil cream soybean_oil maltodextrin carrageenan sodium tocopherols starch dextrose xanthan_gum
+1066953,超級曠世奇派蘭姆葡萄雪糕,train,food,23,15.44,20.78,37.78,water coconut_oil sugar lactose cocoa milk soy_lecithin flavor vegetable_oil palm_oil skim_milk almond sunflower_oil butter whey rapeseed_oil cellulose_gum carrageenan salt caramel_color citric_acid
+1167711,70%黑巧熟可可杏仁脆粒雪糕,train,food,15.29,12.57,23.29,32.86,water cocoa_butter soy_lecithin sugar cocoa milk vanilla flavor salt hazelnut butter skim_milk maltodextrin almond sweetener cellulose_gum xanthan_gum
+1260626,阿奇儂極濃義式開心果雪糕,train,food,16.91,12.65,18.24,64.71,water pistachio coconut_oil palm_oil sugar whey maltodextrin soy_lecithin flavor salt tapioca_starch skim_milk almond cocoa carrageenan xanthan_gum
+1409674,蜜桃山茶花風味金萱奶蓋雪糕,train,food,17.68,7.47,9.37,52.63,water sugar tapioca_starch trans_fat palm_oil skim_milk whey lactose soy_lecithin egg butter cream carrageenan wheat green_tea coconut_oil milk cheese lactic_acid salt condensed_milk citric_acid sodium flavor
+1413025,義美仙草奶凍雪糕,train,food,13.73,6.13,7.2,29.33,water sugar coconut_oil citric_acid baking_soda sodium dextrose milk carrageenan cellulose_gum
+1495019,牧場直送4.0玉米牛奶雪糕,train,food,15.06,7.41,8.82,68.24,water sugar salt tapioca_starch skim_milk coconut_oil butter milk starch cheese citric_acid sodium whey carrageenan flavor xanthan_gum
+1495287,梨子果肉牛奶雪糕,train,food,25.33,4.27,7.07,21.07,water sugar lemon lime cream milk egg
+1591809,覆盆子巧酥雪糕,train,food,25.36,14.64,22.75,68.26,cream milk water sugar lemon flavor wheat coconut_oil cocoa baking_soda salt egg vanilla cocoa_butter skim_milk butter soy_lecithin tapioca_starch
+2350844,抹茶杏仁粒雪糕,train,food,20,13.75,23.75,40,cream milk water sugar egg cocoa_butter cocoa butter coconut_oil skim_milk soy_lecithin vanilla flavor almond
+2820584,桂格燕麥堅果王,train,drink,5.79,0.21,1,4.14,water oat nut buckwheat soy sesame walnut cashew hazelnut flavor
+1416928,櫛瓜蔬菜堅果,train,food,10,7.5,49,150,almond walnut cashew palm_oil sugar carrot sunflower_oil salt wheat
+0852448,義美生機莓果堅果棒,train,food,25.62,4.06,35.31,0.94,walnut almond cashew sugar sunflower_oil
+1557102,黑巧堅果棒,train,food,18.67,9.0,42,14.33,walnut cashew almond sugar vegetable_oil trans_fat palm_oil milk cocoa whey lactose soy_lecithin
+2860146,LCA活菌原味發酵乳,train,drink,14.8,0,0,30,sugar dextrose milk skim_milk whey water flavor lactic_acid
+0537745,質立蜂蜜希臘式優格,train,food,14.33,3.47,4.93,56.67,water milk sugar lactic_acid honey flavor
+2620138,大粒果實蜂蜜草莓優格,train,food,13.9,1.3,2.2,29,water sugar citric_acid milk ascorbic_acid gelatin honey lactic_acid flavor
+1589523,優意思大果實雙莓優格飲,train,drink,11.21,0.62,1.04,39.58,milk sugar condensed_milk lactose lactic_acid water citric_acid ascorbic_acid maltodextrin flavor
+1642385,燒ㄑ極韻金豆拿鐵,train,drink,9.2,0.8,1.02,42.91,water extract sugar milk condensed_milk flavor baking_soda xanthan_gum lactic_acid sodium
+0263952,牧場直送4.0生乳優格,train,food,5.07,2.5,3.79,37.86,lactic_acid cheese sugar milk starch
+1074017,Pocky百奇藍莓果粒優格棒,train,food,35.53,17.89,21.32,173.95,wheat sugar vegetable_oil trans_fat palm_oil rapeseed_oil lactose milk tapioca_starch maltodextrin cocoa soy_lecithin salt yeast oat brown_rice starch caramel_color flavor baking_soda barley_malt
+1115841,御茶園和綠茶,train,drink,0,0,0,10,sugar water ascorbic_acid baking_soda
+3120791,御茶園特撰冰釀綠茶,train,drink,4.18,0,0,5.82,water sugar baking_soda ascorbic_acid
+1461650,立頓鮮橙茉綠600ml,train,drink,8.6,0,0,10,water sugar jasmine_tea citric_acid flavor sodium
+0771389,貝納頌特濃拿鐵,train,drink,5.79,1.31,1.79,51.03,water extract milk sugar soy_lecithin maltodextrin flavor lactose baking_soda cellulose_gum
+0099844,C&C葡萄風味氣泡飲,train,drink,9.52,0,0,16.4,water sparkling sugar flavor extract maltodextrin carrot hibiscus citric_acid ascorbic_acid sodium
+1095435,黑松沙士清新紅柚風味,train,drink,9.1,0,0,20,water sugar flavor salt citric_acid sodium ascorbic_acid
+3320010,黑松沙士,train,drink,10,0,0,1.21,sugar sparkling water flavor citric_acid
+0504750,百吉彈珠汽水棒棒冰,train,food,11.58,0,0,0,water sugar flavor lactose carrageenan dextrose citric_acid
+1566317,芬達綜合莓果口味汽水,train,drink,7.8,0,0,8,sugar water flavor citric_acid sodium sweetener sucralose sodium_benzoate
+0305564,辣炸醬麵重量碗,train,food,0.73,11.36,25.09,1841.82,salt bean_paste soy water wheat garlic lard soy_sauce msg onion chili tapioca_starch palm_oil sesame_oil licorice sugar scallion carrot sodium caramel_color flavor maltodextrin dextrose vegetable_protein yeast_extract citric_acid black_pepper soybean_oil spice sucralose sweetener dextrin rosemary sunflower_oil cellulose_gum
+4330284,野菜多風味麵,train,food,7.05,11.05,22.63,1735.79,wheat palm_oil tapioca_starch salt soy_sauce sesame_oil dextrose maltodextrin yeast sweetener msg ginger black_pepper sugar flavor dextrin carrot sodium cellulose_gum phosphoric_acid
+4331080,維力炸醬麵XL加量版,train,food,0,11.09,23.55,1830.91,salt bean_paste soy wheat water garlic lard soy_sauce msg onion chili tapioca_starch palm_oil sesame_oil glutinous_rice sugar vinegar licorice scallion sodium flavor carrot caramel_color cellulose_gum
+1369719,炸醬炒泡麵,train,food,2.11,2.8,8.11,529.87,water wheat palm_oil starch salt sodium maltodextrin soy chili sugar soybean_oil sesame_oil cinnamon citric_acid lactic_acid egg white_rice xanthan_gum caramel_color onion carrot scallion soy_sauce dextrose lard garlic yeast_extract gelatin licorice rice_wine yeast ginger sunflower_oil baking_soda
+1453514,江南醬燒炒泡麵,train,food,5.13,7.57,17.57,1467.83,wheat tapioca_starch palm_oil salt flavor msg sodium cellulose_gum maltodextrin chicken chili scallion vinegar sugar soybean_oil garlic black_pepper onion licorice sesame_oil dextrose water yeast_extract yeast citric_acid lard lecithin
+4330052,原汁珍味牛肉麵,train,food,0.59,5.68,12.32,1212.97,wheat tapioca_starch palm_oil salt animal_fat chili black_pepper scallion soy beef soy_sauce bean_paste sesame_oil vinegar sugar ginger rice_wine flavor msg sodium cellulose_gum caramel_color soybean_oil lecithin sunflower_oil sweetener
+1555673,多力多滋爆脆捲濃厚青醬牛口味,train,food,3.75,14.17,27.5,450.0,palm_oil maltodextrin sugar salt soy_sauce flavor msg citric_acid yeast_extract black_pepper whey vinegar white_rice sweetener sodium
+1253295,義美生乳奶酪,train,food,8.21,4.72,7.17,34.62,milk water cream sugar salt starch carrageenan xanthan_gum
+1257126,義美優質高蛋白奶無加糖,train,drink,2.77,0.2,1.32,19.6,water soy milk
+0429356,義美厚濃豆奶936ml,train,drink,1.09,0.42,2.72,11.86,soy water
+1010611,義美無加糖高纖豆奶900ml,train,drink,0.7,0.4,1.8,8,water soy
+1461482,義美無糖高纖油切茶570ml,train,drink,0,0,0,0,water jasmine_tea green_tea
+1589505,義美高蛋白無加糖豆奶,train,drink,0.88,0.45,2.92,5.6,water soy
+2940536,義美古早傳統豆奶,train,drink,4.97,0.3,1.85,9.25,sugar water soy
+2946087,義美無糖高纖豆奶,train,drink,0.7,0.4,1.8,8,water soy
+2960530,義美鮮奶綠茶,train,drink,6.8,1.2,1.84,36,water milk sugar green_tea
+1521119,好食瓶-海苔花生,train,food,2.61,10.43,53.48,163.04,peanut rapeseed_oil seaweed salt
+3960216,義美花生煎餅,train,food,29.5,7.5,15,125,vegetable_oil palm_oil peanut egg milk sugar wheat butter soy_lecithin baking_soda
+3970077,義美香甜草莓小泡芙隨手包,train,food,19.74,19.23,38.72,151.28,vegetable_oil palm_oil rapeseed_oil egg sugar wheat whey milk lactose soy_lecithin flavor citric_acid ascorbic_acid
+0664491,莓果水果穀物圈,train,food,35.33,1.33,6.67,6,sugar
+0789566,大滿足香辣涼麵,train,food,1.9,0.9,6.3,237.91,wheat water starch gluten albumen salt egg sodium soybean_oil soy_lecithin dextrin lactic_acid maltodextrin soy_sauce sugar vinegar extract yeast barley_malt chili caramel_color licorice ascorbic_acid sesame garlic scallion ginger flavor sunflower_oil peanut sesame_oil palm_oil rapeseed_oil chili_oil carrot cucumber
+1412306,嘉義崇文白醋涼麵,train,food,4.1,1.51,9.21,262.95,wheat water starch salt gluten dextrin albumen seaweed sugar soybean_oil soy_lecithin sodium egg sesame soy_sauce vinegar sesame_oil xanthan_gum cucumber citric_acid whey garlic extract rapeseed_oil
+1037508,義式蕃茄起司義大利麵,train,food,1.7,1.29,4.2,298.11,soybean_oil salt carrot garlic onion water wheat black_pepper thyme rosemary chili sugar beef animal_fat dextrin yeast vegetable_protein soy gelatin cheese sodium egg
+1059318,韓式起司義大利麵,train,food,1.52,2,5.19,370.95,water wheat cheese cream chili salt sugar soybean_oil milk garlic soy_sauce gelatin dextrin gluten yeast palm_oil animal_fat soy onion brown_rice glutinous_rice sodium egg
+1400507,白酒清炒鮮蛤義大利麵,train,food,0,0.39,2.79,320.12,water wheat salt soybean_oil white_rice garlic vegetable_oil ascorbic_acid peanut sugar soy sweetener licorice extract yeast fish dextrin glutinous_rice vinegar sodium egg xanthan_gum chili vegetable_protein animal_fat onion rosemary citric_acid crab gelatin starch
+1548674,卡波納拉義大利麵,train,food,1.31,2.39,8.1,266.99,wheat water cheese cream butter sugar soybean_oil xanthan_gum palm_oil starch citric_acid baking_soda soy_sauce soy vinegar fish sodium salt extract yeast carrot white_rice dextrin vegetable_protein phosphoric_acid egg gelatin sunflower_oil bacon milk_fat milk lactic_acid onion whey albumen tocopherols flavor dextrose thyme lactose sodium_nitrite garlic animal_fat black_pepper rosemary chili vegetable_oil
+0875931,蕃茄紅醬時蔬義大利麵,train,food,2.41,0.21,2.09,302.06,wheat water onion rapeseed_oil salt garlic cream sugar dextrin yeast_extract vegetable_protein soy extract seaweed black_pepper carrot starch
+0458983,經典風味玉米濃湯,train,food,27.62,0.95,3.33,3042.86,maltodextrin starch sugar dextrose salt yeast_extract milk carrot black_pepper parsley calcium_carbonate
+4420730,田園玉米義大利濃湯麵,train,food,15.11,3.4,7.02,1612.77,wheat vegetable_oil sugar palm_oil casein flavor lactose salt milk_fat skim_milk maltodextrin dextrose animal_fat vegetable_protein soy yeast_extract carrot black_pepper starch dextrin calcium_carbonate sodium
+2630026,光泉茉莉茶凍,train,food,15.31,0,0,29.23,sugar water jasmine_tea butter vegetable_oil coconut_oil palm_oil casein sodium seaweed milk lecithin citric_acid flavor carrageenan baking_soda
+0618490,光泉高鈣牛乳,train,drink,5.2,2,3,59,water milk butter casein phosphoric_acid carrageenan dextrose
+1330487,光泉優質蛋白草莓牛奶,train,drink,6.4,0.2,0.4,66,water milk soy soy_lecithin whey casein sugar flavor vegetable_oil sodium tocopherols starch
+0474288,茉莉茶園蜜蘋香橙伯爵茶,train,drink,8.89,0,0,16,water sugar lemon
+0624211,光泉雞蛋豆奶,train,drink,8.61,0.61,2.09,10.91,soy sugar sunflower_oil egg flavor water carrageenan dextrose
+1147599,光泉一日快充綜合水果飲,train,drink,5.69,0,0,48.89,water sugar lemon cellulose_gum citric_acid sodium flavor sunflower_oil tocopherols
+1414867,茉莉茶園香檸葡萄青茶　,train,drink,8.7,0,0,20,water sugar lemon flavor tocopherols citric_acid sodium
+1462492,光泉楊桃汁,train,drink,12,0,0,136.8,water sugar
+1583254,茉莉茶園蜜蘋錫蘭紅,train,drink,8.48,0,0,23.2,water sugar flavor ascorbic_acid citric_acid
+2912337,茉莉茶園茉香柚茶,train,drink,10,0,0,8,honey sugar water ascorbic_acid citric_acid flavor
+0444069,FMC芒果百香雪酪冰棒,train,food,17.05,0,0,15.79,sugar water maltodextrin carrageenan cellulose_gum lactic_acid
+1494813,阿奇儂Ｘ可果美番茄糖葫蘆冰棒,train,food,18.75,0,0.12,21.25,water sugar salt ascorbic_acid lactic_acid citric_acid calcium_chloride cinnamon licorice sweetener sucralose sodium flavor cellulose_gum
+2630030,三福嫩仙草凍,train,food,11.04,0.32,0.4,57.6,sugar water sodium milk vegetable_oil palm_oil coconut_oil casein seaweed lecithin citric_acid flavor carrageenan lactic_acid dextrose
+1610550,炸豬排香料咖哩起司飯卷,train,food,0.81,1.27,4.62,316.76,salt seaweed water chili soy citric_acid sugar animal_fat vegetable_protein wheat lemon vinegar gelatin palm_oil butter cheese starch soybean_oil yeast onion ginger garlic white_rice glutinous_rice coconut_oil black_pepper phosphoric_acid sodium soy_sauce dextrin calcium_chloride dextrose caramel_color soy_lecithin vegetable_oil sunflower_oil flavor lard egg rapeseed_oil
+1646084,日式鍋燒滑蛋豬排丼飯,train,food,2.41,0.74,4.19,269.98,onion soy_sauce yeast_extract rapeseed_oil sugar scallion vinegar soy egg white_rice salt citric_acid seaweed water phosphoric_acid sodium lactose fish gelatin sesame chili dextrin wheat gluten animal_fat carrageenan dextrose black_pepper xanthan_gum starch lactic_acid extract green_tea garlic lard coconut_oil yeast
+1338221,呦皮漢堡QQ糖,train,food,52.14,0,0,37.86,sugar water gelatin sweetener flavor citric_acid lactic_acid milk_fat caramel_color
+1052239,脆烤海苔8切椒鹽風味,train,food,63.1,0.6,1.79,1273.81,seaweed sugar dextrose salt black_pepper spice cinnamon orange_peel yeast_extract msg sweetener citric_acid sodium dextrin flavor phosphoric_acid maltodextrin
+1546672,95℃北海道風味薯條海苔口味,train,food,1,17.5,37.5,280,palm_oil salt msg maltodextrin sugar soy_sauce vegetable_protein wheat black_pepper seaweed sweetener sucralose flavor phosphoric_acid sodium
+3810495,九州岩燒海苔派對包,train,food,3.57,17.5,35.0,585.71,palm_oil seaweed maltodextrin salt msg garlic chili flavor sodium sugar milk
+4421263,日本全家有明海苔味噌杯湯,train,food,10.45,0,4.55,3454.55,white_rice soy salt extract sugar vegetable_protein fish water seaweed wheat msg phosphoric_acid sodium
+1611015,三矢特濃蘋果蘇打,train,drink,12.12,0,0,1.2,water sugar dextrose extract flavor citric_acid ascorbic_acid sodium xanthan_gum
+1273730,迷你蘇打-鹽味,train,food,0.8,9.6,22.2,724,wheat vegetable_oil palm_oil soybean_oil dextrose starch salt yeast soy_lecithin baking_soda msg
+1038027,水果玉米,train,food,4.62,0.31,0.62,3.12,salt
+1370085,水果玉米筍,train,food,3.67,0.17,0.33,2,
+1494013,玉米起司蛋餅,train,food,3.84,4.88,14.24,508,egg wheat water scallion palm_oil salt sugar cheese soy_sauce glutinous_rice chili starch sodium citric_acid phosphoric_acid
+0175058,玉米豬肉手工水餃,train,food,3.03,1.83,6.23,313.14,wheat water sugar salt lard chicken scallion tapioca_starch sesame_oil soybean_oil soy_sauce gluten ginger flavor sodium starch lecithin
+0135923,奇多2倍濃起司玉米棒,train,food,2.38,17.14,33.81,661.9,palm_oil maltodextrin milk sugar salt flavor msg lactic_acid citric_acid cheese sodium yeast_extract
+1438897,醬油美乃滋風味玉米餅,train,food,54.76,17.46,37.78,761.9,starch tapioca_starch sugar trans_fat coconut_oil soybean_oil lactose salt dextrin soy_sauce soy wheat vinegar chicken vegetable_protein egg milk lard yeast_extract yeast white_rice msg sodium flavor baking_soda caramel_color citric_acid soy_lecithin spice chili sweetener sucralose vegetable_oil palm_oil
+3830899,日本全家東鳩玉米小點,train,food,34,17.75,35,200,soy sugar salt vegetable_oil palm_oil peanut trans_fat honey white_rice coconut_oil milk_fat milk water lard soy_lecithin flavor sweetener caramel_color msg sodium tocopherols
+1119990,東尼香甜玉米片40g,train,food,31.75,0,1.25,450,sugar barley_malt salt ascorbic_acid tocopherols

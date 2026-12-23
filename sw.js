@@ -2,7 +2,7 @@
  * App 本體先存起來（離線也能開、能用打字檢查）；
  * 辨識程式與字型（cdn.jsdelivr、Google Fonts）用過一次就快取，之後離線也能拍照辨識。
  * 商品資料庫查詢一律走網路，不快取。 */
-const VERSION = "cl-v31";
+const VERSION = "cl-v32";
 const SHELL = ["./", "index.html", "style.css", "household.css", "household.js", "share.js", "label-data.js", "checkup.js", "assist.js", "model.js", "allergens.js", "lexicon.js", "insight.js", "ml.js", "stage.js", "play.js", "tour.js", "printed.js", "film.js", "barcode.js", "glyph.js", "app.js",
   "icons/bunny.svg", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 const RUNTIME = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|tessdata\.projectnaptha\.com)\//;
